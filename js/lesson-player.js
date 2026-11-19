@@ -1,0 +1,726 @@
+// app/js/lesson-player.js — Trình phát bài học đa bước (Lesson Player)
+// Quản lý chuỗi steps: theory -> game (sort/ship) -> cards -> minpair -> quiz -> màn kết quả
+(function () {
+  'use strict';
+
+  class LessonPlayer {
+    constructor() {
+      this.lessonData = null;
+      this.currentStepIndex = 0;
+      this.currentCardIndex = 0;
+      this.isCardFlipped = false;
+      this.quizResult = null;
+      this.lessonMistakes = [];
+    }
+
+    async fetchLesson(lessonId) {
+      const res = await fetch(`./content/lessons/${lessonId}.json`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}: Không tìm thấy bài học`);
+      return res.json();
+    }
+
+    async startLesson(lessonId, initialStep = 0) {
+      // Bài ôn chương (U0R, U4R…) và phiên Ôn tập thẻ là bài tổng hợp, không có file riêng
+      if (/^U\d+R$/.test(lessonId)) return this.startReview(lessonId);
+      if (lessonId === 'STUDY') return this.startStudy();
+      let data;
+      try {
+        data = await this.fetchLesson(lessonId);
+      } catch (e) {
+        console.error('[PLAYER] Lỗi tải bài học:', e);
+        if (window.App && window.App.showToast) {
+          window.App.showToast(`Bài ${lessonId} chưa có nội dung.`, 'error');
+        }
+        return;
+      }
+      this.beginLesson(data, initialStep);
+    }
+
+    // Danh sách bài (đã có nội dung) của một chương, hoặc của cả khóa nếu unitId == null
+    async loadLessonsWithContent(unitId) {
+      const course = window.App && window.App.getCourse ? window.App.getCourse() : null;
+      if (!course) return [];
+      const ids = (course.lessons || [])
+        .filter(l => (unitId == null || l.unit === unitId) && window.App.hasContent(l.id))
+        .map(l => l.id);
+      const out = await Promise.all(ids.map(id => this.fetchLesson(id).catch(() => null)));
+      return out.filter(Boolean);
+    }
+
+    shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // Bài ôn chương: trộn câu quiz của mọi bài đã có trong chương, tối đa 20 câu, đạt ≥ 80%
+    async startReview(reviewId) {
+      const unitId = parseInt(reviewId.slice(1), 10);
+      const lessons = await this.loadLessonsWithContent(unitId);
+      if (lessons.length === 0) {
+        if (window.App) window.App.showToast('Chương này chưa có bài nào để ôn.', 'info');
+        return;
+      }
+      const items = [];
+      const extraTheories = [];
+      lessons.forEach(l => {
+        (l.steps || []).forEach(st => {
+          if (st.type === 'theory') extraTheories.push(Object.assign({}, st, { id: `${l.id}:${st.id}` }));
+          if (st.type === 'quiz') {
+            (st.items || []).forEach(it => items.push(Object.assign({}, it, { rule: it.rule ? `${l.id}:${it.rule}` : '' })));
+          }
+        });
+      });
+      const picked = this.shuffle(items).slice(0, 20);
+      const course = window.App.getCourse();
+      const unit = (course.units || []).find(u => u.id === unitId) || {};
+      this.beginLesson({
+        id: reviewId,
+        synthetic: 'review',
+        title: `Ôn chương ${unitId} — ${lessons.length} bài, ${picked.length} câu`,
+        layer: unit.layer || '',
+        prompt: lessons[0].prompt,
+        cards: [],
+        extraTheories,
+        steps: [{ type: 'quiz', n: picked.length, pass: 0.8, prompt: `Ôn tập tổng hợp ${unit.title || ''} (đạt ≥ 80%)`, items: picked }]
+      }, 0);
+    }
+
+    // Phiên Ôn tập: thẻ đến hạn + thẻ mới (giới hạn mỗi ngày) từ mọi bài đã có
+    async collectStudyCards() {
+      const lessons = await this.loadLessonsWithContent(null);
+      const today = new Date().toISOString().slice(0, 10);
+      const due = [];
+      const fresh = [];
+      lessons.forEach(l => (l.cards || []).forEach(c => {
+        const st = window.AppStorage.getCard(c.id);
+        if (!st) fresh.push(c);
+        else if (st.box !== 6 && st.due && st.due <= today) due.push(c);
+      }));
+      const limit = (window.AppStorage.getState().settings || {}).newCardsPerDay || 15;
+      return { due, fresh: fresh.slice(0, limit), freshTotal: fresh.length };
+    }
+
+    async startStudy() {
+      const { due, fresh } = await this.collectStudyCards();
+      const cards = due.concat(fresh);
+      if (cards.length === 0) {
+        if (window.App) window.App.showToast('Hôm nay không còn thẻ nào cần ôn.', 'info');
+        return;
+      }
+      this.beginLesson({
+        id: 'STUDY',
+        synthetic: 'study',
+        title: `Ôn tập: ${due.length} thẻ đến hạn · ${fresh.length} thẻ mới`,
+        layer: 'Hũ nhớ',
+        prompt: '',
+        cards,
+        steps: [{ type: 'cards', deck: 'STUDY', title: 'Ôn thẻ' }]
+      }, 0);
+    }
+
+    beginLesson(data, initialStep = 0) {
+      const lessonId = data.id;
+      this.lessonData = data;
+      this.currentCardIndex = 0;
+      this.isCardFlipped = false;
+      this.lessonMistakes = [];
+      if (window.AdvanceGate) window.AdvanceGate.cancel();
+      this.prefetchAudio(data);
+
+      if (initialStep === 'result') {
+        this.lessonMistakes = [
+          { word: 'laughed', ipa: '/læft/', lessonId: lessonId, rule: 'gh đọc là /f/ vô thanh → đuôi đọc là /t/', ruleId: 't1', userAns: '/d/', correctAns: '/t/', date: '2026-11-08' },
+          { word: 'naked', ipa: '/ˈneɪkɪd/', lessonId: lessonId, rule: 'Ngoại lệ tính từ đuôi -ed luôn đọc là /ɪd/', ruleId: 't2', userAns: '/t/', correctAns: '/ɪd/', date: '2026-11-08' }
+        ];
+        this.quizResult = { score: 8, total: 10, pct: 80, passed: true, wrongList: this.lessonMistakes };
+        this.currentStepIndex = this.lessonData.steps.length;
+      } else {
+        this.quizResult = null;
+        this.currentStepIndex = typeof initialStep === 'number' ? initialStep : parseInt(initialStep, 10) || 0;
+      }
+
+      // Mở màn hình Player
+      if (window.App && window.App.showScreen) {
+        window.App.showScreen('scr-player');
+      }
+      this.renderPlayerHeader();
+      this.renderCurrentStep();
+    }
+
+    // Tải trước audio người thật cho mọi từ đơn trong bài (thẻ, ví dụ, game)
+    prefetchAudio(data) {
+      if (!window.FlashcardTTS || !window.FlashcardTTS.prefetch) return;
+      const words = [];
+      (data.cards || []).forEach(c => words.push(c.tts || c.front));
+      (data.steps || []).forEach(st => {
+        (st.examples || []).forEach(ex => words.push(ex.tts || ex.w));
+        (st.items || []).forEach(it => {
+          if (it.w) words.push(it.tts || it.w);
+          (it.pair || []).forEach(p => words.push(typeof p === 'string' ? p : (p.tts || p.w)));
+        });
+      });
+      window.FlashcardTTS.prefetch(Array.from(new Set(words.filter(Boolean))));
+    }
+
+    renderPlayerHeader() {
+      const titleEl = document.getElementById('player-lesson-title');
+      const badgeEl = document.getElementById('player-lesson-badge');
+      const progressEl = document.getElementById('player-step-progress');
+      const barEl = document.getElementById('player-step-bar');
+
+      if (titleEl) titleEl.innerText = this.lessonData.title;
+      if (badgeEl) badgeEl.innerText = `${this.lessonData.id} · ${this.lessonData.layer}`;
+
+      const totalSteps = this.lessonData.steps.length;
+      const current = Math.min(this.currentStepIndex + 1, totalSteps);
+      const pct = Math.round((current / totalSteps) * 100);
+
+      if (progressEl) progressEl.innerText = `Bước ${current}/${totalSteps}`;
+      if (barEl) barEl.style.width = `${pct}%`;
+
+      const btnTutor = document.getElementById('player-btn-tutor');
+      if (btnTutor) {
+        btnTutor.onclick = () => {
+          if (window.App && window.App.copyTutorPrompt) {
+            window.App.copyTutorPrompt(this.lessonData.prompt);
+          }
+        };
+      }
+    }
+
+    renderCurrentStep() {
+      const container = document.getElementById('player-step-content');
+      if (!container) return;
+
+      this.renderPlayerHeader();
+
+      if (this.currentStepIndex >= this.lessonData.steps.length) {
+        this.renderResultScreen(container);
+        return;
+      }
+
+      const step = this.lessonData.steps[this.currentStepIndex];
+
+      if (step.type === 'theory') {
+        this.renderTheoryStep(container, step);
+      } else if (step.type === 'cards') {
+        this.renderCardsStep(container, step);
+      } else if (step.type === 'game' && step.engine === 'sort') {
+        this.renderSortGameStep(container, step);
+      } else if (step.type === 'game' && step.engine === 'minpair') {
+        this.renderMinPairStep(container, step);
+      } else if (step.type === 'game' && step.engine === 'ipa_pick') {
+        this.renderIpaPickStep(container, step);
+      } else if (step.type === 'game' && step.engine === 'mark_link') {
+        this.renderMarkLinkStep(container, step);
+      } else if (step.type === 'game' && step.engine === 'dictation') {
+        this.renderDictationStep(container, step);
+      } else if (step.type === 'game' && step.engine === 'stress_tap') {
+        this.renderStressTapStep(container, step);
+      } else if (step.type === 'game' && ['part5', 'listen_pick', 'shadow'].includes(step.engine)) {
+        // Track TOEIC (2026-11-19): js/games/toeic-games.js
+        const Cls = { part5: window.Part5Game, listen_pick: window.ListenPickGame, shadow: window.ShadowGame }[step.engine];
+        if (!Cls) { this.nextStep(); return; }
+        new Cls(container, Object.assign({}, step, {
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: () => this.nextStep()
+        }));
+      } else if (step.type === 'quiz') {
+        this.renderQuizStep(container, step);
+      } else {
+        container.innerHTML = `
+          <div class="p-8 text-center text-slate-500 space-y-4">
+            <p>Bước chưa hỗ trợ: <b>${step.type}</b></p>
+            <button onclick="window.LessonPlayer.nextStep()" class="px-5 py-2.5 rounded-xl bg-emerald-600 text-white font-semibold text-xs">
+              Bỏ qua bước này →
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // 1. Bước Thẻ Lý Thuyết (Theory)
+    renderTheoryStep(container, step) {
+      const isSpeak = step.tag === 'speak';
+      const tagBadge = isSpeak ? `
+        <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 border border-emerald-300 dark:border-emerald-800">
+          <span>🗣️</span>
+          <span>NÊN NÓI THEO (SPEAK)</span>
+        </span>
+      ` : `
+        <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 flex items-center gap-1.5 border border-blue-300 dark:border-blue-800">
+          <span>👂</span>
+          <span>CHỈ CẦN NHẬN RA (LISTEN)</span>
+        </span>
+      `;
+
+      // Render markdown đơn giản (in đậm, ngắt dòng)
+      const formattedBody = (step.body_md || '')
+        .replace(/\*\*(.*?)\*\*/g, '<b class="text-slate-900 dark:text-white">$1</b>')
+        .replace(/\*([^*\n]+?)\*/g, '<i>$1</i>') // *nghiêng* (2026-11-19)
+        .replace(/`(.*?)`/g, '<code class="font-mono text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded text-xs">$1</code>')
+        .split('\n')
+        .filter(line => line.trim())
+        .map(line => `<p class="leading-relaxed">${line}</p>`)
+        .join('');
+
+      container.innerHTML = `
+        <div class="theory-card-wrapper max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200">
+          
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                THẺ ${step.id.toUpperCase()}
+              </span>
+              <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">${step.title}</h3>
+            </div>
+            ${tagBadge}
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2.5 bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
+            ${formattedBody}
+          </div>
+
+          <!-- Examples List -->
+          ${step.examples && step.examples.length > 0 ? `
+            <div class="space-y-3">
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ví dụ minh họa & phát âm:</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                ${step.examples.map(ex => `
+                  <div ${window.speakAttr(ex.tts || ex.w)} class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
+                    <div class="space-y-0.5">
+                      <div class="flex items-center gap-2">
+                        <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
+                        <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">${ex.ipa}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-500">${ex.rule || ''} · <span class="italic text-slate-400">(${ex.vi || ''})</span></div>
+                    </div>
+                    <button onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition shadow-sm" title="Nghe phát âm">
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="pt-4 flex justify-end">
+            <button onclick="window.LessonPlayer.nextStep()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
+              <span>Đã hiểu, sang bước tiếp theo</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. Bước Thẻ Lật (Cards)
+    renderCardsStep(container, step) {
+      const cards = this.lessonData.cards || [];
+      if (cards.length === 0) {
+        container.innerHTML = `<div class="p-8 text-center text-slate-400">Bài học chưa có thẻ từ vựng.</div>`;
+        return;
+      }
+
+      if (this.currentCardIndex >= cards.length) {
+        // Đã hoàn thành bộ thẻ
+        container.innerHTML = `
+          <div class="p-8 max-w-md mx-auto text-center space-y-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center text-2xl font-bold">
+              ✓
+            </div>
+            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Đã học xong ${cards.length} thẻ phát âm!</h3>
+            <p class="text-xs text-slate-500">Các thẻ đã được cập nhật vào hũ nhớ theo chu kỳ ngắt quãng.</p>
+            <button onclick="window.LessonPlayer.nextStep()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+              Tiếp tục bài học →
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      const card = cards[this.currentCardIndex];
+      const cardHtml = window.CardFlipUI.createCardView(card, { isFlipped: this.isCardFlipped });
+
+      container.innerHTML = `
+        <div class="cards-step-wrapper max-w-xl w-full mx-auto p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono">
+                FLASHCARD
+              </span>
+              <span class="text-xs text-slate-500 font-mono font-bold">${this.currentCardIndex + 1}/${cards.length} thẻ</span>
+            </div>
+            <button onclick="FlashcardPicker.openPicker()" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline flex items-center gap-1">
+              <span>Hũ nhớ</span>
+            </button>
+          </div>
+
+          ${cardHtml}
+        </div>
+      `;
+    }
+
+    flipCard() {
+      this.isCardFlipped = !this.isCardFlipped;
+      const step = this.lessonData.steps[this.currentStepIndex];
+      const container = document.getElementById('player-step-content');
+      if (container && step) {
+        this.renderCardsStep(container, step);
+      }
+    }
+
+    rateCurrentCard(isKnown) {
+      const cards = this.lessonData.cards || [];
+      const card = cards[this.currentCardIndex];
+      const today = new Date().toISOString().slice(0, 10);
+
+      if (window.AppStorage && window.MemCore) {
+        const curCardState = window.AppStorage.getCard(card.id);
+        const res = window.MemCore.applyReview(curCardState, isKnown, 'card', today);
+        window.AppStorage.saveCard(card.id, res.card);
+      }
+
+      this.isCardFlipped = false;
+      this.currentCardIndex++;
+      const step = this.lessonData.steps[this.currentStepIndex];
+      const container = document.getElementById('player-step-content');
+      if (container && step) {
+        this.renderCardsStep(container, step);
+      }
+    }
+
+    // 3. Bước Game Sort (Skin Ship hoặc Skin Mặc Định Rổ Kéo/Chạm)
+    renderSortGameStep(container, step) {
+      if (step.skin === 'ship' && window.ShipGame) {
+        new window.ShipGame(container, {
+          prompt: step.prompt,
+          buckets: step.buckets,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: (res) => this.nextStep()
+        });
+      } else if (window.SortBucketsGame) {
+        new window.SortBucketsGame(container, {
+          prompt: step.prompt,
+          buckets: step.buckets,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: (res) => this.nextStep()
+        });
+      } else {
+        new window.ShipGame(container, {
+          prompt: step.prompt,
+          buckets: step.buckets,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: (res) => this.nextStep()
+        });
+      }
+    }
+
+    // 4. Bước Game Cặp Tối Thiểu (MinPair)
+    renderMinPairStep(container, step) {
+      new window.MinPairGame(container, {
+        prompt: step.prompt,
+        items: step.items,
+        onWrong: (mistake) => this.recordMistake(mistake),
+        onComplete: (res) => {
+          this.nextStep();
+        }
+      });
+    }
+
+    // 4b. Bước Game Nhận Diện IPA (IpaPick)
+    renderIpaPickStep(container, step) {
+      if (window.IpaPickGame) {
+        new window.IpaPickGame(container, {
+          prompt: step.prompt,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: (res) => {
+            this.nextStep();
+          }
+        });
+      } else {
+        this.nextStep();
+      }
+    }
+
+    // 4c. Bước Game Nối Âm (MarkLink)
+    renderMarkLinkStep(container, step) {
+      if (window.MarkLinkGame) {
+        new window.MarkLinkGame(container, {
+          prompt: step.prompt,
+          label: step.label,
+          slotLabel: step.slot_label,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: (res) => {
+            this.nextStep();
+          }
+        });
+      } else {
+        this.nextStep();
+      }
+    }
+
+    // 4d. Bước Game Chép Chính Tả (Dictation)
+    renderDictationStep(container, step) {
+      if (window.DictationGame) {
+        new window.DictationGame(container, {
+          prompt: step.prompt,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: (res) => {
+            this.nextStep();
+          }
+        });
+      } else {
+        this.nextStep();
+      }
+    }
+
+    // 4e. Bước Game Chạm Âm Tiết Nhấn (StressTap)
+    renderStressTapStep(container, step) {
+      if (window.StressTapGame) {
+        new window.StressTapGame(container, {
+          prompt: step.prompt,
+          items: step.items,
+          onWrong: (mistake) => this.recordMistake(mistake),
+          onComplete: () => this.nextStep()
+        });
+      } else {
+        this.nextStep();
+      }
+    }
+
+    // 5. Bước Quiz Chốt Bài
+    renderQuizStep(container, step) {
+      new window.QuizEngine(container, {
+        prompt: step.prompt,
+        pass: step.pass || 0.8,
+        items: step.items,
+        onWrong: (mistake) => this.recordMistake(mistake),
+        onComplete: (res) => {
+          this.quizResult = res;
+          this.nextStep();
+        }
+      });
+    }
+
+    recordMistake(m) {
+      const today = new Date().toISOString().slice(0, 10);
+      const mistakeObj = {
+        word: m.word,
+        ipa: m.ipa || '',
+        lessonId: this.lessonData.id,
+        rule: m.rule,
+        ruleId: m.ruleId || '',
+        userAns: m.userAns,
+        correctAns: m.correctAns,
+        date: today
+      };
+      this.lessonMistakes.push(mistakeObj);
+      if (window.AppStorage) {
+        window.AppStorage.addMistake(mistakeObj);
+      }
+    }
+
+    nextStep() {
+      this.currentStepIndex++;
+      this.renderCurrentStep();
+    }
+
+    // Màn Kết Quả Bài Học (Result)
+    renderResultScreen(container) {
+      const passed = this.quizResult ? this.quizResult.passed : true;
+      const pct = this.quizResult ? this.quizResult.pct : 100;
+      const score = this.quizResult ? this.quizResult.score : 10;
+      const total = this.quizResult ? this.quizResult.total : 10;
+
+      if (this.lessonData.synthetic === 'study') {
+        const n = (this.lessonData.cards || []).length;
+        if (window.AppStorage) window.AppStorage.addCoins(10);
+        container.innerHTML = `
+          <div class="p-8 max-w-md mx-auto text-center space-y-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center text-3xl">📦</div>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đã ôn xong ${n} thẻ!</h3>
+            <p class="text-xs text-slate-500">Điểm nhớ đã cập nhật vào các hũ. +10 xu.</p>
+            <button onclick="App.showScreen('scr-home')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">← Quay lại Lộ trình</button>
+          </div>`;
+        return;
+      }
+
+      // Đánh dấu hoàn thành nếu pass
+      if (passed && window.AppStorage) {
+        window.AppStorage.completeLesson(this.lessonData.id, pct);
+        window.AppStorage.addCoins(50);
+      }
+
+      container.innerHTML = `
+        <div id="lesson-result-view" class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in zoom-in-95 duration-200 select-none">
+          
+          <!-- Result Card Header -->
+          <div class="p-6 sm:p-8 rounded-3xl ${passed ? 'bg-gradient-to-b from-emerald-500/20 to-emerald-500/5 border-2 border-emerald-500/30' : 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-2 border-amber-500/30'} text-center space-y-3 shadow-lg">
+            <div class="w-16 h-16 rounded-2xl ${passed ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} mx-auto flex items-center justify-center text-3xl font-extrabold shadow-md">
+              ${passed ? '🎉' : '⚠️'}
+            </div>
+            
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
+                ${passed ? 'CHÚC MỪNG BẠN ĐÃ ĐẠT!' : 'CHƯA ĐẠT YÊU CẦU (CẦN ≥ 80%)'}
+              </h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                Bài ${this.lessonData.id} · ${this.lessonData.title}
+              </p>
+            </div>
+
+            <div class="flex items-center justify-center gap-6 pt-2 font-mono">
+              <div class="text-center">
+                <div class="text-2xl sm:text-3xl font-black ${passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${pct}%</div>
+                <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Điểm số Quiz</div>
+              </div>
+              <div class="w-px h-8 bg-slate-200 dark:bg-slate-700"></div>
+              <div class="text-center">
+                <div class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-slate-200">${score}/${total}</div>
+                <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Câu chính xác</div>
+              </div>
+              <div class="w-px h-8 bg-slate-200 dark:bg-slate-700"></div>
+              <div class="text-center">
+                <div class="text-2xl sm:text-3xl font-black text-amber-500">+50</div>
+                <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Xu thưởng</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mistakes Review List trỏ về đúng thẻ lý thuyết -->
+          ${this.lessonMistakes.length > 0 ? `
+            <div class="space-y-3">
+              <div class="flex items-center justify-between">
+                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <span>🚨</span>
+                  <span>CÁC CÂU LỖI CẦN ÔN LẠI (${this.lessonMistakes.length})</span>
+                </h4>
+                <span class="text-[11px] text-slate-400">Đã tự động lưu vào Sổ lỗi</span>
+              </div>
+
+              <div class="space-y-2.5">
+                ${this.lessonMistakes.map((m, idx) => `
+                  <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2">
+                        <span class="text-sm font-bold text-slate-900 dark:text-white">${m.word}</span>
+                        ${m.ipa ? `<span class="text-xs font-mono font-bold text-emerald-600">${m.ipa}</span>` : ''}
+                      </div>
+                      <div class="text-xs text-slate-500">
+                        Quy tắc: <span class="font-semibold text-slate-700 dark:text-slate-300">${m.rule}</span>
+                      </div>
+                      <div class="text-[11px] text-slate-400">
+                        Bạn chọn: <span class="text-red-500 line-through">${m.userAns}</span> · Đúng: <span class="text-emerald-600 font-bold">${m.correctAns}</span>
+                      </div>
+                    </div>
+
+                    ${m.ruleId && this.findTheory(m.ruleId) ? `
+                      <button onclick="window.LessonPlayer.openTheoryModal('${m.ruleId}')" class="px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-bold text-xs transition flex items-center gap-1.5 self-start sm:self-center">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        <span>Xem thẻ lý thuyết ${m.ruleId.toUpperCase()}</span>
+                      </button>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-center text-xs text-emerald-800 dark:text-emerald-300 font-bold">
+              🌟 Tuyệt đối chính xác! Bạn không mắc câu sai nào trong bài này!
+            </div>
+          `}
+
+          <!-- Actions Footer -->
+          <div class="flex flex-col sm:flex-row items-center gap-3 pt-3">
+            <button onclick="window.LessonPlayer.startLesson('${this.lessonData.id}')" class="w-full sm:w-1/2 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-xs transition">
+              🔄 Học lại bài này
+            </button>
+            <button onclick="App.showScreen('scr-home')" class="w-full sm:w-1/2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
+              ← Quay lại Lộ trình
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    findTheory(ruleId) {
+      if (!this.lessonData || !ruleId) return null;
+      const pool = (this.lessonData.steps || []).concat(this.lessonData.extraTheories || []);
+      return pool.find(s => s.type === 'theory' && s.id === ruleId) || null;
+    }
+
+    // Modal xem lại thẻ lý thuyết tương ứng
+    openTheoryModal(ruleId) {
+      if (!this.lessonData) return;
+      const step = this.findTheory(ruleId);
+      if (!step) return;
+
+      let dlg = document.getElementById('dlg-review-theory');
+      if (!dlg) {
+        dlg = document.createElement('div');
+        dlg.id = 'dlg-review-theory';
+        dlg.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4';
+        document.body.appendChild(dlg);
+      }
+
+      const formattedBody = (step.body_md || '')
+        .replace(/\*\*(.*?)\*\*/g, '<b class="text-slate-900 dark:text-white">$1</b>')
+        .replace(/\*([^*\n]+?)\*/g, '<i>$1</i>') // *nghiêng* (2026-11-19)
+        .replace(/`(.*?)`/g, '<code class="font-mono text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded text-xs">$1</code>')
+        .split('\n')
+        .filter(l => l.trim())
+        .map(l => `<p class="leading-relaxed">${l}</p>`)
+        .join('');
+
+      dlg.innerHTML = `
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95 duration-200 max-h-[85vh] overflow-y-auto">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-300">
+                LÝ THUYẾT ${step.id.toUpperCase()}
+              </span>
+              <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${step.title}</h3>
+            </div>
+            <button onclick="document.getElementById('dlg-review-theory').remove()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <div class="text-xs text-slate-700 dark:text-slate-300 space-y-2">
+            ${formattedBody}
+          </div>
+
+          <div class="pt-3 flex justify-end">
+            <button onclick="document.getElementById('dlg-review-theory').remove()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow">
+              Đã hiểu
+            </button>
+          </div>
+        </div>
+      `;
+    }
+  }
+
+  window.LessonPlayer = new LessonPlayer();
+
+  // URL Query Helper hỗ trợ test và chụp ảnh tự động
+  document.addEventListener('DOMContentLoaded', () => {
+    const urlParams = new URLSearchParams(window.location.search);
+    const qLesson = urlParams.get('lesson');
+    const qStep = urlParams.get('step');
+
+    if (qLesson) {
+      window.LessonPlayer.startLesson(qLesson, qStep !== null ? qStep : 0);
+    }
+  });
+})();
