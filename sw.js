@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = 'a57231af5093';
+const VERSION = '053961983f9c';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
@@ -19,8 +19,10 @@ const PRECACHE = [
   "./js/games/ship.js",
   "./js/games/sort-buckets.js",
   "./js/games/stress-tap.js",
+  "./js/games/toeic-exam.js",
   "./js/games/toeic-games.js",
   "./js/lesson-player.js",
+  "./js/plan-view.js",
   "./js/storage.js",
   "./js/ux-helpers.js",
   "./js/web-gate.js",

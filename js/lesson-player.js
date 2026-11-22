@@ -221,9 +221,12 @@
         this.renderDictationStep(container, step);
       } else if (step.type === 'game' && step.engine === 'stress_tap') {
         this.renderStressTapStep(container, step);
-      } else if (step.type === 'game' && ['part5', 'listen_pick', 'shadow'].includes(step.engine)) {
-        // Track TOEIC (2026-11-19): js/games/toeic-games.js
-        const Cls = { part5: window.Part5Game, listen_pick: window.ListenPickGame, shadow: window.ShadowGame }[step.engine];
+      } else if (step.type === 'game' && ['part5', 'listen_pick', 'shadow', 'part34', 'part7'].includes(step.engine)) {
+        // Track TOEIC (2026-11-19): js/games/toeic-games.js ; part34 / part7 (2026-11-22): js/games/toeic-exam.js
+        const Cls = {
+          part5: window.Part5Game, listen_pick: window.ListenPickGame, shadow: window.ShadowGame,
+          part34: window.Part34Game, part7: window.Part7Game
+        }[step.engine];
         if (!Cls) { this.nextStep(); return; }
         new Cls(container, Object.assign({}, step, {
           onWrong: (mistake) => this.recordMistake(mistake),

@@ -130,6 +130,9 @@
         <!-- Nav Buttons (màn ≥ 640px; điện thoại dùng thanh tab dưới đáy #mobile-tabbar) -->
         <nav class="hidden sm:flex items-center gap-1">
           <button data-target="scr-home" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+            Bài học
+          </button>
+          <button data-target="scr-plan" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
             Lộ trình
           </button>
           <button data-target="scr-study" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
@@ -171,7 +174,7 @@
       <div class="w-full md:w-64 space-y-1.5">
         <div class="flex justify-between text-xs">
           <span class="font-semibold text-slate-600 dark:text-slate-400">Tiến độ khóa học:</span>
-          <span id="home-progress-text" class="font-bold text-emerald-600 dark:text-emerald-400">0/32 bài (0%)</span>
+          <span id="home-progress-text" class="font-bold text-emerald-600 dark:text-emerald-400">Đang tải…</span>
         </div>
         <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
           <div id="home-progress-bar" class="bg-emerald-500 h-full w-0 transition-[width] duration-300"></div>
@@ -191,6 +194,11 @@
 
   </main>
 
+  <!-- Screen 1b: Lộ trình 10 tuần — việc hôm nay, lịch tuần, sổ điểm mock (js/plan-view.js) -->
+  <section id="scr-plan" class="app-screen hidden max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5 flex-1">
+    <div id="plan-root" class="space-y-5"><p class="text-xs text-slate-500">Đang tải lộ trình…</p></div>
+  </section>
+
   <!-- Screen 2: Ôn Tập Toàn App -->
   <section id="scr-study" class="app-screen hidden max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
     <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-center">
@@ -204,7 +212,7 @@
       <div id="study-panel" class="text-sm text-slate-600 dark:text-slate-300">Đang đếm thẻ…</div>
       <div class="pt-4">
         <button data-target="scr-home" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          ← Quay lại Lộ trình
+          ← Quay lại Bài học
         </button>
       </div>
     </div>
@@ -371,10 +379,11 @@
   </footer>
 
   <!-- Thanh tab đáy cho điện thoại (ẩn từ 640px trở lên). Dùng chung class nav-btn + data-target với menu trên. -->
-  <nav id="mobile-tabbar" class="sm:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
-    <button data-target="scr-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🏠</span><span>Lộ trình</span></button>
+  <nav id="mobile-tabbar" class="sm:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-6 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
+    <button data-target="scr-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🏠</span><span>Bài học</span></button>
+    <button data-target="scr-plan" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🗓️</span><span>Lộ trình</span></button>
     <button data-target="scr-study" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🔁</span><span>Ôn tập</span></button>
-    <button data-target="scr-confuse" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">👂</span><span>Âm dễ nhầm</span></button>
+    <button data-target="scr-confuse" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">👂</span><span class="whitespace-nowrap tracking-tight">Âm dễ nhầm</span></button>
     <button data-target="scr-mistakes" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">📒</span><span>Sổ lỗi</span></button>
     <button data-target="scr-settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">⚙️</span><span>Cài đặt</span></button>
   </nav>
@@ -394,9 +403,11 @@
   <script src="./js/games/dictation.js"></script>
   <script src="./js/games/quiz.js"></script>
   <script src="./js/games/toeic-games.js"></script>
+  <script src="./js/games/toeic-exam.js"></script>
   <script src="./js/lesson-player.js"></script>
   <script src="./js/confusion-mode.js"></script>
   <script src="./js/storage.js"></script>
+  <script src="./js/plan-view.js"></script>
   <script src="./js/app.js"></script>
 </body>
 </html>

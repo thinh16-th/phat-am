@@ -1,7 +1,8 @@
 // app/js/games/toeic-games.js — 3 engine cho track TOEIC (2026-11-19 [claude])
 // 1. Part5Game     — câu Part 5/6 có đồng hồ, tô "từ khóa manh mối" sau khi trả lời.
 // 2. ListenPickGame — nghe rồi chọn: mode "part2" (máy đọc câu hỏi + A/B/C, chữ ẩn),
-//                     "part1" (mô tả tranh bằng chữ + máy đọc A–D), "heard" (chọn câu đúng y chữ đã nghe).
+//                     "part1" (mô tả tranh bằng chữ + máy đọc A–D), "heard" (chọn câu đúng y chữ đã nghe),
+//                     "intent" (nghe 2 người nói, chọn ý ngầm của người 2; say = [câu 1, câu 2] đọc bằng 2 giọng).
 // 3. ShadowGame    — nghe câu mẫu, nói đuổi theo; nhận giọng nói (Web Speech) so từng từ, tô xanh/đỏ.
 // Cùng giao diện với các game cũ: new X(container, { prompt, items, onWrong, onComplete, ... }).
 (function () {
@@ -27,15 +28,32 @@
   function say(text, opts) { if (tts()) tts().speak(text, Object.assign({ machine: true }, opts || {})); }
   function stopVoice() { if (tts()) tts().stopVoice(); }
 
-  // Đọc lần lượt nhiều câu; trả về hàm hủy
+  // Đọc 1 câu bằng giọng riêng vp = {voice, pitch, rateMul} (từ ToeicExamUtil.assignVoices)
+  function sayVoiced(text, vp, opts) {
+    if (!vp || !('speechSynthesis' in window)) return say(text, opts);
+    try {
+      const u = new SpeechSynthesisUtterance(text);
+      if (vp.voice) { u.voice = vp.voice; u.lang = vp.voice.lang || 'en-US'; } else u.lang = 'en-US';
+      u.pitch = vp.pitch || 1;
+      const s = (window.AppStorage && window.AppStorage.getState().settings) || {};
+      u.rate = Math.max(0.6, Math.min(1.3, (s.rate || 0.9) * (vp.rateMul || 1)));
+      if (opts && opts.onend) u.onend = opts.onend;
+      if (opts && opts.onerror) u.onerror = opts.onerror;
+      window.speechSynthesis.speak(u);
+    } catch (e) { say(text, opts); }
+  }
+
+  // Đọc lần lượt nhiều câu; mỗi phần tử là chuỗi hoặc {text, vp}; trả về hàm hủy
   function speakChain(texts, gapMs) {
     let i = 0, cancelled = false, timer = null;
     function next() {
       if (cancelled || i >= texts.length) return;
-      const t = texts[i++];
+      const el = texts[i++];
+      const t = typeof el === 'string' ? el : el.text;
       let done = false;
       const go = () => { if (done) return; done = true; timer = setTimeout(next, gapMs || 450); };
-      say(t, { onend: go, onerror: go });
+      if (typeof el === 'string') say(t, { onend: go, onerror: go });
+      else sayVoiced(t, el.vp, { onend: go, onerror: go });
       // dự phòng khi trình duyệt không bắn onend: ước lượng thời lượng
       timer = setTimeout(go, 1200 + t.split(/\s+/).length * 480);
     }
@@ -70,6 +88,9 @@
       this.prompt = o.prompt || 'Chọn đáp án đúng';
       this.items = (o.items || []).slice();
       this.seconds = o.seconds || 25;
+      // Tùy chọn theo bước (2026-11-22): label = nhãn góc trái (mặc định 'PART 5'), pace = mục tiêu giây/câu khi tổng kết (mặc định 20)
+      this.label = o.label || 'PART 5';
+      this.pace = o.pace || 20;
       this.onWrong = o.onWrong || (() => {});
       this.onComplete = o.onComplete || (() => {});
       this.i = 0; this.score = 0; this.combo = 0; this.bestCombo = 0; this.times = [];
@@ -89,12 +110,12 @@
       this.c.innerHTML = `
         <div class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-5 select-none">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono">PART 5 · ${this.seconds}s</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono">${esc(this.label)} · ${this.seconds}s</span>
             <span class="text-xs text-slate-500">${esc(this.prompt)}</span>
             <span class="text-xs font-mono font-bold text-slate-500">${this.i + 1}/${this.items.length}${this.combo >= 2 ? ` · 🔥${this.combo}` : ''}</span>
           </div>
           <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="p5-bar h-full bg-indigo-500 transition-[width] duration-200" style="width:100%"></div></div>
-          <div class="p5-q text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-white">${qHtml}</div>
+          <div class="p5-q whitespace-pre-line text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-white">${qHtml}</div>
           <div class="space-y-2.5">
             ${this.order.map((oi, k) => `
               <button data-k="${k}" class="p5-opt w-full p-3.5 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left text-sm font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-3 transition hover:border-indigo-400">
@@ -158,7 +179,7 @@
         </div>
         ${it.clue ? `<div>🔎 Manh mối: <mark class="bg-amber-200 dark:bg-amber-700/60 rounded px-1">${esc(it.clue)}</mark></div>` : ''}
         <div>${md(it.why || '')}</div>`);
-      fb.querySelector('.p5-say').onclick = (e) => { e.stopPropagation(); say(filled); };
+      fb.querySelector('.p5-say').onclick = (e) => { e.stopPropagation(); say(it.say || filled); };
 
       if (!ok) {
         this.onWrong({
@@ -174,8 +195,12 @@
       document.removeEventListener('keydown', this.onKey);
       const n = this.items.length;
       const avg = this.times.length ? (this.times.reduce((a, b) => a + b, 0) / this.times.length) : 0;
-      const pace = avg <= 20 ? '✅ Kịp tốc độ thi (Part 5 nên ≤ 20 giây/câu)' : '⚠️ Chậm hơn tốc độ thi (mục tiêu ≤ 20 giây/câu)';
-      summary(this.c, `Part 5: ${this.score}/${n} câu đúng`, [
+      const isP5 = this.label === 'PART 5';
+      const pace = avg <= this.pace
+        ? `✅ Kịp tốc độ ${isP5 ? 'thi (Part 5 nên ' : 'mục tiêu ('}≤ ${this.pace} giây/câu)`
+        : `⚠️ Chậm hơn tốc độ ${isP5 ? 'thi' : 'mục tiêu'} (mục tiêu ≤ ${this.pace} giây/câu)`;
+      const head = isP5 ? 'Part 5' : this.label.charAt(0) + this.label.slice(1).toLowerCase();
+      summary(this.c, `${head}: ${this.score}/${n} câu đúng`, [
         `Thời gian trung bình: <b>${avg.toFixed(1)} giây/câu</b>`,
         pace,
         `Chuỗi đúng dài nhất: 🔥 ${this.bestCombo}`
@@ -191,7 +216,7 @@
       this.c = container;
       this.prompt = o.prompt || 'Nghe và chọn đáp án đúng';
       this.mode = o.mode || 'part2';
-      this.showText = o.show_text != null ? !!o.show_text : this.mode === 'heard';
+      this.showText = o.show_text != null ? !!o.show_text : (this.mode === 'heard' || this.mode === 'intent');
       this.items = (o.items || []).slice();
       this.onWrong = o.onWrong || (() => {});
       this.onComplete = o.onComplete || (() => {});
@@ -202,9 +227,18 @@
       this.load();
     }
 
+    // say: chuỗi (1 giọng) hoặc mảng [người 1, người 2, ...] (đổi giọng nam/nữ xen kẽ như thi máy)
+    sayLines(it) {
+      if (!it.say) return [];
+      if (!Array.isArray(it.say)) return [it.say];
+      const U = window.ToeicExamUtil;
+      const vm = U && U.assignVoices ? U.assignVoices([{ id: 'S1', voice: 'male' }, { id: 'S2', voice: 'female' }]) : null;
+      return it.say.map((t, k) => (vm ? { text: t, vp: vm[k % 2 ? 'S2' : 'S1'] } : t));
+    }
+    sayText(it) { return Array.isArray(it.say) ? it.say.join(' — ') : (it.say || ''); }
+
     script(it) {
-      const parts = [];
-      if (it.say) parts.push(it.say);
+      const parts = this.sayLines(it);
       if (!this.showText) this.order.forEach((oi, k) => parts.push(`${LETTERS[k]}. ${it.options[oi]}`));
       return parts;
     }
@@ -221,7 +255,7 @@
       // part1/part2: giữ thứ tự A/B/C như đề (đọc theo thứ tự) nhưng xáo để đáp án không cố định vị trí
       this.order = shuffleIdx(it.options.length);
       this.answered = false;
-      const badge = { part1: 'PART 1 · TRANH', part2: 'PART 2 · HỎI–ĐÁP', heard: 'NGHE ĐÚNG CHỮ' }[this.mode] || 'NGHE';
+      const badge = { part1: 'PART 1 · TRANH', part2: 'PART 2 · HỎI–ĐÁP', heard: 'NGHE ĐÚNG CHỮ', paraphrase: 'NGHE → CÙNG Ý', intent: 'Ý ĐỊNH / NGỤ Ý' }[this.mode] || 'NGHE';
       const sceneHtml = it.scene ? `
         <div class="p-4 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-900 text-sm text-sky-900 dark:text-sky-100 flex gap-3 items-start">
           <span class="text-2xl leading-none">🖼️</span><span><b>Tranh:</b> ${esc(it.scene)}</span>
@@ -253,7 +287,7 @@
         </div>`;
       this.c.querySelector('.lp-play').onclick = () => this.playAll();
       const q = this.c.querySelector('.lp-q');
-      if (q) q.onclick = () => { this.cancel(); say(it.say); };
+      if (q) q.onclick = () => { this.cancel(); this.cancel = speakChain(this.sayLines(it), 500); };
       this.c.querySelectorAll('.lp-one').forEach(b => {
         b.onclick = () => { this.cancel(); const k = +b.dataset.k; say(it.options[this.order[k]]); };
       });
@@ -287,7 +321,7 @@
       if (it.say) {
         const s = this.c.querySelector('.lp-say');
         s.classList.remove('hidden');
-        s.innerHTML = `🎧 Câu đã nghe: <b class="not-italic text-slate-900 dark:text-white">${esc(it.say)}</b>`;
+        s.innerHTML = `🎧 Câu đã nghe: <b class="not-italic text-slate-900 dark:text-white">${esc(this.sayText(it))}</b>`;
       }
       const fb = this.c.querySelector('.lp-fb');
       fb.innerHTML = feedbackBox(ok, `
@@ -296,7 +330,7 @@
         <div>${md(it.why || '')}</div>`);
       if (!ok) {
         this.onWrong({
-          word: it.say || it.scene || '', ipa: '', rule: it.why || '', ruleId: it.rule || '',
+          word: this.sayText(it) || it.scene || '', ipa: '', rule: it.why || '', ruleId: it.rule || '',
           userAns: it.options[chosen], correctAns: it.options[it.a]
         });
       }

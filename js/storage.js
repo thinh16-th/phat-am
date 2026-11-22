@@ -32,6 +32,8 @@
     mistakes: [],
     // Xu tích lũy
     coins: 0,
+    // Tab Lộ trình (plan-view.js): done = { "2026-11-23": { "1123-am": true } }; mocks = [{ id, date, n?, source, l, r, parts:{p1..p7} }]
+    plan: { done: {}, mocks: [] },
     updatedAt: new Date().toISOString()
   };
 
@@ -47,6 +49,7 @@
       }
       state = Object.assign({}, DEFAULT_STATE, JSON.parse(raw));
       state.settings = Object.assign({}, DEFAULT_STATE.settings, state.settings || {});
+      normalizePlan();
       return state;
     } catch (e) {
       console.error('[STORAGE] Lỗi đọc state, dùng default:', e);
@@ -65,6 +68,51 @@
       console.error('[STORAGE] Lỗi ghi state:', e);
       return false;
     }
+  }
+
+  // plan luôn là object riêng (không dùng chung tham chiếu với DEFAULT_STATE)
+  function normalizePlan() {
+    const p = (state.plan && typeof state.plan === 'object' && state.plan !== DEFAULT_STATE.plan)
+      ? JSON.parse(JSON.stringify(state.plan)) : {};
+    state.plan = {
+      done: (p.done && typeof p.done === 'object') ? p.done : {},
+      mocks: Array.isArray(p.mocks) ? p.mocks : []
+    };
+  }
+
+  function getPlanState() {
+    if (!state) loadState();
+    return state.plan;
+  }
+
+  function setPlanTaskDone(dateStr, taskId, done) {
+    if (!state) loadState();
+    const d = state.plan.done[dateStr] || (state.plan.done[dateStr] = {});
+    if (done) d[taskId] = true; else delete d[taskId];
+    if (!Object.keys(d).length) delete state.plan.done[dateStr];
+    saveState();
+  }
+
+  function isPlanTaskDone(dateStr, taskId) {
+    if (!state) loadState();
+    return !!(state.plan.done[dateStr] && state.plan.done[dateStr][taskId]);
+  }
+
+  function addMockResult(entry) {
+    if (!state) loadState();
+    const e = Object.assign({}, entry);
+    e.id = e.id || ('m' + Date.now().toString(36));
+    const i = state.plan.mocks.findIndex(m => m.id === e.id);
+    if (i >= 0) state.plan.mocks[i] = e; else state.plan.mocks.push(e);
+    state.plan.mocks.sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+    saveState();
+    return e;
+  }
+
+  function deleteMockResult(id) {
+    if (!state) loadState();
+    state.plan.mocks = state.plan.mocks.filter(m => m.id !== id);
+    saveState();
   }
 
   function getState() {
@@ -120,6 +168,7 @@
       const parsed = JSON.parse(jsonStr);
       if (!parsed || typeof parsed !== 'object') throw new Error('Dữ liệu JSON không hợp lệ');
       state = Object.assign({}, DEFAULT_STATE, parsed);
+      normalizePlan();
       saveState();
       return { success: true, countLessons: Object.keys(state.lessons).length };
     } catch (e) {
@@ -204,6 +253,11 @@
     exportMistakesCSV,
     getJarsSummary,
     getDueCardsCount,
+    getPlanState,
+    setPlanTaskDone,
+    isPlanTaskDone,
+    addMockResult,
+    deleteMockResult,
     resetAll
   };
 });

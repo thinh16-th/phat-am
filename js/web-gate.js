@@ -7,7 +7,7 @@
   'use strict';
 
   var ITER = 200000;
-  var SALT_HEX = '01056e8a5b2187e8547a2dbdaf708b02';
+  var SALT_HEX = 'f81f07058f8ce57752f024866e3fac54';
   var KEY_LS = 'pa:webkey';
   var SECRET = ['content/course.json', 'content/confusables.json', 'content/lessons/', 'content/prompts/'];
 

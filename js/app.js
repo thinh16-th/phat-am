@@ -15,6 +15,7 @@
     setupNavigation();
     setupSettingsEvents();
     setupMistakesEvents();
+    if (window.PlanView) window.PlanView.init();
     await loadCourse();
     await detectAvailableLessons();
     renderHome();
@@ -66,6 +67,7 @@
     if (screenId === 'scr-settings') renderSettings();
     if (screenId === 'scr-mistakes') renderMistakes();
     if (screenId === 'scr-study') renderStudy();
+    if (screenId === 'scr-plan' && window.PlanView) window.PlanView.render();
     if (screenId === 'scr-confuse' && window.ConfusionMode) window.ConfusionMode.render();
   }
 
@@ -165,7 +167,7 @@
 
     const meta = document.getElementById('home-course-meta');
     if (meta && courseData) {
-      meta.innerText = `${(courseData.units || []).length} chương · ${total} bài học · ${(courseData.reviews || []).length} bài ôn chương · 4 mảng: phát âm, ngữ pháp, nghe, shadowing`;
+      meta.innerText = `${(courseData.units || []).length} chương · ${total} bài học · ${(courseData.reviews || []).length} bài ôn chương · ${(courseData.tracks || []).length} mảng: ${(courseData.tracks || []).map(t => t.title).join(', ')}`;
     }
 
     const progressBar = document.getElementById('home-progress-bar');
@@ -253,7 +255,8 @@
     const container = document.getElementById('course-units-container');
     if (!container || !courseData) return;
 
-    // 2026-11-19: nhóm chương theo track (pron / grammar / listen / speak), chèn tiêu đề mỗi khi đổi track
+    // 2026-11-19: nhóm chương theo track (pron / errors / grammar / read / listen / speak), chèn tiêu đề mỗi khi đổi track.
+    // Thứ tự hiển thị = thứ tự mảng units trong course.json (2026-11-22: U13 sau U7, U15 sau U10, U14 sau U11).
     const trackMeta = {};
     (courseData.tracks || []).forEach(t => { trackMeta[t.id] = t; });
     let lastTrack = null;
@@ -262,7 +265,7 @@
       let trackHeader = '';
       if (tr !== lastTrack && trackMeta[tr]) {
         const tm = trackMeta[tr];
-        const icon = { pron: '🗣️', grammar: '📘', listen: '🎧', speak: '🎙' }[tr] || '📚';
+        const icon = { pron: '🗣️', errors: '🛠️', grammar: '📘', read: '📖', listen: '🎧', speak: '🎙' }[tr] || '📚';
         trackHeader = `<div class="pt-4 first:pt-0 pb-1 px-1"><h2 class="text-sm font-black uppercase tracking-wide text-slate-800 dark:text-slate-100">${icon} ${tm.title}</h2><p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${tm.desc}</p></div>`;
       }
       lastTrack = tr;
@@ -488,6 +491,7 @@
           if (res.success) {
             showToast(`Khôi phục dữ liệu thành công! (${res.countLessons} bài đã học)`, 'success');
             renderHome();
+            if (window.PlanView && activeScreen === 'scr-plan') window.PlanView.render();
             renderSettings();
           } else {
             showToast('Lỗi nhập file: ' + res.error, 'error');
