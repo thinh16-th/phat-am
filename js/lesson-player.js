@@ -53,7 +53,14 @@
 
     wordIcon(word) {
       const key = String(word || '').toLowerCase().split('(')[0].replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
-      const it = this.wordIcons && this.wordIcons[key];
+      const map = this.wordIcons || {};
+      let it = map[key];
+      if (!it && key.includes('_')) {
+        // Ví dụ là câu/cụm: lấy icon danh từ cụ thể trong câu, ưu tiên đồ vật/nơi chốn (noun 1) hơn người (noun 2)
+        const hits = key.split('_').map((t) => [t, t.replace(/es$/, ''), t.replace(/s$/, '')])
+          .map((cs) => cs.map((c) => map[c]).find((x) => x && x.noun)).filter(Boolean);
+        it = hits.find((x) => x.noun === 1) || hits[0];
+      }
       return it ? `./vendor/flashcard/assets/words/${it.file}` : '';
     }
 
@@ -409,11 +416,34 @@
         const exGrid = s.ex.length ? `
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${s.ex.map(ex => this.theoryExCard(ex)).join('')}</div>` : '';
         if (s.kind === 'intro') {
+          // Biểu tượng động (Noto Animated Emoji, CC BY 4.0) + hàng hình các từ ví dụ của thẻ: xem trước thẻ dạy gì (2026-12-03 [claude])
+          const anim = isSpeak ? 'speak' : 'ear';
+          const seenIc = new Set();
+          const icons = (step.examples || []).filter(e => {
+            const src = this.wordIcon(e.w);
+            if (!src || seenIc.has(src)) return false;
+            seenIc.add(src);
+            return true;
+          }).slice(0, 5);
+          const iconRow = icons.length ? `
+              <div class="flex flex-wrap justify-center gap-3 sm:gap-5 pt-2">
+                ${icons.map((e, k) => `
+                <button type="button" onclick="FlashcardTTS.speak(${window.jsStr(e.tts || e.w)})" title="Nghe ${e.w}" class="fx-ic flex flex-col items-center gap-1 rounded-2xl p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
+                  <img src="${this.wordIcon(e.w)}" alt="" draggable="false" class="ic-bob w-12 h-12 sm:w-16 sm:h-16 select-none" style="animation-delay:${(k * 0.4).toFixed(1)}s">
+                  <span class="text-[11px] sm:text-xs font-mono font-bold text-slate-500 dark:text-slate-400">${e.w}</span>
+                </button>`).join('')}
+              </div>` : '';
           stage = `
             <div class="text-center space-y-3 py-4 sm:py-8">
-              <div class="fx-choco text-5xl sm:text-6xl">${isSpeak ? '🗣️' : '👂'}</div>
+              <div class="fx-choco flex justify-center">
+                <picture>
+                  <source srcset="./vendor/flashcard/assets/anim/${anim}_still.png" media="(prefers-reduced-motion: reduce)">
+                  <img src="./vendor/flashcard/assets/anim/${anim}.webp" alt="${isSpeak ? 'Nói theo' : 'Nhận ra'}" draggable="false" class="w-20 h-20 sm:w-28 sm:h-28 select-none">
+                </picture>
+              </div>
               <h4 class="fx-a text-xl sm:text-3xl font-black text-slate-900 dark:text-white text-balance">${step.title}</h4>
               ${s.text ? `<p class="fx-b text-base sm:text-xl text-slate-600 dark:text-slate-300 text-balance">${this.theoryFmt(s.text, true)}</p>` : ''}
+              ${iconRow}
               <p class="fx-c text-xs text-slate-400">${isSpeak ? '🗣️ Nói theo' : '👂 Nhận ra'} · ${nPoints} ý</p>
             </div>`;
         } else if (s.kind === 'trap') {
@@ -497,6 +527,7 @@
       if (kind === 'intro') {
         F.animIn(one('.fx-choco'), { y: 30, s: 0.5 }, { preset: 'playful' });
         F.stagger(all('.fx-a, .fx-b, .fx-c'), { y: 14 }, { preset: 'base', delay: 0.1, dt: 0.08 });
+        F.stagger(all('.fx-ic'), { y: 26, s: 0.3, r: -12 }, { preset: 'playful', delay: 0.3, dt: 0.09 });
       } else if (kind === 'trap') {
         F.animIn(one('.fx-box'), { x: 44 * dir, r: 2 * dir }, { preset: 'snappy' });
       } else {

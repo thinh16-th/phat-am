@@ -94,6 +94,10 @@
 
     /* Thẻ lý thuyết dạng slide (2026-12-03 [claude]): mỗi ý một slide, trượt theo hướng đi; tóm tắt có dấu ✓ bật lên. */
     .theory-stage { touch-action: pan-y; }
+    /* Hình từ ví dụ ở slide mở đầu: nhún nhẹ, lệch pha bằng animation-delay */
+    @keyframes ic-bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-5px) rotate(-3deg); } }
+    .ic-bob { animation: ic-bob 2.6s ease-in-out infinite; }
+    @media (prefers-reduced-motion: reduce) { .ic-bob { animation: none; } }
 
     /* Người dùng bật giảm chuyển động: rút ngắn, không tắt hẳn (vẫn thấy cái gì vừa đổi) */
     @media (prefers-reduced-motion: reduce) {
@@ -327,6 +331,13 @@
           </button>
         </div>
       </div>
+
+      <!-- Nguồn hình (giấy phép yêu cầu ghi công) -->
+      <p class="text-[11px] text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3">
+        Hình minh hoạ: bộ G03 tự vẽ · <a class="underline" href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> (Microsoft, MIT) ·
+        <a class="underline" href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Noto Emoji</a> (Google, Apache-2.0) ·
+        <a class="underline" href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (Google, CC BY 4.0).
+      </p>
 
     </div>
   </section>
