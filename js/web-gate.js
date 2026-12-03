@@ -140,6 +140,13 @@
 
   // Offline + cài lên màn hình chính
   if ('serviceWorker' in navigator) {
+    // Bản mới đã nắm quyền (skipWaiting + claim) → tải lại 1 lần để chạy JS mới, khỏi phải đóng/mở app (2026-12-03 [claude])
+    var hadController = !!navigator.serviceWorker.controller, reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      window.location.reload();
+    });
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js').then(function (reg) {
         reg.addEventListener('updatefound', function () {
