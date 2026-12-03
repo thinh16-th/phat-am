@@ -93,14 +93,6 @@
     }
 
     /* Thẻ lý thuyết dạng slide (2026-12-03 [claude]): mỗi ý một slide, trượt theo hướng đi; tóm tắt có dấu ✓ bật lên. */
-    @keyframes slide-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
-    @keyframes slide-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
-    @keyframes rise-in    { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-    @keyframes done-pop   { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
-    .slide-in-r { animation: slide-in-r 260ms cubic-bezier(.2,.8,.2,1) both; }
-    .slide-in-l { animation: slide-in-l 260ms cubic-bezier(.2,.8,.2,1) both; }
-    .rise-in    { animation: rise-in 300ms cubic-bezier(.2,.8,.2,1) both; }
-    .done-pop   { animation: done-pop 420ms cubic-bezier(.2,.8,.2,1) both; }
     .theory-stage { touch-action: pan-y; }
 
     /* Người dùng bật giảm chuyển động: rút ngắn, không tắt hẳn (vẫn thấy cái gì vừa đổi) */
@@ -408,6 +400,7 @@
   <script src="./js/games/quiz.js"></script>
   <script src="./js/games/toeic-games.js"></script>
   <script src="./js/games/toeic-exam.js"></script>
+  <script src="./js/motion-fx.js"></script>
   <script src="./js/lesson-player.js"></script>
   <script src="./js/confusion-mode.js"></script>
   <script src="./js/storage.js"></script>

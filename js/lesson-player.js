@@ -19,7 +19,24 @@
       return res.json();
     }
 
+    // Icon minh hoạ từ (bộ dùng chung Visualize/G03-word-icons, app chỉ chép những từ bài học dùng).
+    // Không có manifest hoặc từ không có hình → thẻ ví dụ giữ nguyên, không ghép hình cho có.
+    async loadWordIcons() {
+      if (this.wordIcons) return;
+      try {
+        const r = await fetch('./vendor/flashcard/assets/words/manifest.json');
+        this.wordIcons = r.ok ? ((await r.json()).items || {}) : {};
+      } catch (e) { this.wordIcons = {}; }
+    }
+
+    wordIcon(word) {
+      const key = String(word || '').toLowerCase().split('(')[0].replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const it = this.wordIcons && this.wordIcons[key];
+      return it ? `./vendor/flashcard/assets/words/${it.file}` : '';
+    }
+
     async startLesson(lessonId, initialStep = 0) {
+      await this.loadWordIcons();
       // Bài ôn chương (U0R, U4R…) và phiên Ôn tập thẻ là bài tổng hợp, không có file riêng
       if (/^U\d+R$/.test(lessonId)) return this.startReview(lessonId);
       if (lessonId === 'STUDY') return this.startStudy();
@@ -247,7 +264,7 @@
         .replace(/\*\*(.*?)\*\*/g, '<b class="text-slate-900 dark:text-white">$1</b>')
         .replace(/\*([^*\n]+?)\*/g, '<i>$1</i>')
         .replace(/`(.*?)`/g, (m, w) => (speakable && /^[A-Za-z][A-Za-z' .,-]*$/.test(w))
-          ? `<code ${window.speakAttr(w)} onclick="FlashcardTTS.speak(${window.jsStr(w)})" class="font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded cursor-pointer">${w}</code>`
+          ? `<code ${window.speakAttr(w)} onclick="FlashcardTTS.speak(${window.jsStr(w)})" class="inline-block font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded cursor-pointer">${w}</code>`
           : `<code class="font-mono text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded text-[0.9em]">${w}</code>`);
     }
 
@@ -271,8 +288,9 @@
 
     theoryExCard(ex) {
       return `
-        <div ${window.speakAttr(ex.tts || ex.w)} class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
-          <div class="min-w-0 space-y-0.5">
+        <div ${window.speakAttr(ex.tts || ex.w)} class="fx-ex p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
+          ${this.wordIcon(ex.w) ? `<img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-11 h-11 shrink-0 select-none">` : ''}
+          <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
               <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">${ex.ipa || ''}</span>
@@ -351,11 +369,11 @@
       let stage = '';
       if (atSummary) {
         const body = (step.body_md || '').split('\n').filter(l => l.trim())
-          .map(l => `<p class="leading-relaxed">${this.theoryFmt(l, true)}</p>`).join('');
+          .map(l => `<p class="fx-line leading-relaxed">${this.theoryFmt(l, true)}</p>`).join('');
         stage = `
-          <div class="rise-in space-y-5">
+          <div class="space-y-5">
             <div class="flex items-center gap-3 p-4 rounded-2xl border ${allSeen ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'}">
-              <span class="done-pop shrink-0 w-11 h-11 rounded-full grid place-items-center font-black ${allSeen ? 'bg-emerald-600 text-white text-xl' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-mono'}">${allSeen ? '✓' : `${seenPoints}/${nPoints}`}</span>
+              <span class="fx-check shrink-0 w-11 h-11 rounded-full grid place-items-center font-black ${allSeen ? 'bg-emerald-600 text-white text-xl' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-mono'}">${allSeen ? '✓' : `${seenPoints}/${nPoints}`}</span>
               <div class="min-w-0">
                 <div class="font-black text-slate-900 dark:text-white">${allSeen ? 'Xong thẻ này!' : `Còn ${nPoints - seenPoints} ý chưa xem`}</div>
                 <div class="text-xs text-slate-500">${allSeen ? `Đã nắm ${nPoints} ý` : 'Bấm thanh tiến độ để xem tiếp'}</div>
@@ -366,21 +384,20 @@
           </div>`;
       } else {
         const s = slides[i];
-        const anim = dir > 0 ? 'slide-in-r' : 'slide-in-l';
         const exGrid = s.ex.length ? `
-          <div class="rise-in grid grid-cols-1 sm:grid-cols-2 gap-3" style="animation-delay:120ms">${s.ex.map(ex => this.theoryExCard(ex)).join('')}</div>` : '';
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${s.ex.map(ex => this.theoryExCard(ex)).join('')}</div>` : '';
         if (s.kind === 'intro') {
           stage = `
-            <div class="${anim} text-center space-y-4 py-6 sm:py-10">
-              <div class="text-5xl">${isSpeak ? '🗣️' : '👂'}</div>
-              <h4 class="text-xl sm:text-3xl font-black text-slate-900 dark:text-white text-balance">${step.title}</h4>
-              ${s.text ? `<p class="text-base sm:text-xl text-slate-600 dark:text-slate-300 text-balance">${this.theoryFmt(s.text, true)}</p>` : ''}
-              <p class="text-xs text-slate-400">${nPoints} ý</p>
+            <div class="text-center space-y-3 py-4 sm:py-8">
+              <div class="fx-choco text-5xl sm:text-6xl">${isSpeak ? '🗣️' : '👂'}</div>
+              <h4 class="fx-a text-xl sm:text-3xl font-black text-slate-900 dark:text-white text-balance">${step.title}</h4>
+              ${s.text ? `<p class="fx-b text-base sm:text-xl text-slate-600 dark:text-slate-300 text-balance">${this.theoryFmt(s.text, true)}</p>` : ''}
+              <p class="fx-c text-xs text-slate-400">${isSpeak ? '🗣️ Nói theo' : '👂 Nhận ra'} · ${nPoints} ý</p>
             </div>`;
         } else if (s.kind === 'trap') {
           stage = `
-            <div class="${anim} space-y-5">
-              <div class="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-5 space-y-2">
+            <div class="space-y-5">
+              <div class="fx-box rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-5 space-y-2">
                 <div class="text-xs font-black uppercase tracking-wide text-amber-700 dark:text-amber-400">⚠️ Bẫy TOEIC</div>
                 <p class="text-base sm:text-xl leading-relaxed text-slate-800 dark:text-slate-100">${this.theoryFmt(s.text, true)}</p>
               </div>
@@ -388,10 +405,10 @@
             </div>`;
         } else {
           stage = `
-            <div class="${anim} space-y-5">
+            <div class="space-y-5">
               <div class="flex items-start gap-3 sm:gap-4">
-                <span class="shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-600 text-white font-black grid place-items-center sm:text-lg">${s.num || i}</span>
-                <p class="text-base sm:text-xl leading-relaxed text-slate-700 dark:text-slate-200 pt-1">${this.theoryFmt(s.text, true)}</p>
+                <span class="fx-num shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-600 text-white font-black grid place-items-center sm:text-lg">${s.num || i}</span>
+                <p class="fx-text text-base sm:text-xl leading-relaxed text-slate-700 dark:text-slate-200 pt-1">${this.theoryFmt(s.text, true)}</p>
               </div>
               ${exGrid}
             </div>`;
@@ -431,6 +448,39 @@
         x0 = null;
         if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) this.theoryGo(this.th.i + (dx < 0 ? 1 : -1));
       }, { passive: true });
+      this.theoryFx();
+    }
+
+    // Hiệu ứng lò xo cho slide vừa vẽ (js/motion-fx.js). Màn Tóm tắt lần đầu đủ ý: sao lấp lánh + "+N ý".
+    theoryFx() {
+      const F = window.MotionFx;
+      if (!F) return;
+      const th = this.th, root = th.container, dir = th.dir;
+      const one = sel => root.querySelector(sel), all = sel => root.querySelectorAll(sel);
+      if (th.i >= th.slides.length) {
+        const nPoints = th.slides.length - 1;
+        const allSeen = [...th.seen].filter(k => k >= 1).length >= nPoints;
+        F.animIn(one('.fx-check'), { s: 0.3 }, { preset: 'playful' });
+        F.stagger(all('.fx-line'), { x: -14 }, { preset: 'snappy', delay: 0.12, dt: 0.05 });
+        F.stagger(all('.fx-ex'), { y: 16 }, { preset: 'base', delay: 0.3, dt: 0.05 });
+        if (allSeen && !th.celebrated) {
+          th.celebrated = true;
+          setTimeout(() => { F.burst(one('.fx-check'), 12); F.floatText(one('.fx-check'), `+${nPoints} ý`); }, 200);
+        }
+        return;
+      }
+      const kind = th.slides[th.i].kind;
+      if (kind === 'intro') {
+        F.animIn(one('.fx-choco'), { y: 30, s: 0.5 }, { preset: 'playful' });
+        F.stagger(all('.fx-a, .fx-b, .fx-c'), { y: 14 }, { preset: 'base', delay: 0.1, dt: 0.08 });
+      } else if (kind === 'trap') {
+        F.animIn(one('.fx-box'), { x: 44 * dir, r: 2 * dir }, { preset: 'snappy' });
+      } else {
+        F.animIn(one('.fx-num'), { s: 0.2, r: -40 }, { preset: 'playful' });
+        F.animIn(one('.fx-text'), { x: 44 * dir }, { preset: 'snappy', delay: 0.04 });
+      }
+      F.stagger(all('.fx-text code, .fx-box code'), { y: 8, s: 0.6 }, { preset: 'playful', delay: 0.22, dt: 0.07 });
+      F.stagger(all('.fx-ex'), { y: 18 }, { preset: 'base', delay: 0.32, dt: 0.08 });
     }
 
     // 2. Bước Thẻ Lật (Cards)
@@ -682,9 +732,7 @@
           
           <!-- Result Card Header -->
           <div class="p-6 sm:p-8 rounded-3xl ${passed ? 'bg-gradient-to-b from-emerald-500/20 to-emerald-500/5 border-2 border-emerald-500/30' : 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-2 border-amber-500/30'} text-center space-y-3 shadow-lg">
-            <div class="w-16 h-16 rounded-2xl ${passed ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} mx-auto flex items-center justify-center text-3xl font-extrabold shadow-md">
-              ${passed ? '🎉' : '⚠️'}
-            </div>
+            <div id="result-badge" class="w-16 h-16 rounded-2xl ${passed ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} mx-auto flex items-center justify-center text-3xl font-extrabold shadow-md">${passed ? '🎉' : '⚠️'}</div>
             
             <div>
               <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
@@ -697,7 +745,7 @@
 
             <div class="flex items-center justify-center gap-6 pt-2 font-mono">
               <div class="text-center">
-                <div class="text-2xl sm:text-3xl font-black ${passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}">${pct}%</div>
+                <div class="text-2xl sm:text-3xl font-black ${passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}"><span id="result-pct">${pct}%</span></div>
                 <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Điểm số Quiz</div>
               </div>
               <div class="w-px h-8 bg-slate-200 dark:bg-slate-700"></div>
@@ -767,6 +815,15 @@
           </div>
         </div>
       `;
+
+      // Huy hiệu bật lên, điểm chạy từ 0; đạt thì bắn sao (js/motion-fx.js)
+      const F = window.MotionFx;
+      if (F) {
+        const badge = document.getElementById('result-badge');
+        F.animIn(badge, { y: 24, s: 0.5 }, { preset: 'playful' });
+        F.countUp(document.getElementById('result-pct'), pct, '%');
+        if (passed) setTimeout(() => F.burst(badge, 14), 250);
+      }
     }
 
     findTheory(ruleId) {

@@ -1,0 +1,125 @@
+{
+ "set": "G03-word-icons",
+ "items": {
+  "anchor": {
+   "file": "water/anchor.png",
+   "icon": "anchor"
+  },
+  "banana": {
+   "file": "food/banana.png",
+   "icon": "banana"
+  },
+  "bear": {
+   "file": "animals/bear.png",
+   "icon": "bear"
+  },
+  "bird": {
+   "file": "animals/bird.png",
+   "icon": "bird"
+  },
+  "boat": {
+   "file": "water/boat.png",
+   "icon": "boat"
+  },
+  "bottle": {
+   "file": "water/bottle.png",
+   "icon": "bottle"
+  },
+  "breakfast": {
+   "file": "food/breakfast.png",
+   "icon": "breakfast"
+  },
+  "cat": {
+   "file": "animals/cat.png",
+   "icon": "cat"
+  },
+  "champagne": {
+   "file": "food/champagne.png",
+   "icon": "champagne"
+  },
+  "chocolate": {
+   "file": "sweets/chocolate_bar.png",
+   "icon": "chocolate_bar"
+  },
+  "dock": {
+   "file": "water/dock.png",
+   "icon": "dock"
+  },
+  "dog": {
+   "file": "animals/dog.png",
+   "icon": "dog"
+  },
+  "fire": {
+   "file": "nature/fire.png",
+   "icon": "fire"
+  },
+  "greenhouse": {
+   "file": "nature/greenhouse.png",
+   "icon": "greenhouse"
+  },
+  "lake": {
+   "file": "nature/lake.png",
+   "icon": "lake"
+  },
+  "lemon": {
+   "file": "food/lemon.png",
+   "icon": "lemon"
+  },
+  "lunch": {
+   "file": "food/lunch_box.png",
+   "icon": "lunch_box"
+  },
+  "mountain": {
+   "file": "nature/mountain.png",
+   "icon": "mountain"
+  },
+  "pool": {
+   "file": "water/pool.png",
+   "icon": "pool"
+  },
+  "potato": {
+   "file": "food/potato.png",
+   "icon": "potato"
+  },
+  "seed": {
+   "file": "nature/seed.png",
+   "icon": "seed"
+  },
+  "sheep": {
+   "file": "animals/sheep.png",
+   "icon": "sheep"
+  },
+  "ship": {
+   "file": "water/ship.png",
+   "icon": "ship"
+  },
+  "sky": {
+   "file": "nature/sky.png",
+   "icon": "sky"
+  },
+  "snack": {
+   "file": "food/snack.png",
+   "icon": "snack"
+  },
+  "steak": {
+   "file": "food/steak.png",
+   "icon": "steak"
+  },
+  "sugar": {
+   "file": "sweets/sugar_cubes.png",
+   "icon": "sugar_cubes"
+  },
+  "umbrella": {
+   "file": "water/umbrella.png",
+   "icon": "umbrella"
+  },
+  "vegetable": {
+   "file": "food/vegetable.png",
+   "icon": "vegetable"
+  },
+  "water": {
+   "file": "water/water.png",
+   "icon": "water"
+  }
+ }
+}
