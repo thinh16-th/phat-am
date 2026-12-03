@@ -577,6 +577,10 @@
    "file": "clothing/hat.png",
    "icon": "hat"
   },
+  "head": {
+   "file": "body/head.png",
+   "icon": "head"
+  },
   "headache": {
    "file": "body/headache.png",
    "icon": "headache"

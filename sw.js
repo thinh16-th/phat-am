@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = '8b042f1513ab';
+const VERSION = 'ce9650ce7735';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
@@ -124,6 +124,7 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/body/diaper.png",
   "./vendor/flashcard/assets/words/body/ear.png",
   "./vendor/flashcard/assets/words/body/finger.png",
+  "./vendor/flashcard/assets/words/body/head.png",
   "./vendor/flashcard/assets/words/body/headache.png",
   "./vendor/flashcard/assets/words/body/heart.png",
   "./vendor/flashcard/assets/words/body/hospital.png",
