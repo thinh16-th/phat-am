@@ -88,6 +88,11 @@
    "icon": "bag",
    "noun": 1
   },
+  "ball": {
+   "file": "things/ball.png",
+   "icon": "ball",
+   "noun": 1
+  },
   "ballet": {
    "file": "things/ballet.png",
    "icon": "ballet"
@@ -157,6 +162,11 @@
   "book": {
    "file": "home/book.png",
    "icon": "book"
+  },
+  "boss": {
+   "file": "people/boss.png",
+   "icon": "boss",
+   "noun": 2
   },
   "bottle": {
    "file": "water/bottle.png",
@@ -414,6 +424,19 @@
    "file": "feelings/cold.png",
    "icon": "cold"
   },
+  "colleague": {
+   "file": "people/colleague.png",
+   "icon": "colleague",
+   "noun": 2
+  },
+  "college": {
+   "file": "travel/school.png",
+   "icon": "college"
+  },
+  "company": {
+   "file": "shopping/office.png",
+   "icon": "company"
+  },
   "confused": {
    "file": "feelings/confused.png",
    "icon": "confused"
@@ -426,6 +449,11 @@
    "file": "people/cop.png",
    "icon": "cop",
    "noun": 2
+  },
+  "cord": {
+   "file": "things/cord.png",
+   "icon": "cord",
+   "noun": 1
   },
   "credit_card": {
    "file": "shopping/card.png",
@@ -578,6 +606,11 @@
    "icon": "emergency",
    "noun": 1
   },
+  "employee": {
+   "file": "people/employee.png",
+   "icon": "employee",
+   "noun": 2
+  },
   "energy": {
    "file": "things/energy.png",
    "icon": "energy"
@@ -591,6 +624,11 @@
    "file": "people/engineer.png",
    "icon": "engineer",
    "noun": 2
+  },
+  "exam": {
+   "file": "things/exam.png",
+   "icon": "exam",
+   "noun": 1
   },
   "excited": {
    "file": "feelings/excited.png",
@@ -608,6 +646,11 @@
    "file": "people/family.png",
    "icon": "family",
    "noun": 2
+  },
+  "farm": {
+   "file": "city/farm.png",
+   "icon": "farm",
+   "noun": 1
   },
   "fast": {
    "file": "actions/fast.png",
@@ -804,6 +847,11 @@
    "file": "feelings/kiss.png",
    "icon": "kiss"
   },
+  "kit": {
+   "file": "things/kit.png",
+   "icon": "kit",
+   "noun": 1
+  },
   "kitchen": {
    "file": "home/kitchen.png",
    "icon": "kitchen",
@@ -925,6 +973,10 @@
    "icon": "memorial",
    "noun": 1
   },
+  "mentor": {
+   "file": "people/teacher.png",
+   "icon": "mentor"
+  },
   "message": {
    "file": "things/message.png",
    "icon": "message"
@@ -932,6 +984,11 @@
   "messages": {
    "file": "things/messages.png",
    "icon": "messages"
+  },
+  "meter": {
+   "file": "things/meter.png",
+   "icon": "meter",
+   "noun": 1
   },
   "microphone": {
    "file": "things/microphone.png",
@@ -1070,6 +1127,11 @@
    "icon": "phone",
    "noun": 1
   },
+  "photograph": {
+   "file": "things/photograph.png",
+   "icon": "photograph",
+   "noun": 1
+  },
   "picnic": {
    "file": "things/picnic.png",
    "icon": "picnic",
@@ -1201,6 +1263,15 @@
    "file": "things/rich.png",
    "icon": "rich"
   },
+  "ridge": {
+   "file": "nature/mountain.png",
+   "icon": "ridge"
+  },
+  "rink": {
+   "file": "city/rink.png",
+   "icon": "rink",
+   "noun": 1
+  },
   "rose": {
    "file": "things/rose.png",
    "icon": "rose"
@@ -1212,6 +1283,10 @@
   "sale": {
    "file": "shopping/sale.png",
    "icon": "sale"
+  },
+  "salmon": {
+   "file": "animals/fish.png",
+   "icon": "salmon"
   },
   "satisfied": {
    "file": "feelings/satisfied.png",
@@ -1239,6 +1314,10 @@
    "file": "shopping/screen.png",
    "icon": "screen",
    "noun": 1
+  },
+  "sculpture": {
+   "file": "city/statue.png",
+   "icon": "sculpture"
   },
   "seal": {
    "file": "animals/seal.png",
@@ -1274,6 +1353,11 @@
   "sheep": {
    "file": "animals/sheep.png",
    "icon": "sheep",
+   "noun": 1
+  },
+  "sheet": {
+   "file": "things/sheet.png",
+   "icon": "sheet",
    "noun": 1
   },
   "shell": {
@@ -1379,6 +1463,11 @@
    "icon": "steak",
    "noun": 1
   },
+  "steam": {
+   "file": "things/steam.png",
+   "icon": "steam",
+   "noun": 1
+  },
   "stomach": {
    "file": "body/stomach.png",
    "icon": "stomach",
@@ -1425,9 +1514,19 @@
    "icon": "team",
    "noun": 2
   },
+  "technician": {
+   "file": "people/technician.png",
+   "icon": "technician",
+   "noun": 2
+  },
   "temperature": {
    "file": "things/temperature.png",
    "icon": "temperature"
+  },
+  "textile": {
+   "file": "things/textile.png",
+   "icon": "textile",
+   "noun": 1
   },
   "think": {
    "file": "feelings/think.png",
@@ -1474,6 +1573,11 @@
    "file": "actions/tub.png",
    "icon": "tub"
   },
+  "tube": {
+   "file": "things/tube.png",
+   "icon": "tube",
+   "noun": 1
+  },
   "tv": {
    "file": "things/tv.png",
    "icon": "tv",
@@ -1488,6 +1592,11 @@
    "file": "people/uncle.png",
    "icon": "uncle",
    "noun": 2
+  },
+  "university": {
+   "file": "city/university.png",
+   "icon": "university",
+   "noun": 1
   },
   "van": {
    "file": "travel/van.png",
@@ -1538,6 +1647,11 @@
   "web_page": {
    "file": "things/web_page.png",
    "icon": "web_page"
+  },
+  "wheat": {
+   "file": "nature/wheat.png",
+   "icon": "wheat",
+   "noun": 1
   },
   "win": {
    "file": "actions/win.png",
