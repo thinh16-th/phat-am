@@ -69,6 +69,10 @@
    "file": "food/breakfast.png",
    "icon": "breakfast"
   },
+  "bus": {
+   "file": "travel/bus.png",
+   "icon": "bus"
+  },
   "button": {
    "file": "shopping/button.png",
    "icon": "button"
@@ -241,6 +245,10 @@
    "file": "home/laundry.png",
    "icon": "laundry"
   },
+  "leaf": {
+   "file": "nature/leaf.png",
+   "icon": "leaf"
+  },
   "lemon": {
    "file": "food/lemon.png",
    "icon": "lemon"
@@ -269,6 +277,14 @@
    "file": "nature/mountain.png",
    "icon": "mountain"
   },
+  "mouse": {
+   "file": "animals/mouse.png",
+   "icon": "mouse"
+  },
+  "mouth": {
+   "file": "body/mouth.png",
+   "icon": "mouth"
+  },
   "muscle": {
    "file": "body/muscle.png",
    "icon": "muscle"
@@ -293,6 +309,10 @@
    "file": "shopping/phone.png",
    "icon": "phone"
   },
+  "pie": {
+   "file": "sweets/pie.png",
+   "icon": "pie"
+  },
   "pin": {
    "file": "home/pin.png",
    "icon": "pin"
@@ -300,6 +320,10 @@
   "plane": {
    "file": "travel/plane.png",
    "icon": "plane"
+  },
+  "plant": {
+   "file": "nature/plant.png",
+   "icon": "plant"
   },
   "pool": {
    "file": "water/pool.png",
@@ -377,6 +401,10 @@
    "file": "sweets/sugar_cubes.png",
    "icon": "sugar_cubes"
   },
+  "sun": {
+   "file": "nature/sun.png",
+   "icon": "sun"
+  },
   "sword": {
    "file": "clothing/sword.png",
    "icon": "sword"
@@ -388,6 +416,10 @@
   "town": {
    "file": "shopping/town.png",
    "icon": "town"
+  },
+  "tree": {
+   "file": "nature/tree.png",
+   "icon": "tree"
   },
   "umbrella": {
    "file": "water/umbrella.png",

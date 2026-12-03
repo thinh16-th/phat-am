@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = 'fb5325a4279b';
+const VERSION = 'b700c3499084';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
@@ -76,6 +76,7 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/animals/bird.png",
   "./vendor/flashcard/assets/words/animals/cat.png",
   "./vendor/flashcard/assets/words/animals/dog.png",
+  "./vendor/flashcard/assets/words/animals/mouse.png",
   "./vendor/flashcard/assets/words/animals/sheep.png",
   "./vendor/flashcard/assets/words/body/ankle.png",
   "./vendor/flashcard/assets/words/body/blood.png",
@@ -86,6 +87,7 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/body/headache.png",
   "./vendor/flashcard/assets/words/body/heart.png",
   "./vendor/flashcard/assets/words/body/hospital.png",
+  "./vendor/flashcard/assets/words/body/mouth.png",
   "./vendor/flashcard/assets/words/body/muscle.png",
   "./vendor/flashcard/assets/words/body/shampoo.png",
   "./vendor/flashcard/assets/words/body/stomach.png",
@@ -134,9 +136,13 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/nature/fire.png",
   "./vendor/flashcard/assets/words/nature/greenhouse.png",
   "./vendor/flashcard/assets/words/nature/lake.png",
+  "./vendor/flashcard/assets/words/nature/leaf.png",
   "./vendor/flashcard/assets/words/nature/mountain.png",
+  "./vendor/flashcard/assets/words/nature/plant.png",
   "./vendor/flashcard/assets/words/nature/seed.png",
   "./vendor/flashcard/assets/words/nature/sky.png",
+  "./vendor/flashcard/assets/words/nature/sun.png",
+  "./vendor/flashcard/assets/words/nature/tree.png",
   "./vendor/flashcard/assets/words/shopping/atm.png",
   "./vendor/flashcard/assets/words/shopping/bag.png",
   "./vendor/flashcard/assets/words/shopping/basket.png",
@@ -154,9 +160,11 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/shopping/shop.png",
   "./vendor/flashcard/assets/words/shopping/town.png",
   "./vendor/flashcard/assets/words/sweets/chocolate_bar.png",
+  "./vendor/flashcard/assets/words/sweets/pie.png",
   "./vendor/flashcard/assets/words/sweets/sugar_cubes.png",
   "./vendor/flashcard/assets/words/travel/airport.png",
   "./vendor/flashcard/assets/words/travel/bank.png",
+  "./vendor/flashcard/assets/words/travel/bus.png",
   "./vendor/flashcard/assets/words/travel/cab.png",
   "./vendor/flashcard/assets/words/travel/church.png",
   "./vendor/flashcard/assets/words/travel/engine.png",
