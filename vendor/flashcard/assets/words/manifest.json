@@ -210,7 +210,7 @@
    "icon": "cab"
   },
   "calendar": {
-   "file": "weather_time/calendar.png",
+   "file": "things/calendar.png",
    "icon": "calendar"
   },
   "calm": {
@@ -218,7 +218,7 @@
    "icon": "calm"
   },
   "camera": {
-   "file": "tech/camera.png",
+   "file": "things/camera.png",
    "icon": "camera"
   },
   "camping": {
@@ -542,7 +542,7 @@
    "icon": "gallery"
   },
   "gift": {
-   "file": "shopping/gift.png",
+   "file": "things/gift.png",
    "icon": "gift"
   },
   "girl": {
@@ -566,7 +566,7 @@
    "icon": "greenhouse"
   },
   "guitar": {
-   "file": "play/guitar.png",
+   "file": "things/guitar.png",
    "icon": "guitar"
   },
   "guitarist": {
@@ -846,7 +846,7 @@
    "icon": "party"
   },
   "passport": {
-   "file": "travel/visa.png",
+   "file": "city/passport.png",
    "icon": "passport"
   },
   "pc": {
@@ -962,7 +962,7 @@
    "icon": "raise"
   },
   "receipt": {
-   "file": "shopping/receipt.png",
+   "file": "things/receipt.png",
    "icon": "receipt"
   },
   "recycle": {
@@ -1174,7 +1174,7 @@
    "icon": "team"
   },
   "temperature": {
-   "file": "weather_time/temperature.png",
+   "file": "things/temperature.png",
    "icon": "temperature"
   },
   "think": {
