@@ -25,8 +25,30 @@
       if (this.wordIcons) return;
       try {
         const r = await fetch('./vendor/flashcard/assets/words/manifest.json');
-        this.wordIcons = r.ok ? ((await r.json()).items || {}) : {};
-      } catch (e) { this.wordIcons = {}; }
+        const j = r.ok ? await r.json() : {};
+        this.wordIcons = j.items || {};
+        this.mouthShapes = j.mouth || {}; // âm IPA → hình khẩu hình (G03-word-icons/mouth)
+      } catch (e) { this.wordIcons = {}; this.mouthShapes = {}; }
+    }
+
+    // Dải khẩu hình cho slide lý thuyết: mỗi /âm/ đứng riêng có hình → tối đa 3 hình, trùng hình thì gộp (2026-12-03 [claude])
+    mouthStrip(text) {
+      const map = this.mouthShapes || {};
+      const seen = new Map();
+      for (const m of String(text || '').matchAll(/\/([^\/\s]{1,3})\//g)) {
+        const f = map[m[1]];
+        if (!f) continue;
+        if (!seen.has(f)) seen.set(f, []);
+        if (!seen.get(f).includes(m[1])) seen.get(f).push(m[1]);
+        if (seen.size >= 3) break;
+      }
+      if (!seen.size) return '';
+      const items = [...seen].map(([f, ipas]) => `
+        <figure class="flex flex-col items-center gap-1">
+          <img src="./vendor/flashcard/assets/words/${f}" alt="Khẩu hình ${ipas.join(' ')}" loading="lazy" draggable="false" class="w-16 h-16 sm:w-20 sm:h-20 select-none">
+          <figcaption class="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-300">${ipas.map(x => '/' + x + '/').join(' ')}</figcaption>
+        </figure>`).join('');
+      return `<div class="fx-c flex flex-wrap items-end justify-center sm:justify-start gap-4 sm:pl-14">${items}</div>`;
     }
 
     wordIcon(word) {
@@ -401,6 +423,7 @@
                 <div class="text-xs font-black uppercase tracking-wide text-amber-700 dark:text-amber-400">⚠️ Bẫy TOEIC</div>
                 <p class="text-base sm:text-xl leading-relaxed text-slate-800 dark:text-slate-100">${this.theoryFmt(s.text, true)}</p>
               </div>
+              ${this.mouthStrip(s.text)}
               ${exGrid}
             </div>`;
         } else {
@@ -410,6 +433,7 @@
                 <span class="fx-num shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-600 text-white font-black grid place-items-center sm:text-lg">${s.num || i}</span>
                 <p class="fx-text text-base sm:text-xl leading-relaxed text-slate-700 dark:text-slate-200 pt-1">${this.theoryFmt(s.text, true)}</p>
               </div>
+              ${this.mouthStrip(s.text)}
               ${exGrid}
             </div>`;
         }
