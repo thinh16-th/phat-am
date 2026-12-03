@@ -332,12 +332,7 @@
 
     let statusBadge = '';
     let actionBtn = '';
-    const promptBtn = lesson.prompt ? `
-      <button onclick="App.copyTutorPrompt('${lesson.prompt}')" title="Sao chép prompt Gia sư AI" class="px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-700 transition flex items-center gap-1.5">
-        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-        <span>Hỏi gia sư</span>
-      </button>
-    ` : '';
+    const promptBtn = ''; // nút Hỏi gia sư đã bỏ (2026-12-03 [claude]) — UI gọn cho điện thoại
 
     if (isDone) {
       statusBadge = '<span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><span>✓</span> Đã hoàn thành</span>';

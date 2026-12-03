@@ -128,6 +128,7 @@
       this.currentCardIndex = 0;
       this.isCardFlipped = false;
       this.lessonMistakes = [];
+      this.th = null; // trạng thái slide lý thuyết
       if (window.AdvanceGate) window.AdvanceGate.cancel();
       this.prefetchAudio(data);
 
@@ -182,14 +183,6 @@
       if (progressEl) progressEl.innerText = `Bước ${current}/${totalSteps}`;
       if (barEl) barEl.style.width = `${pct}%`;
 
-      const btnTutor = document.getElementById('player-btn-tutor');
-      if (btnTutor) {
-        btnTutor.onclick = () => {
-          if (window.App && window.App.copyTutorPrompt) {
-            window.App.copyTutorPrompt(this.lessonData.prompt);
-          }
-        };
-      }
     }
 
     renderCurrentStep() {
@@ -246,79 +239,198 @@
       }
     }
 
-    // 1. Bước Thẻ Lý Thuyết (Theory)
-    renderTheoryStep(container, step) {
-      const isSpeak = step.tag === 'speak';
-      const tagBadge = isSpeak ? `
-        <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5 border border-emerald-300 dark:border-emerald-800">
-          <span>🗣️</span>
-          <span>NÊN NÓI THEO (SPEAK)</span>
-        </span>
-      ` : `
-        <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300 flex items-center gap-1.5 border border-blue-300 dark:border-blue-800">
-          <span>👂</span>
-          <span>CHỈ CẦN NHẬN RA (LISTEN)</span>
-        </span>
-      `;
-
-      // Render markdown đơn giản (in đậm, ngắt dòng)
-      const formattedBody = (step.body_md || '')
+    // 1. Bước Thẻ Lý Thuyết (Theory) — dạng slide (2026-12-03 [claude])
+    // body_md tách lúc chạy, không đổi dữ liệu bài: dòng in đậm đầu = slide mở đầu, mỗi dòng sau = 1 slide
+    // (dòng "**... TOEIC**:" thành slide Bẫy TOEIC). Slide cuối = Tóm tắt: toàn bộ nội dung + ví dụ như bản cũ.
+    theoryFmt(line, speakable) {
+      return line
         .replace(/\*\*(.*?)\*\*/g, '<b class="text-slate-900 dark:text-white">$1</b>')
-        .replace(/\*([^*\n]+?)\*/g, '<i>$1</i>') // *nghiêng* (2026-11-19)
-        .replace(/`(.*?)`/g, '<code class="font-mono text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded text-xs">$1</code>')
-        .split('\n')
-        .filter(line => line.trim())
-        .map(line => `<p class="leading-relaxed">${line}</p>`)
-        .join('');
+        .replace(/\*([^*\n]+?)\*/g, '<i>$1</i>')
+        .replace(/`(.*?)`/g, (m, w) => (speakable && /^[A-Za-z][A-Za-z' .,-]*$/.test(w))
+          ? `<code ${window.speakAttr(w)} onclick="FlashcardTTS.speak(${window.jsStr(w)})" class="font-mono text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded cursor-pointer">${w}</code>`
+          : `<code class="font-mono text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-1.5 py-0.5 rounded text-[0.9em]">${w}</code>`);
+    }
 
-      container.innerHTML = `
-        <div class="theory-card-wrapper max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in duration-200">
-          
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-mono font-bold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                THẺ ${step.id.toUpperCase()}
-              </span>
-              <h3 class="text-base sm:text-lg font-black text-slate-900 dark:text-white">${step.title}</h3>
+    buildTheorySlides(step) {
+      const lines = (step.body_md || '').split('\n').map(l => l.trim()).filter(Boolean);
+      const head = (lines.length > 1 && /^\*\*[^*]+\*\*$/.test(lines[0])) ? lines.shift() : '';
+      const slides = [{ kind: 'intro', text: head, ex: [] }];
+      lines.forEach(l => {
+        const words = [...l.matchAll(/`([^`]+)`/g)].map(m => m[1].toLowerCase());
+        const ex = (step.examples || []).filter(e => words.includes(String(e.w || '').toLowerCase()));
+        const trap = /^\*\*[^*]*TOEIC[^*]*\*\*/i.test(l);
+        slides.push({
+          kind: trap ? 'trap' : 'point',
+          num: (l.match(/^(\d+)\./) || [])[1] || '',
+          text: trap ? l.replace(/^\*\*[^*]*\*\*\s*:?\s*/, '') : l.replace(/^\d+\.\s*/, ''),
+          ex
+        });
+      });
+      return slides;
+    }
+
+    theoryExCard(ex) {
+      return `
+        <div ${window.speakAttr(ex.tts || ex.w)} class="p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
+          <div class="min-w-0 space-y-0.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
+              <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">${ex.ipa || ''}</span>
             </div>
-            ${tagBadge}
+            <div class="text-[11px] text-slate-500">${ex.rule || ''}${ex.vi ? ` · <span class="italic text-slate-400">${ex.vi}</span>` : ''}</div>
           </div>
+          <button onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="shrink-0 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="Nghe phát âm" aria-label="Nghe ${ex.w}">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+          </button>
+        </div>`;
+    }
 
-          <div class="text-xs sm:text-sm text-slate-700 dark:text-slate-300 space-y-2.5 bg-slate-50 dark:bg-slate-900/40 p-5 rounded-2xl border border-slate-200 dark:border-slate-800">
-            ${formattedBody}
-          </div>
+    renderTheoryStep(container, step) {
+      const key = `${this.lessonData.id}:${step.id}`;
+      if (!this.th || this.th.key !== key) {
+        this.th = { key, step, slides: this.buildTheorySlides(step), i: 0, seen: new Set([0]), dir: 1 };
+      }
+      this.th.container = container;
+      this.bindTheoryKeys();
+      this.renderTheoryDeck();
+    }
 
-          <!-- Examples List -->
-          ${step.examples && step.examples.length > 0 ? `
-            <div class="space-y-3">
-              <div class="text-xs font-bold uppercase tracking-wider text-slate-400">Ví dụ minh họa & phát âm:</div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                ${step.examples.map(ex => `
-                  <div ${window.speakAttr(ex.tts || ex.w)} class="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
-                    <div class="space-y-0.5">
-                      <div class="flex items-center gap-2">
-                        <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
-                        <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">${ex.ipa}</span>
-                      </div>
-                      <div class="text-[11px] text-slate-500">${ex.rule || ''} · <span class="italic text-slate-400">(${ex.vi || ''})</span></div>
-                    </div>
-                    <button onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition shadow-sm" title="Nghe phát âm">
-                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
-                    </button>
-                  </div>
-                `).join('')}
+    theoryGo(k) {
+      const th = this.th;
+      if (!th) return;
+      const last = th.slides.length; // = Tóm tắt
+      k = Math.max(0, Math.min(last, k));
+      if (k === th.i) return;
+      th.dir = k > th.i ? 1 : -1;
+      th.i = k;
+      if (k < last) th.seen.add(k);
+      this.renderTheoryDeck();
+      const top = th.container.getBoundingClientRect().top;
+      if (top < 0) window.scrollBy({ top: top - 72, behavior: 'smooth' });
+    }
+
+    bindTheoryKeys() {
+      if (this._theoryKeysBound) return;
+      this._theoryKeysBound = true;
+      window.addEventListener('keydown', e => {
+        const st = this.lessonData && this.lessonData.steps[this.currentStepIndex];
+        const scr = document.getElementById('scr-player');
+        if (!this.th || !st || st.type !== 'theory' || !scr || scr.classList.contains('hidden')) return;
+        if (/^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '')) return;
+        if (e.key === 'ArrowRight') { e.preventDefault(); this.theoryGo(this.th.i + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); this.theoryGo(this.th.i - 1); }
+      });
+    }
+
+    renderTheoryDeck() {
+      const th = this.th;
+      const { step, slides, i, seen, dir, container } = th;
+      const last = slides.length;
+      const atSummary = i >= last;
+      const nPoints = slides.length - 1;
+      const seenPoints = [...seen].filter(k => k >= 1).length;
+      const allSeen = seenPoints >= nPoints;
+      const isSpeak = step.tag === 'speak';
+      const tag = isSpeak
+        ? `<span title="Nên nói theo" class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">🗣️<span class="hidden sm:inline"> Nói theo</span></span>`
+        : `<span title="Chỉ cần nhận ra khi nghe" class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300">👂<span class="hidden sm:inline"> Nhận ra</span></span>`;
+
+      const summaryBtn = `
+        <button onclick="window.LessonPlayer.theoryGo(${last})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${atSummary
+          ? 'bg-emerald-600 text-white'
+          : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300'}">
+          <span>${allSeen ? '✓' : '☰'}</span><span>Tóm tắt</span>
+          <span class="font-mono text-[10px] ${atSummary ? 'text-emerald-100' : 'text-slate-400'}">${seenPoints}/${nPoints}</span>
+        </button>`;
+
+      const segs = slides.map((_, k) => `
+        <button onclick="window.LessonPlayer.theoryGo(${k})" aria-label="${k === 0 ? 'Mở đầu' : 'Ý ' + k}" class="flex-1 py-2 group">
+          <span class="block h-1.5 rounded-full transition-colors duration-300 ${k === i ? 'bg-emerald-500' : seen.has(k) ? 'bg-emerald-300 dark:bg-emerald-800' : 'bg-slate-200 dark:bg-slate-800 group-hover:bg-slate-300'}"></span>
+        </button>`).join('');
+
+      let stage = '';
+      if (atSummary) {
+        const body = (step.body_md || '').split('\n').filter(l => l.trim())
+          .map(l => `<p class="leading-relaxed">${this.theoryFmt(l, true)}</p>`).join('');
+        stage = `
+          <div class="rise-in space-y-5">
+            <div class="flex items-center gap-3 p-4 rounded-2xl border ${allSeen ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'}">
+              <span class="done-pop shrink-0 w-11 h-11 rounded-full grid place-items-center font-black ${allSeen ? 'bg-emerald-600 text-white text-xl' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-mono'}">${allSeen ? '✓' : `${seenPoints}/${nPoints}`}</span>
+              <div class="min-w-0">
+                <div class="font-black text-slate-900 dark:text-white">${allSeen ? 'Xong thẻ này!' : `Còn ${nPoints - seenPoints} ý chưa xem`}</div>
+                <div class="text-xs text-slate-500">${allSeen ? `Đã nắm ${nPoints} ý` : 'Bấm thanh tiến độ để xem tiếp'}</div>
               </div>
             </div>
-          ` : ''}
+            <div class="text-sm text-slate-700 dark:text-slate-300 space-y-2.5 bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800">${body}</div>
+            ${(step.examples || []).length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${step.examples.map(ex => this.theoryExCard(ex)).join('')}</div>` : ''}
+          </div>`;
+      } else {
+        const s = slides[i];
+        const anim = dir > 0 ? 'slide-in-r' : 'slide-in-l';
+        const exGrid = s.ex.length ? `
+          <div class="rise-in grid grid-cols-1 sm:grid-cols-2 gap-3" style="animation-delay:120ms">${s.ex.map(ex => this.theoryExCard(ex)).join('')}</div>` : '';
+        if (s.kind === 'intro') {
+          stage = `
+            <div class="${anim} text-center space-y-4 py-6 sm:py-10">
+              <div class="text-5xl">${isSpeak ? '🗣️' : '👂'}</div>
+              <h4 class="text-xl sm:text-3xl font-black text-slate-900 dark:text-white text-balance">${step.title}</h4>
+              ${s.text ? `<p class="text-base sm:text-xl text-slate-600 dark:text-slate-300 text-balance">${this.theoryFmt(s.text, true)}</p>` : ''}
+              <p class="text-xs text-slate-400">${nPoints} ý</p>
+            </div>`;
+        } else if (s.kind === 'trap') {
+          stage = `
+            <div class="${anim} space-y-5">
+              <div class="rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-5 space-y-2">
+                <div class="text-xs font-black uppercase tracking-wide text-amber-700 dark:text-amber-400">⚠️ Bẫy TOEIC</div>
+                <p class="text-base sm:text-xl leading-relaxed text-slate-800 dark:text-slate-100">${this.theoryFmt(s.text, true)}</p>
+              </div>
+              ${exGrid}
+            </div>`;
+        } else {
+          stage = `
+            <div class="${anim} space-y-5">
+              <div class="flex items-start gap-3 sm:gap-4">
+                <span class="shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-600 text-white font-black grid place-items-center sm:text-lg">${s.num || i}</span>
+                <p class="text-base sm:text-xl leading-relaxed text-slate-700 dark:text-slate-200 pt-1">${this.theoryFmt(s.text, true)}</p>
+              </div>
+              ${exGrid}
+            </div>`;
+        }
+      }
 
-          <div class="pt-4 flex justify-end">
-            <button onclick="window.LessonPlayer.nextStep()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md transition flex items-center gap-2">
-              <span>Đã hiểu, sang bước tiếp theo</span>
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-            </button>
+      const nav = atSummary ? `
+        <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
+          <button onclick="window.LessonPlayer.theoryGo(0)" class="px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">↺ Xem lại từng ý</button>
+          <button onclick="window.LessonPlayer.nextStep()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">Đã hiểu, sang bước tiếp →</button>
+        </div>` : `
+        <div class="flex items-center justify-between gap-3">
+          <button onclick="window.LessonPlayer.theoryGo(${i - 1})" class="${i === 0 ? 'invisible' : ''} px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition" aria-label="Slide trước">←<span class="hidden sm:inline"> Trước</span></button>
+          <button onclick="window.LessonPlayer.theoryGo(${i + 1})" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">${i === last - 1 ? 'Xem tóm tắt ✓' : 'Tiếp →'}</button>
+        </div>`;
+
+      container.innerHTML = `
+        <div class="theory-deck max-w-3xl w-full mx-auto p-4 sm:p-6 flex flex-col gap-4 min-h-[inherit]">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2">
+              <h3 class="flex-1 min-w-0 text-sm sm:text-base font-black text-slate-900 dark:text-white truncate" title="${String(step.title).replace(/"/g, '&quot;')}">${atSummary || i > 0 ? step.title : ''}</h3>
+              ${tag}
+              ${summaryBtn}
+            </div>
+            <div class="flex gap-1.5">${segs}</div>
           </div>
-        </div>
-      `;
+          <div class="theory-stage flex-1 flex flex-col justify-center overflow-x-clip">${stage}</div>
+          ${nav}
+        </div>`;
+
+      const stageEl = container.querySelector('.theory-stage');
+      let x0 = null, y0 = null;
+      stageEl.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      stageEl.addEventListener('touchend', e => {
+        if (x0 == null) return;
+        const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0;
+        x0 = null;
+        if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) this.theoryGo(this.th.i + (dx < 0 ? 1 : -1));
+      }, { passive: true });
     }
 
     // 2. Bước Thẻ Lật (Cards)

@@ -92,6 +92,17 @@
       #toast-container { bottom: calc(4.8rem + env(safe-area-inset-bottom)); right: 12px; left: 12px; }
     }
 
+    /* Thẻ lý thuyết dạng slide (2026-12-03 [claude]): mỗi ý một slide, trượt theo hướng đi; tóm tắt có dấu ✓ bật lên. */
+    @keyframes slide-in-r { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+    @keyframes slide-in-l { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+    @keyframes rise-in    { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+    @keyframes done-pop   { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.15); opacity: 1; } 100% { transform: scale(1); } }
+    .slide-in-r { animation: slide-in-r 260ms cubic-bezier(.2,.8,.2,1) both; }
+    .slide-in-l { animation: slide-in-l 260ms cubic-bezier(.2,.8,.2,1) both; }
+    .rise-in    { animation: rise-in 300ms cubic-bezier(.2,.8,.2,1) both; }
+    .done-pop   { animation: done-pop 420ms cubic-bezier(.2,.8,.2,1) both; }
+    .theory-stage { touch-action: pan-y; }
+
     /* Người dùng bật giảm chuyển động: rút ngắn, không tắt hẳn (vẫn thấy cái gì vừa đổi) */
     @media (prefers-reduced-motion: reduce) {
       *, ::before, ::after { transition-duration: 150ms !important; animation-duration: 150ms !important; animation-iteration-count: 1 !important; }
@@ -113,10 +124,9 @@
         <div>
           <div class="flex items-center gap-2">
             <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Phát âm &amp; TOEIC</h1>
-            <span id="app-badge" class="text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Web v2.0</span>
+            <span id="app-badge" class="hidden sm:inline text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Web v2.0</span>
           </div>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Khóa Vspeak · Ngữ pháp · Nghe · Shadowing · TOEIC ≥ 800</p>
-        </div>
+                  </div>
       </div>
 
       <!-- Navigation & Actions -->
@@ -333,48 +343,42 @@
   <section id="scr-player" class="app-screen hidden max-w-4xl w-full mx-auto p-3 sm:p-6 space-y-4 flex-1">
     
     <!-- Player Top Bar -->
-    <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
+    <div class="bg-white dark:bg-slate-900 p-2.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
         <button onclick="App.showScreen('scr-home')" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Thoát về lộ trình">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
         </button>
-        <div>
-          <div class="flex items-center gap-2">
-            <span id="player-lesson-badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">U4L1</span>
-            <h2 id="player-lesson-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">Đuôi -ed: /t/ /d/ /ɪd/</h2>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 min-w-0">
+            <span id="player-lesson-badge" class="hidden sm:inline shrink-0 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">U4L1</span>
+            <h2 id="player-lesson-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white line-clamp-2">Đuôi -ed: /t/ /d/ /ɪd/</h2>
           </div>
         </div>
       </div>
 
       <div class="flex items-center gap-3">
         <!-- Step Progress Bar -->
-        <div class="hidden sm:flex flex-col items-end gap-1 w-32">
-          <span id="player-step-progress" class="text-[11px] font-bold text-slate-500 font-mono">Bước 1/6</span>
+        <div class="flex flex-col items-end gap-1 w-16 sm:w-32 shrink-0">
+          <span id="player-step-progress" class="text-[11px] font-bold text-slate-500 font-mono whitespace-nowrap">Bước 1/6</span>
           <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
             <div id="player-step-bar" class="bg-emerald-500 h-full w-1/6 transition-[width] duration-300"></div>
           </div>
         </div>
 
-        <!-- Hỏi Gia Sư Button -->
-        <button id="player-btn-tutor" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 text-xs font-semibold text-slate-600 dark:text-slate-300 transition flex items-center gap-1.5 shadow-sm">
-          <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
-          <span class="hidden sm:inline">Hỏi gia sư</span>
-        </button>
       </div>
     </div>
 
     <!-- Active Step Content Area -->
-    <div id="player-step-content" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm min-h-[460px] flex flex-col justify-center">
+    <div id="player-step-content" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm min-h-[60dvh] sm:min-h-[460px] flex flex-col justify-center">
       <!-- Rendered dynamically by LessonPlayer -->
     </div>
 
   </section>
 
   <!-- Footer -->
-  <footer class="mt-auto py-5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-400">
+  <footer class="hidden sm:block mt-auto py-5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-400">
     <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
       <p>App Phát Âm &amp; TOEIC · Khóa Vspeak + Ngữ pháp · Nghe · Shadowing</p>
-      <p class="font-mono text-[11px]">Mem-core v1.20.0 · Basecoat UI</p>
     </div>
   </footer>
 
