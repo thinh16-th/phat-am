@@ -64,6 +64,13 @@
       return it ? `./vendor/flashcard/assets/words/${it.file}` : '';
     }
 
+    // Nhãn nhóm khái niệm (từ nối, tích cực/tiêu cực…) khi icon là icon nhóm, không phải hình của chính từ
+    wordConcept(word) {
+      const key = String(word || '').toLowerCase().split('(')[0].replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const it = this.wordIcons && this.wordIcons[key];
+      return (it && it.concept) || '';
+    }
+
     async startLesson(lessonId, initialStep = 0) {
       await this.loadWordIcons();
       // Bài ôn chương (U0R, U4R…) và phiên Ôn tập thẻ là bài tổng hợp, không có file riêng
@@ -318,7 +325,9 @@
     theoryExCard(ex) {
       return `
         <div ${window.speakAttr(ex.tts || ex.w)} class="fx-ex p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
-          ${this.wordIcon(ex.w) ? `<img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-11 h-11 shrink-0 select-none">` : ''}
+          ${this.wordIcon(ex.w) ? (this.wordConcept(ex.w)
+            ? `<figure class="shrink-0 w-14 flex flex-col items-center gap-0.5" title="${this.wordConcept(ex.w)}"><img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-9 h-9 select-none"><figcaption class="text-[10px] leading-tight text-center text-slate-500 dark:text-slate-400">${this.wordConcept(ex.w)}</figcaption></figure>`
+            : `<img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-11 h-11 shrink-0 select-none">`) : ''}
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
@@ -421,7 +430,7 @@
           const seenIc = new Set();
           const icons = (step.examples || []).filter(e => {
             const src = this.wordIcon(e.w);
-            if (!src || seenIc.has(src)) return false;
+            if (!src || seenIc.has(src) || this.wordConcept(e.w)) return false; // hàng mở đầu chỉ hiện hình thật
             seenIc.add(src);
             return true;
           }).slice(0, 5);

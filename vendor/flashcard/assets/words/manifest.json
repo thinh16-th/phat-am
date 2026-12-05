@@ -14,6 +14,11 @@
    "icon": "airport",
    "noun": 1
   },
+  "aisle": {
+   "file": "travel/aisle.png",
+   "icon": "aisle",
+   "noun": 1
+  },
   "alcohol": {
    "file": "food/alcohol.png",
    "icon": "alcohol",
@@ -495,6 +500,11 @@
    "file": "feelings/confusing.png",
    "icon": "confusing"
   },
+  "contract": {
+   "file": "office/contract.png",
+   "icon": "contract",
+   "noun": 1
+  },
   "cop": {
    "file": "people/cop.png",
    "icon": "cop",
@@ -893,6 +903,11 @@
    "file": "animals/ladybug.png",
    "icon": "insect"
   },
+  "inventory": {
+   "file": "things/inventory.png",
+   "icon": "inventory",
+   "noun": 1
+  },
   "invoice": {
    "file": "office/invoice.png",
    "icon": "invoice",
@@ -1013,6 +1028,11 @@
   "listen": {
    "file": "actions/listen.png",
    "icon": "listen"
+  },
+  "lobby": {
+   "file": "travel/lobby.png",
+   "icon": "lobby",
+   "noun": 1
   },
   "lock": {
    "file": "home/lock.png",
@@ -1287,6 +1307,11 @@
   "potato": {
    "file": "food/potato.png",
    "icon": "potato",
+   "noun": 1
+  },
+  "presentation": {
+   "file": "office/presentation.png",
+   "icon": "presentation",
    "noun": 1
   },
   "printer": {
@@ -1703,6 +1728,11 @@
    "icon": "vegetable",
    "noun": 1
   },
+  "vendor": {
+   "file": "shopping/vendor.png",
+   "icon": "vendor",
+   "noun": 1
+  },
   "vest": {
    "file": "clothing/vest.png",
    "icon": "vest",
@@ -1799,6 +1829,836 @@
    "file": "people/writer.png",
    "icon": "writer",
    "noun": 2
+  },
+  "however": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "although": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "despite": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "nevertheless": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "unless": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "while": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "instead": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "rather": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "except": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "against": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "opposite": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "yet": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "otherwise": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "differ": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "different": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "latter": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "furthermore": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "moreover": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "both": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "extra": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "including": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "another": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "added": {
+   "file": "concept/concept_addition.png",
+   "icon": "concept_addition",
+   "concept": "bổ sung"
+  },
+  "therefore": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "thus": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "consequently": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "because": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "since": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "so": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "based": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "reason": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "purpose": {
+   "file": "concept/concept_result.png",
+   "icon": "concept_result",
+   "concept": "kết quả"
+  },
+  "after": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "afterward": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "before": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "later": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "lately": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "meanwhile": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "soon": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "now": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "today": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "early": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "past": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "year": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "months": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "decade": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "ages": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "ongoing": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "timely": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "during": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "until": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "thursday": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "imminent": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "temporary": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "asap": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "delay": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "postpone": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "schedule": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "first": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "next": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "begin": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "finish": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "finished": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "finishes": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "finalize": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "where": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "whom": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "whose": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "whoever": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "what": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "which": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "who": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "why": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "how": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "questions": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "guess": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "doubt": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "one": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "three": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "five": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "six": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "ten": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "thirteen": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "fourteen": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "twenty": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "thirty": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "half": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "statistics": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "rates": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "measure": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "excellent": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "great": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "friendly": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "generous": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "honest": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "reliable": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "successful": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "safe": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "comfortable": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "affordable": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "interesting": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "informative": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "loyal": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "worthy": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "humane": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "capable": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "accessible": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "eligible": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "compatible": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "fair": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "kind": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "better": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "correct": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "accurate": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "admire": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "enjoy": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "encourage": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "recommend": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "support": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "help": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "pleasure": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "guarantee": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "approval": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "awareness": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "efficiently": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "pretty": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "cool": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "warm": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "thorough": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "understandable": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "expensive": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "tough": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "wicked": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "lame": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "crooked": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "crime": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "criminal": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "crisis": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "debt": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "mistake": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "problem": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "pressure": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "anxiety": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "attack": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "kill": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "concern": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "refuse": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "leak": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "lose": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "miss": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "missed": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "disappear": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "torn": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "hate": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "scare": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "sin": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "sue": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "suspect": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "choke": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "clash": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "fool": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "resent": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "avoid": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "escape": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "withdraw": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "resign": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
   }
  },
  "mouth": {
