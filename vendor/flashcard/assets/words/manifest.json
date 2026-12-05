@@ -2659,6 +2659,801 @@
    "file": "concept/concept_negative.png",
    "icon": "concept_negative",
    "concept": "tiêu cực"
+  },
+  "expire": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "leisure": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "once": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "upcoming": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "complete": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "procedure": {
+   "file": "concept/concept_order.png",
+   "icon": "concept_order",
+   "concept": "thứ tự"
+  },
+  "interview": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
+  "almost": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "hold": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "limited": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "popular": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "recognize": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "respect": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "tremendous": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
+  "complaint": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "fail": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "issue": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "risk": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "advise": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "communicate": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "contact": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "explanation": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "note": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "post": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "present": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "remind": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "respond": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "introduce": {
+   "file": "concept/concept_promote.png",
+   "icon": "concept_promote",
+   "concept": "quảng bá – tiếp thị"
+  },
+  "allow": {
+   "file": "concept/concept_agree.png",
+   "icon": "concept_agree",
+   "concept": "đồng ý – phê duyệt"
+  },
+  "sign": {
+   "file": "concept/concept_agree.png",
+   "icon": "concept_agree",
+   "concept": "đồng ý – phê duyệt"
+  },
+  "grow": {
+   "file": "concept/concept_increase.png",
+   "icon": "concept_increase",
+   "concept": "tăng lên – mở rộng"
+  },
+  "increase": {
+   "file": "concept/concept_increase.png",
+   "icon": "concept_increase",
+   "concept": "tăng lên – mở rộng"
+  },
+  "decline": {
+   "file": "concept/concept_decrease.png",
+   "icon": "concept_decrease",
+   "concept": "giảm xuống – cắt bớt"
+  },
+  "exchange": {
+   "file": "concept/concept_change.png",
+   "icon": "concept_change",
+   "concept": "thay đổi – điều chỉnh"
+  },
+  "simplify": {
+   "file": "concept/concept_improve.png",
+   "icon": "concept_improve",
+   "concept": "cải thiện – nâng cấp"
+  },
+  "strengthen": {
+   "file": "concept/concept_improve.png",
+   "icon": "concept_improve",
+   "concept": "cải thiện – nâng cấp"
+  },
+  "explore": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "seek": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "approach": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "decide": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "intend": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "plan": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "propose": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "strategy": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "aware": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "believe": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "concept": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "consider": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "expect": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "familiar": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "identify": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "insight": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "probably": {
+   "file": "concept/concept_possible.png",
+   "icon": "concept_possible",
+   "concept": "khả năng – có thể"
+  },
+  "necessary": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "require": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "cost": {
+   "file": "concept/concept_money.png",
+   "icon": "concept_money",
+   "concept": "tiền – tài chính"
+  },
+  "investment": {
+   "file": "concept/concept_money.png",
+   "icon": "concept_money",
+   "concept": "tiền – tài chính"
+  },
+  "account": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "client": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "negotiate": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "purchase": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "supplier": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "ceo": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "assign": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "background": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "busy": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "duty": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "executive": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "leadership": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "personnel": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "responsible": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "workplace": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "agency": {
+   "file": "concept/concept_organization.png",
+   "icon": "concept_organization",
+   "concept": "công ty – tổ chức"
+  },
+  "committee": {
+   "file": "concept/concept_organization.png",
+   "icon": "concept_organization",
+   "concept": "công ty – tổ chức"
+  },
+  "firm": {
+   "file": "concept/concept_organization.png",
+   "icon": "concept_organization",
+   "concept": "công ty – tổ chức"
+  },
+  "follow": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "lease": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "permit": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "policy": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "documentary": {
+   "file": "concept/concept_document.png",
+   "icon": "concept_document",
+   "concept": "giấy tờ – viết"
+  },
+  "information": {
+   "file": "concept/concept_document.png",
+   "icon": "concept_document",
+   "concept": "giấy tờ – viết"
+  },
+  "report": {
+   "file": "concept/concept_document.png",
+   "icon": "concept_document",
+   "concept": "giấy tờ – viết"
+  },
+  "signature": {
+   "file": "concept/concept_document.png",
+   "icon": "concept_document",
+   "concept": "giấy tờ – viết"
+  },
+  "bypass": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "pack": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "return": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "tour": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "provide": {
+   "file": "concept/concept_give.png",
+   "icon": "concept_give",
+   "concept": "gửi – cung cấp"
+  },
+  "share": {
+   "file": "concept/concept_give.png",
+   "icon": "concept_give",
+   "concept": "gửi – cung cấp"
+  },
+  "submit": {
+   "file": "concept/concept_give.png",
+   "icon": "concept_give",
+   "concept": "gửi – cung cấp"
+  },
+  "access": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "collect": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "find": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "gain": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "obtain": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "design": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "development": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "photography": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "produce": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "production": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "maintain": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì"
+  },
+  "maintenance": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì"
+  },
+  "carefully": {
+   "file": "concept/concept_safety.png",
+   "icon": "concept_safety",
+   "concept": "an toàn – bảo vệ"
+  },
+  "insurance": {
+   "file": "concept/concept_safety.png",
+   "icon": "concept_safety",
+   "concept": "an toàn – bảo vệ"
+  },
+  "apologize": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "desire": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "hesitate": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "audience": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "representative": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "suite": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "there": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "attached": {
+   "file": "concept/concept_connect.png",
+   "icon": "concept_connect",
+   "concept": "kết nối – kết hợp"
+  },
+  "join": {
+   "file": "concept/concept_connect.png",
+   "icon": "concept_connect",
+   "concept": "kết nối – kết hợp"
+  },
+  "relate": {
+   "file": "concept/concept_connect.png",
+   "icon": "concept_connect",
+   "concept": "kết nối – kết hợp"
+  },
+  "competition": {
+   "file": "concept/concept_compete.png",
+   "icon": "concept_compete",
+   "concept": "cạnh tranh – thành tích"
+  },
+  "competitor": {
+   "file": "concept/concept_compete.png",
+   "icon": "concept_compete",
+   "concept": "cạnh tranh – thành tích"
+  },
+  "dedicated": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "strive": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "ability": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "degree": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "experience": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "experienced": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "expert": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "expertise": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "instruct": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "qualified": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "technique": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "digital": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "mode": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "system": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "technical": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "virtual": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "anniversary": {
+   "file": "concept/concept_event.png",
+   "icon": "concept_event",
+   "concept": "sự kiện – họp"
+  },
+  "attend": {
+   "file": "concept/concept_event.png",
+   "icon": "concept_event",
+   "concept": "sự kiện – họp"
+  },
+  "attendee": {
+   "file": "concept/concept_event.png",
+   "icon": "concept_event",
+   "concept": "sự kiện – họp"
+  },
+  "exhibit": {
+   "file": "concept/concept_event.png",
+   "icon": "concept_event",
+   "concept": "sự kiện – họp"
+  },
+  "exhibition": {
+   "file": "concept/concept_event.png",
+   "icon": "concept_event",
+   "concept": "sự kiện – họp"
+  },
+  "application": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "demand": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "invite": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "register": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "request": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "subscribe": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "urge": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "any": {
+   "file": "concept/concept_choose.png",
+   "icon": "concept_choose",
+   "concept": "lựa chọn"
+  },
+  "favorite": {
+   "file": "concept/concept_choose.png",
+   "icon": "concept_choose",
+   "concept": "lựa chọn"
+  },
+  "preference": {
+   "file": "concept/concept_choose.png",
+   "icon": "concept_choose",
+   "concept": "lựa chọn"
+  },
+  "compare": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "depth": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "size": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "do": {
+   "file": "concept/concept_help.png",
+   "icon": "concept_help",
+   "concept": "giúp đỡ – hỗ trợ"
+  },
+  "enable": {
+   "file": "concept/concept_help.png",
+   "icon": "concept_help",
+   "concept": "giúp đỡ – hỗ trợ"
+  },
+  "suggest": {
+   "file": "concept/concept_help.png",
+   "icon": "concept_help",
+   "concept": "giúp đỡ – hỗ trợ"
+  },
+  "availability": {
+   "file": "concept/concept_quality.png",
+   "icon": "concept_quality",
+   "concept": "đặc điểm – tính chất"
+  },
+  "available": {
+   "file": "concept/concept_quality.png",
+   "icon": "concept_quality",
+   "concept": "đặc điểm – tính chất"
+  },
+  "detailed": {
+   "file": "concept/concept_quality.png",
+   "icon": "concept_quality",
+   "concept": "đặc điểm – tính chất"
+  },
+  "modern": {
+   "file": "concept/concept_quality.png",
+   "icon": "concept_quality",
+   "concept": "đặc điểm – tính chất"
+  },
+  "object": {
+   "file": "concept/concept_quality.png",
+   "icon": "concept_quality",
+   "concept": "đặc điểm – tính chất"
+  },
+  "unique": {
+   "file": "concept/concept_quality.png",
+   "icon": "concept_quality",
+   "concept": "đặc điểm – tính chất"
   }
  },
  "mouth": {
