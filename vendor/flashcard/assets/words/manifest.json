@@ -9,6 +9,10 @@
    "file": "body/headache.png",
    "icon": "ache"
   },
+  "air": {
+   "file": "weather_time/air.png",
+   "icon": "air"
+  },
   "airport": {
    "file": "travel/airport.png",
    "icon": "airport",
@@ -125,6 +129,11 @@
   "banana": {
    "file": "food/banana.png",
    "icon": "banana",
+   "noun": 1
+  },
+  "bang": {
+   "file": "things/bang.png",
+   "icon": "bang",
    "noun": 1
   },
   "bank": {
@@ -519,6 +528,10 @@
    "file": "shopping/card.png",
    "icon": "credit_card"
   },
+  "cried": {
+   "file": "feelings/cried.png",
+   "icon": "cried"
+  },
   "crowd": {
    "file": "people/crowd.png",
    "icon": "crowd",
@@ -666,6 +679,11 @@
    "icon": "elevator",
    "noun": 1
   },
+  "embraced": {
+   "file": "people/embraced.png",
+   "icon": "embraced",
+   "noun": 2
+  },
   "emergency": {
    "file": "travel/emergency.png",
    "icon": "emergency",
@@ -703,6 +721,11 @@
   "excited": {
    "file": "feelings/excited.png",
    "icon": "excited"
+  },
+  "exercise": {
+   "file": "health/exercise.png",
+   "icon": "exercise",
+   "noun": 1
   },
   "exhausted": {
    "file": "feelings/exhausted.png",
@@ -777,6 +800,10 @@
    "file": "things/future.png",
    "icon": "future"
   },
+  "gale": {
+   "file": "weather_time/gale.png",
+   "icon": "gale"
+  },
   "gallery": {
    "file": "city/gallery.png",
    "icon": "gallery",
@@ -808,6 +835,15 @@
   "greenhouse": {
    "file": "nature/greenhouse.png",
    "icon": "greenhouse",
+   "noun": 1
+  },
+  "greet": {
+   "file": "actions/greet.png",
+   "icon": "greet"
+  },
+  "grove": {
+   "file": "nature/grove.png",
+   "icon": "grove",
    "noun": 1
   },
   "guest": {
@@ -851,6 +887,16 @@
   "heart": {
    "file": "body/heart.png",
    "icon": "heart",
+   "noun": 1
+  },
+  "hop": {
+   "file": "animals/hop.png",
+   "icon": "hop",
+   "noun": 1
+  },
+  "hopping": {
+   "file": "animals/hopping.png",
+   "icon": "hopping",
    "noun": 1
   },
   "hospital": {
@@ -902,6 +948,11 @@
   "insect": {
    "file": "animals/ladybug.png",
    "icon": "insect"
+  },
+  "intercontinental": {
+   "file": "travel/intercontinental.png",
+   "icon": "intercontinental",
+   "noun": 1
   },
   "inventory": {
    "file": "things/inventory.png",
@@ -1025,6 +1076,10 @@
    "file": "feelings/like.png",
    "icon": "like"
   },
+  "likes": {
+   "file": "feelings/likes.png",
+   "icon": "likes"
+  },
   "listen": {
    "file": "actions/listen.png",
    "icon": "listen"
@@ -1073,6 +1128,10 @@
    "file": "actions/massage.png",
    "icon": "massage"
   },
+  "meet": {
+   "file": "actions/meet.png",
+   "icon": "meet"
+  },
   "memorial": {
    "file": "things/memorial.png",
    "icon": "memorial",
@@ -1099,6 +1158,10 @@
    "file": "things/microphone.png",
    "icon": "microphone",
    "noun": 1
+  },
+  "mist": {
+   "file": "weather_time/mist.png",
+   "icon": "mist"
   },
   "mobile": {
    "file": "shopping/phone.png",
@@ -1141,6 +1204,11 @@
    "file": "actions/mute.png",
    "icon": "mute"
   },
+  "nature": {
+   "file": "nature/nature.png",
+   "icon": "nature",
+   "noun": 1
+  },
   "neighborhood": {
    "file": "travel/neighborhood.png",
    "icon": "neighborhood",
@@ -1159,9 +1227,19 @@
    "file": "actions/no.png",
    "icon": "no"
   },
+  "noise": {
+   "file": "things/noise.png",
+   "icon": "noise",
+   "noun": 1
+  },
   "noon": {
    "file": "weather_time/noon.png",
    "icon": "noon"
+  },
+  "northern": {
+   "file": "travel/northern.png",
+   "icon": "northern",
+   "noun": 1
   },
   "notebook": {
    "file": "things/notebook.png",
@@ -1351,6 +1429,15 @@
    "file": "actions/raise.png",
    "icon": "raise"
   },
+  "ran": {
+   "file": "actions/ran.png",
+   "icon": "ran"
+  },
+  "rang": {
+   "file": "things/rang.png",
+   "icon": "rang",
+   "noun": 1
+  },
   "receipt": {
    "file": "things/receipt.png",
    "icon": "receipt",
@@ -1377,6 +1464,10 @@
   "rich": {
    "file": "things/rich.png",
    "icon": "rich"
+  },
+  "ride": {
+   "file": "actions/ride.png",
+   "icon": "ride"
   },
   "ridge": {
    "file": "nature/mountain.png",
@@ -1465,6 +1556,11 @@
    "icon": "shampoo",
    "noun": 1
   },
+  "shave": {
+   "file": "things/shave.png",
+   "icon": "shave",
+   "noun": 1
+  },
   "sheep": {
    "file": "animals/sheep.png",
    "icon": "sheep",
@@ -1508,6 +1604,10 @@
   "sick": {
    "file": "feelings/sick.png",
    "icon": "sick"
+  },
+  "sigh": {
+   "file": "feelings/sigh.png",
+   "icon": "sigh"
   },
   "sing": {
    "file": "actions/sing.png",
@@ -1558,6 +1658,11 @@
   "songs": {
    "file": "things/songs.png",
    "icon": "songs"
+  },
+  "southern": {
+   "file": "travel/southern.png",
+   "icon": "southern",
+   "noun": 1
   },
   "speak": {
    "file": "actions/speak.png",
@@ -1623,6 +1728,11 @@
   "target": {
    "file": "things/target.png",
    "icon": "target"
+  },
+  "tasted": {
+   "file": "food/tasted.png",
+   "icon": "tasted",
+   "noun": 1
   },
   "teacher": {
    "file": "people/teacher.png",
@@ -1753,10 +1863,19 @@
    "icon": "visitor",
    "noun": 2
   },
+  "volcanic": {
+   "file": "nature/volcanic.png",
+   "icon": "volcanic",
+   "noun": 1
+  },
   "volunteer": {
    "file": "people/volunteer.png",
    "icon": "volunteer",
    "noun": 2
+  },
+  "wait": {
+   "file": "weather_time/wait.png",
+   "icon": "wait"
   },
   "walk": {
    "file": "actions/walk.png",
@@ -1765,6 +1884,11 @@
   "walking": {
    "file": "actions/walking.png",
    "icon": "walking"
+  },
+  "ward": {
+   "file": "health/ward.png",
+   "icon": "ward",
+   "noun": 1
   },
   "warehouse": {
    "file": "city/warehouse.png",
@@ -1787,6 +1911,16 @@
   "web_page": {
    "file": "things/web_page.png",
    "icon": "web_page"
+  },
+  "west": {
+   "file": "travel/west.png",
+   "icon": "west",
+   "noun": 1
+  },
+  "wet": {
+   "file": "water/wet.png",
+   "icon": "wet",
+   "noun": 1
   },
   "wheat": {
    "file": "nature/wheat.png",
@@ -1829,6 +1963,10 @@
    "file": "people/writer.png",
    "icon": "writer",
    "noun": 2
+  },
+  "written": {
+   "file": "actions/written.png",
+   "icon": "written"
   },
   "however": {
    "file": "concept/concept_contrast.png",
@@ -1906,6 +2044,21 @@
    "concept": "tương phản"
   },
   "latter": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "without": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "either": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản"
+  },
+  "other": {
    "file": "concept/concept_contrast.png",
    "icon": "concept_contrast",
    "concept": "tương phản"
@@ -2120,6 +2273,41 @@
    "icon": "concept_time",
    "concept": "thời gian"
   },
+  "instant": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "defer": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "historic": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "will": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "gonna": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "frequently": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
+  "afternoon": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian"
+  },
   "first": {
    "file": "concept/concept_order.png",
    "icon": "concept_order",
@@ -2215,6 +2403,11 @@
    "icon": "concept_question",
    "concept": "từ hỏi"
   },
+  "certain": {
+   "file": "concept/concept_question.png",
+   "icon": "concept_question",
+   "concept": "từ hỏi"
+  },
   "one": {
    "file": "concept/concept_number.png",
    "icon": "concept_number",
@@ -2276,6 +2469,36 @@
    "concept": "con số"
   },
   "measure": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "each": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "many": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "several": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "most": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "enough": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số"
+  },
+  "none": {
    "file": "concept/concept_number.png",
    "icon": "concept_number",
    "concept": "con số"
@@ -2480,6 +2703,11 @@
    "icon": "concept_positive",
    "concept": "tích cực"
   },
+  "truth": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực"
+  },
   "expensive": {
    "file": "concept/concept_negative.png",
    "icon": "concept_negative",
@@ -2659,6 +2887,1066 @@
    "file": "concept/concept_negative.png",
    "icon": "concept_negative",
    "concept": "tiêu cực"
+  },
+  "accidentally": {
+   "file": "concept/concept_negative.png",
+   "icon": "concept_negative",
+   "concept": "tiêu cực"
+  },
+  "say": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "said": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "says": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "told": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "called": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "advice": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "tips": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "gesture": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "persuade": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "explain": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "describe": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "discuss": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "answer": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "word": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "bark": {
+   "file": "concept/concept_communicate.png",
+   "icon": "concept_communicate",
+   "concept": "giao tiếp – thông báo"
+  },
+  "campaign": {
+   "file": "concept/concept_promote.png",
+   "icon": "concept_promote",
+   "concept": "quảng bá – tiếp thị"
+  },
+  "show": {
+   "file": "concept/concept_promote.png",
+   "icon": "concept_promote",
+   "concept": "quảng bá – tiếp thị"
+  },
+  "increases": {
+   "file": "concept/concept_increase.png",
+   "icon": "concept_increase",
+   "concept": "tăng lên – mở rộng"
+  },
+  "raises": {
+   "file": "concept/concept_increase.png",
+   "icon": "concept_increase",
+   "concept": "tăng lên – mở rộng"
+  },
+  "inspect": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "prove": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "focus": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "focused": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "tested": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét"
+  },
+  "decision": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "decide": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "decided": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "planned": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "projects": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "method": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "regime": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định"
+  },
+  "psychology": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "imagine": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "mean": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "meant": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "know": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "learn": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết"
+  },
+  "necessity": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "importance": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "main": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "matter": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "vip": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "national": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "important": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "prioritize": {
+   "file": "concept/concept_important.png",
+   "icon": "concept_important",
+   "concept": "quan trọng – ưu tiên"
+  },
+  "economic": {
+   "file": "concept/concept_money.png",
+   "icon": "concept_money",
+   "concept": "tiền – tài chính"
+  },
+  "economy": {
+   "file": "concept/concept_money.png",
+   "icon": "concept_money",
+   "concept": "tiền – tài chính"
+  },
+  "financial": {
+   "file": "concept/concept_money.png",
+   "icon": "concept_money",
+   "concept": "tiền – tài chính"
+  },
+  "mortgage": {
+   "file": "concept/concept_money.png",
+   "icon": "concept_money",
+   "concept": "tiền – tài chính"
+  },
+  "cheap": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "price": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "prices": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "business": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "sell": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "buy": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "product": {
+   "file": "concept/concept_trade.png",
+   "icon": "concept_trade",
+   "concept": "mua bán – giao dịch"
+  },
+  "job": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "jobs": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "career": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "employment": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "hr": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "working": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "worked": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "work": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "management": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "execute": {
+   "file": "concept/concept_work.png",
+   "icon": "concept_work",
+   "concept": "công việc – nhân sự"
+  },
+  "discipline": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "comply": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "adhere": {
+   "file": "concept/concept_rule.png",
+   "icon": "concept_rule",
+   "concept": "quy định – pháp lý"
+  },
+  "copies": {
+   "file": "concept/concept_document.png",
+   "icon": "concept_document",
+   "concept": "giấy tờ – viết"
+  },
+  "come": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "go": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "journey": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "arrives": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "took": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "gone": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "back": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "forth": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "turn": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "leave": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "catch": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "sit": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "spin": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "throw": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "wear": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "exit": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "straight": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại"
+  },
+  "give": {
+   "file": "concept/concept_give.png",
+   "icon": "concept_give",
+   "concept": "gửi – cung cấp"
+  },
+  "get": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "got": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "has": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được"
+  },
+  "make": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "made": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "batch": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "chop": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "boil": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "mash": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "coil": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "mixture": {
+   "file": "concept/concept_make.png",
+   "icon": "concept_make",
+   "concept": "tạo ra – sản xuất"
+  },
+  "kept": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì"
+  },
+  "fixed": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì"
+  },
+  "clean": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì"
+  },
+  "dry": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì"
+  },
+  "fasten": {
+   "file": "concept/concept_safety.png",
+   "icon": "concept_safety",
+   "concept": "an toàn – bảo vệ"
+  },
+  "pox": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "diagnose": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "overweight": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "health": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "wash": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "exhale": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "bathe": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "sip": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "bite": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế"
+  },
+  "hope": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "hoping": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "coy": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "dear": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "interested": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "joke": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "feel": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "care": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "pat": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "play": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ"
+  },
+  "mature": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "mate": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "mates": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "classmates": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "heir": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "humanity": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "society": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "social": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "culture": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "personal": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "myself": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "life": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "she": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "they": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "them": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "live": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ"
+  },
+  "infrastructure": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "area": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "inside": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "below": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "located": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "settle": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "stay": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "here": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "place": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "places": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "scene": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "top": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "den": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "center": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "behind": {
+   "file": "concept/concept_place.png",
+   "icon": "concept_place",
+   "concept": "địa điểm – vị trí"
+  },
+  "force": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "quest": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "undertake": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "dare": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "pull": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "try": {
+   "file": "concept/concept_effort.png",
+   "icon": "concept_effort",
+   "concept": "nỗ lực – cố gắng"
+  },
+  "english": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "japanese": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "vocabulary": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "definition": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "stories": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "class": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "teachers": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "academic": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "example": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "tale": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "teach": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "practice": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "skill": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo"
+  },
+  "interface": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "technology": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "program": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "programmed": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "delete": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "faq": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "code": {
+   "file": "concept/concept_tech.png",
+   "icon": "concept_tech",
+   "concept": "công nghệ – kỹ thuật số"
+  },
+  "want": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "wanted": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "wanna": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "wishing": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "requires": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị"
+  },
+  "choose": {
+   "file": "concept/concept_choose.png",
+   "icon": "concept_choose",
+   "concept": "lựa chọn"
+  },
+  "height": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "width": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "high": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "highest": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "low": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "short": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "longer": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "big": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "little": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "enormous": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "broad": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "thin": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "full": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "much": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "unit": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "mass": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "comparison": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "quite": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "exactly": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "whole": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "fat": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "contain": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "considerably": {
+   "file": "concept/concept_measure.png",
+   "icon": "concept_measure",
+   "concept": "đo lường – so sánh"
+  },
+  "sort": {
+   "file": "concept/concept_arrange.png",
+   "icon": "concept_arrange",
+   "concept": "sắp xếp – chuẩn bị"
+  },
+  "ready": {
+   "file": "concept/concept_arrange.png",
+   "icon": "concept_arrange",
+   "concept": "sắp xếp – chuẩn bị"
   },
   "expire": {
    "file": "concept/concept_time.png",
@@ -2851,11 +4139,6 @@
    "concept": "kiểm tra – xem xét"
   },
   "approach": {
-   "file": "concept/concept_plan.png",
-   "icon": "concept_plan",
-   "concept": "kế hoạch – quyết định"
-  },
-  "decide": {
    "file": "concept/concept_plan.png",
    "icon": "concept_plan",
    "concept": "kế hoạch – quyết định"
@@ -3454,6 +4737,291 @@
    "file": "concept/concept_quality.png",
    "icon": "concept_quality",
    "concept": "đặc điểm – tính chất"
+  },
+  "arrived": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại",
+   "lemma": "arrive"
+  },
+  "attended": {
+   "file": "concept/concept_event.png",
+   "icon": "concept_event",
+   "concept": "sự kiện – họp",
+   "lemma": "attend"
+  },
+  "bags": {
+   "file": "shopping/bag.png",
+   "icon": "bag",
+   "noun": 1,
+   "lemma": "bag"
+  },
+  "bathing": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế",
+   "lemma": "bathe"
+  },
+  "bit": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế",
+   "lemma": "bite"
+  },
+  "boxed": {
+   "file": "home/box.png",
+   "icon": "box",
+   "noun": 1,
+   "lemma": "box"
+  },
+  "breathed": {
+   "file": "actions/breathe.png",
+   "icon": "breathe",
+   "lemma": "breathe"
+  },
+  "breathing": {
+   "file": "actions/breathe.png",
+   "icon": "breathe",
+   "lemma": "breathe"
+  },
+  "caught": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại",
+   "lemma": "catch"
+  },
+  "checks": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét",
+   "lemma": "check"
+  },
+  "cleaned": {
+   "file": "concept/concept_maintain.png",
+   "icon": "concept_maintain",
+   "concept": "giữ gìn – bảo trì",
+   "lemma": "clean"
+  },
+  "daughters": {
+   "file": "people/daughter.png",
+   "icon": "daughter",
+   "noun": 2,
+   "lemma": "daughter"
+  },
+  "demanding": {
+   "file": "concept/concept_request.png",
+   "icon": "concept_request",
+   "concept": "yêu cầu – đề nghị",
+   "lemma": "demand"
+  },
+  "dominated": {
+   "file": "concept/concept_compete.png",
+   "icon": "concept_compete",
+   "concept": "cạnh tranh – thành tích",
+   "lemma": "dominate"
+  },
+  "encouraging": {
+   "file": "concept/concept_positive.png",
+   "icon": "concept_positive",
+   "concept": "tích cực",
+   "lemma": "encourage"
+  },
+  "gives": {
+   "file": "concept/concept_give.png",
+   "icon": "concept_give",
+   "concept": "gửi – cung cấp",
+   "lemma": "give"
+  },
+  "holding": {
+   "file": "concept/concept_number.png",
+   "icon": "concept_number",
+   "concept": "con số",
+   "lemma": "hold"
+  },
+  "joined": {
+   "file": "concept/concept_connect.png",
+   "icon": "concept_connect",
+   "concept": "kết nối – kết hợp",
+   "lemma": "join"
+  },
+  "kissed": {
+   "file": "feelings/kiss.png",
+   "icon": "kiss",
+   "lemma": "kiss"
+  },
+  "laughed": {
+   "file": "feelings/laugh.png",
+   "icon": "laugh",
+   "lemma": "laugh"
+  },
+  "laughs": {
+   "file": "feelings/laugh.png",
+   "icon": "laugh",
+   "lemma": "laugh"
+  },
+  "learned": {
+   "file": "concept/concept_think.png",
+   "icon": "concept_think",
+   "concept": "suy nghĩ – hiểu biết",
+   "lemma": "learn"
+  },
+  "loved": {
+   "file": "feelings/love.png",
+   "icon": "love",
+   "lemma": "love"
+  },
+  "meeting": {
+   "file": "actions/meet.png",
+   "icon": "meet",
+   "lemma": "meet"
+  },
+  "others": {
+   "file": "concept/concept_contrast.png",
+   "icon": "concept_contrast",
+   "concept": "tương phản",
+   "lemma": "other"
+  },
+  "planning": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định",
+   "lemma": "plan"
+  },
+  "plans": {
+   "file": "concept/concept_plan.png",
+   "icon": "concept_plan",
+   "concept": "kế hoạch – quyết định",
+   "lemma": "plan"
+  },
+  "played": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ",
+   "lemma": "play"
+  },
+  "plays": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ",
+   "lemma": "play"
+  },
+  "pleased": {
+   "file": "actions/please.png",
+   "icon": "please",
+   "lemma": "please"
+  },
+  "practices": {
+   "file": "concept/concept_learn.png",
+   "icon": "concept_learn",
+   "concept": "học – đào tạo",
+   "lemma": "practice"
+  },
+  "received": {
+   "file": "concept/concept_receive.png",
+   "icon": "concept_receive",
+   "concept": "nhận – thu được",
+   "lemma": "receive"
+  },
+  "risen": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian",
+   "lemma": "rise"
+  },
+  "seeking": {
+   "file": "concept/concept_check.png",
+   "icon": "concept_check",
+   "concept": "kiểm tra – xem xét",
+   "lemma": "seek"
+  },
+  "sponsored": {
+   "file": "concept/concept_promote.png",
+   "icon": "concept_promote",
+   "concept": "quảng bá – tiếp thị",
+   "lemma": "sponsor"
+  },
+  "staring": {
+   "file": "concept/concept_feeling.png",
+   "icon": "concept_feeling",
+   "concept": "cảm xúc – thái độ",
+   "lemma": "stare"
+  },
+  "stopped": {
+   "file": "actions/stop.png",
+   "icon": "stop",
+   "lemma": "stop"
+  },
+  "stops": {
+   "file": "actions/stop.png",
+   "icon": "stop",
+   "lemma": "stop"
+  },
+  "themes": {
+   "file": "concept/concept_people.png",
+   "icon": "concept_people",
+   "concept": "con người – quan hệ",
+   "lemma": "them"
+  },
+  "visited": {
+   "file": "concept/concept_move.png",
+   "icon": "concept_move",
+   "concept": "di chuyển – đi lại",
+   "lemma": "visit"
+  },
+  "waited": {
+   "file": "weather_time/wait.png",
+   "icon": "wait",
+   "lemma": "wait"
+  },
+  "waiting": {
+   "file": "weather_time/wait.png",
+   "icon": "wait",
+   "lemma": "wait"
+  },
+  "wakes": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian",
+   "lemma": "wake"
+  },
+  "walked": {
+   "file": "actions/walk.png",
+   "icon": "walk",
+   "lemma": "walk"
+  },
+  "washed": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế",
+   "lemma": "wash"
+  },
+  "washes": {
+   "file": "concept/concept_health.png",
+   "icon": "concept_health",
+   "concept": "sức khoẻ – y tế",
+   "lemma": "wash"
+  },
+  "watched": {
+   "file": "clothing/watch.png",
+   "icon": "watch",
+   "lemma": "watch"
+  },
+  "watering": {
+   "file": "water/water.png",
+   "icon": "water",
+   "noun": 1,
+   "lemma": "water"
+  },
+  "woke": {
+   "file": "concept/concept_time.png",
+   "icon": "concept_time",
+   "concept": "thời gian",
+   "lemma": "wake"
+  },
+  "writes": {
+   "file": "actions/write.png",
+   "icon": "write",
+   "lemma": "write"
   }
  },
  "mouth": {
