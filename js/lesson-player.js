@@ -32,7 +32,11 @@
     }
 
     // Dải khẩu hình cho slide lý thuyết: mỗi /âm/ đứng riêng có hình → tối đa 3 hình, trùng hình thì gộp (2026-12-03 [claude])
+    // 2026-12-05: âm có trong rig SVG (js/mouth-rig.js) → khẩu hình chuyển động; còn lại giữ ảnh PNG
     mouthStrip(text) {
+      const R = window.MouthRig;
+      const rig = R ? R.keysFrom(text, 3) : [];
+      if (rig.length) return `<div class="fx-c sm:pl-14">${R.html(rig)}</div>`;
       const map = this.mouthShapes || {};
       const seen = new Map();
       for (const m of String(text || '').matchAll(/\/([^\/\s]{1,3})\//g)) {
@@ -545,6 +549,7 @@
       }
       F.stagger(all('.fx-text code, .fx-box code'), { y: 8, s: 0.6 }, { preset: 'playful', delay: 0.22, dt: 0.07 });
       F.stagger(all('.fx-ex'), { y: 18 }, { preset: 'base', delay: 0.32, dt: 0.08 });
+      if (window.MouthRig) window.MouthRig.activate(root, { delay: 500 }); // khẩu hình chuyển động (js/mouth-rig.js)
     }
 
     // 2. Bước Thẻ Lật (Cards)

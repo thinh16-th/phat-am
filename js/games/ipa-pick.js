@@ -149,6 +149,10 @@
             <div class="font-bold flex items-center gap-1"><span>✗</span> Chưa đúng! Đáp án chính xác là <b>${correctIpa}</b> ${q.ipa ? '(' + q.ipa + ')' : ''}</div>
             <div>${q.why || ''}</div>
           `;
+          // Sai: khẩu hình âm đúng rồi âm đã chọn (js/mouth-rig.js); ký hiệu không phải 1 âm thì bỏ qua
+          const MR = window.MouthRig;
+          const mk = MR ? MR.keysFrom([correctIpa, selectedIpa].map(x => '/' + String(x).replace(/\//g, '') + '/').join(' '), 2) : [];
+          if (mk.length) { exp.insertAdjacentHTML('beforeend', `<div class="pt-2">${MR.html(mk, { small: true })}</div>`); MR.activate(exp, { delay: 250 }); }
         }
       }
 

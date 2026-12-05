@@ -171,6 +171,9 @@
             <div class="font-bold flex items-center gap-1"><span>✗</span> Chưa đúng! Từ phát ra là <b>${q.targetWord}</b> ${q.targetIpa ? '(' + q.targetIpa + ')' : ''}</div>
             <div>${q.diff || ''} — ${q.why || ''}</div>
           `;
+          // Sai: so khẩu hình 2 âm khác nhau (js/mouth-rig.js), bấm để xem lại; không chặn nút Tiếp tục
+          const MR = window.MouthRig, mk = MR ? MR.keysFrom(`${q.diff} ${q.why}`, 2) : [];
+          if (mk.length) { exp.insertAdjacentHTML('beforeend', `<div class="pt-2">${MR.html(mk, { small: true })}</div>`); MR.activate(exp, { delay: 250 }); }
 
           this.onWrong({
             word: q.targetWord,
