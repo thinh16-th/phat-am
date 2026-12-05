@@ -161,6 +161,12 @@
         exp.innerHTML = `<div class="font-bold">✗ Chưa đúng. Đáp án: <span class="font-mono">${pattern}</span> ${q.ipa ? `<span class="font-mono">${q.ipa}</span>` : ''}</div><div>${q.why || ''}</div>`;
       }
 
+      // Hạt trọng âm (js/speech-fx.js): hạt to = âm tiết nhấn; nhịp chia đều, bấm "Nghe nhịp" để nghe lại
+      if (window.SpeechFx && syl.length > 1) {
+        exp.insertAdjacentHTML('beforeend', window.SpeechFx.beads(syl, ans, { text: q.tts || q.w || syl.join('') }));
+        window.SpeechFx.playBeads(exp, true);
+      }
+
       const btn = document.getElementById('stress-check-btn');
       btn.innerText = 'Câu tiếp theo →';
       btn.className = 'px-8 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md transition active:scale-95';

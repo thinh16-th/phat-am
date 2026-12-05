@@ -215,6 +215,12 @@
         }
       }
 
+      // Cung nối ‿ tự vẽ giữa các từ được nối (js/speech-fx.js) — chỉ game nối âm (nhãn mặc định), không áp cho biến thể nhãn khác
+      if (exp && window.SpeechFx && !this.customLabel && correctLinks.size) {
+        exp.insertAdjacentHTML('afterbegin', window.SpeechFx.linkStrip(tokens, [...correctLinks]));
+        window.SpeechFx.playLinks(exp);
+      }
+
       const checkBtn = document.getElementById('mark-link-check-btn');
       if (checkBtn) {
         checkBtn.innerText = 'Câu tiếp theo →';

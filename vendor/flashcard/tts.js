@@ -144,6 +144,7 @@
       u.rate = Math.max(0.6, Math.min(1.3, rate));
       if (opts && opts.onend) u.onend = opts.onend;
       if (opts && opts.onerror) u.onerror = opts.onerror;
+      if (opts && opts.onboundary) u.onboundary = opts.onboundary; // speech-fx: cụm sáng theo từ đang đọc
       window.speechSynthesis.speak(u);
     } catch (e) {
       console.error('[TTS] Lỗi phát âm:', e);

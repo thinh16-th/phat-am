@@ -409,7 +409,8 @@
           wi += k;
         }
         return `<span class="${cls}">${esc(tok)}</span>`;
-      }).join(' ')).join('<span class="text-slate-300 dark:text-slate-600 font-light mx-1.5">/</span>');
+      }).join(' ')).map(h => `<span class="sh-chunk px-0.5 transition-colors">${h}</span>`)  // speech-fx: cụm sáng khi nghe mẫu
+        .join('<span class="text-slate-300 dark:text-slate-600 font-light mx-1.5">/</span>');
     }
 
     load() {
@@ -451,7 +452,13 @@
           </div>
         </div>`;
       const $ = s => this.c.querySelector(s);
-      $('.sh-play').onclick = () => say(it.text, { rate: this.rate });
+      // Nghe mẫu: cụm "/" sáng lần lượt (js/speech-fx.js), theo từ đang đọc nếu trình duyệt báo
+      const sayModel = () => {
+        const chunks = (it.chunks || it.text).split('/').map(x => x.trim()).filter(Boolean);
+        const fx = window.SpeechFx && !this.hideText ? window.SpeechFx.chunkPulse(this.c.querySelectorAll('.sh-chunk'), chunks.map(ch => ch.split(/\s+/).length), this.rate) : {};
+        say(it.text, Object.assign({ rate: this.rate }, fx));
+      };
+      $('.sh-play').onclick = sayModel;
       $('.sh-rate').onchange = e => { this.rate = parseFloat(e.target.value); };
       $('.sh-hide').onchange = e => { this.hideText = e.target.checked; $('.sh-text').classList.toggle('blur-sm', this.hideText); };
       if (!noSR) {
@@ -461,7 +468,7 @@
       this.c.querySelectorAll('.sh-self').forEach(b => { b.onclick = () => this.grade(parseFloat(b.dataset.s), null); });
       $('.sh-skip').onclick = () => this.next(true);
       $('.sh-next').onclick = () => this.next(false);
-      setTimeout(() => { if (this.c.isConnected && this.items[this.i] === it) say(it.text, { rate: this.rate }); }, 300);
+      setTimeout(() => { if (this.c.isConnected && this.items[this.i] === it) sayModel(); }, 300);
     }
 
     stopRec() {
