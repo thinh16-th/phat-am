@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = '1081a2257234';
+const VERSION = '7c8aca2db3b4';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
@@ -300,7 +300,9 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/home/pencil.png",
   "./vendor/flashcard/assets/words/home/pin.png",
   "./vendor/flashcard/assets/words/home/printer.png",
+  "./vendor/flashcard/assets/words/home/renovation.png",
   "./vendor/flashcard/assets/words/home/stairs.png",
+  "./vendor/flashcard/assets/words/home/well.png",
   "./vendor/flashcard/assets/words/manifest.json",
   "./vendor/flashcard/assets/words/mouth/mouth_a_cat.png",
   "./vendor/flashcard/assets/words/mouth/mouth_ah.png",
@@ -382,6 +384,7 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/people/visitor.png",
   "./vendor/flashcard/assets/words/people/volunteer.png",
   "./vendor/flashcard/assets/words/people/writer.png",
+  "./vendor/flashcard/assets/words/play/speech.png",
   "./vendor/flashcard/assets/words/shopping/atm.png",
   "./vendor/flashcard/assets/words/shopping/bag.png",
   "./vendor/flashcard/assets/words/shopping/basket.png",
@@ -397,6 +400,7 @@ const PRECACHE = [
   "./vendor/flashcard/assets/words/shopping/sale.png",
   "./vendor/flashcard/assets/words/shopping/screen.png",
   "./vendor/flashcard/assets/words/shopping/shop.png",
+  "./vendor/flashcard/assets/words/shopping/stand.png",
   "./vendor/flashcard/assets/words/shopping/town.png",
   "./vendor/flashcard/assets/words/shopping/vendor.png",
   "./vendor/flashcard/assets/words/sweets/chocolate_bar.png",

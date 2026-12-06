@@ -56,6 +56,20 @@
     }
 
     wordIcon(word) {
+      const it = this.wordEntry(word);
+      return it ? `./vendor/flashcard/assets/words/${it.file}` : '';
+    }
+
+    // Ảnh icon của từ: có bản động (Noto, 96 px, chạy 1 lần rồi đứng) thì dùng, tải lười; giảm chuyển động → PNG tĩnh (2026-12-06 [claude], lộ trình mục 7)
+    wordIconHtml(word, cls, attrs) {
+      const it = this.wordEntry(word);
+      if (!it) return '';
+      const png = `./vendor/flashcard/assets/words/${it.file}`;
+      if (!it.anim || it.concept) return `<img src="${png}" alt="" loading="lazy" draggable="false" class="${cls}" ${attrs || ''}>`;
+      return `<picture class="contents"><source srcset="${png}" media="(prefers-reduced-motion: reduce)"><img src="./vendor/flashcard/assets/words/${it.anim}" onerror="this.onerror=null;this.src='${png}'" alt="" loading="lazy" draggable="false" class="${cls}" ${attrs || ''}></picture>`;
+    }
+
+    wordEntry(word) {
       const key = String(word || '').toLowerCase().split('(')[0].replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
       const map = this.wordIcons || {};
       let it = map[key];
@@ -65,7 +79,7 @@
           .map((cs) => cs.map((c) => map[c]).find((x) => x && x.noun)).filter(Boolean);
         it = hits.find((x) => x.noun === 1) || hits[0];
       }
-      return it ? `./vendor/flashcard/assets/words/${it.file}` : '';
+      return it || null;
     }
 
     // Nhãn nhóm khái niệm (từ nối, tích cực/tiêu cực…) khi icon là icon nhóm, không phải hình của chính từ
@@ -331,7 +345,7 @@
         <div ${window.speakAttr(ex.tts || ex.w)} class="fx-ex p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
           ${this.wordIcon(ex.w) ? (this.wordConcept(ex.w)
             ? `<figure class="shrink-0 w-14 flex flex-col items-center gap-0.5" title="${this.wordConcept(ex.w)}"><img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-9 h-9 select-none"><figcaption class="text-[10px] leading-tight text-center text-slate-500 dark:text-slate-400">${this.wordConcept(ex.w)}</figcaption></figure>`
-            : `<img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-11 h-11 shrink-0 select-none">`) : ''}
+            : this.wordIconHtml(ex.w, 'w-11 h-11 shrink-0 select-none')) : ''}
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
@@ -442,7 +456,7 @@
               <div class="flex flex-wrap justify-center gap-3 sm:gap-5 pt-2">
                 ${icons.map((e, k) => `
                 <button type="button" onclick="FlashcardTTS.speak(${window.jsStr(e.tts || e.w)})" title="Nghe ${e.w}" class="fx-ic flex flex-col items-center gap-1 rounded-2xl p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
-                  <img src="${this.wordIcon(e.w)}" alt="" draggable="false" class="ic-bob w-12 h-12 sm:w-16 sm:h-16 select-none" style="animation-delay:${(k * 0.4).toFixed(1)}s">
+                  ${this.wordEntry(e.w).anim ? this.wordIconHtml(e.w, 'w-12 h-12 sm:w-16 sm:h-16 select-none') : `<img src="${this.wordIcon(e.w)}" alt="" draggable="false" class="ic-bob w-12 h-12 sm:w-16 sm:h-16 select-none" style="animation-delay:${(k * 0.4).toFixed(1)}s">`}
                   <span class="text-[11px] sm:text-xs font-mono font-bold text-slate-500 dark:text-slate-400">${e.w}</span>
                 </button>`).join('')}
               </div>` : '';
