@@ -157,6 +157,18 @@
     if (!clean) return;
     stopAll();
     const token = ++speakToken;
+    // Âm mẫu dựng sẵn (app Phát âm: js/clip-audio.js, Kokoro đọc theo IPA bài → có nối âm/flap thật); lỗi tải → giọng máy
+    const clip = getSettings().audioSource !== 'machine' && window.ClipAudio && window.ClipAudio.url(clean);
+    if (clip) {
+      const a = new Audio(clip);
+      currentAudio = a;
+      const rate = (opts && typeof opts.rate === 'number') ? opts.rate : (getSettings().rate || 0.9);
+      a.playbackRate = Math.max(0.6, Math.min(1.3, rate / 0.9)); // clip đọc sẵn ở tốc độ chuẩn 0.9
+      a.preservesPitch = true;
+      if (opts && opts.onend) a.onended = opts.onend;
+      a.play().catch(() => { if (token === speakToken) speakMachine(clean, opts); });
+      return;
+    }
     const useHuman = getSettings().audioSource !== 'machine' && !(opts && opts.machine) && isSingleWord(clean);
     if (!useHuman) { speakMachine(clean, opts); return; }
 
