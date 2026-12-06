@@ -10,6 +10,10 @@
    "file": "body/headache.png",
    "icon": "ache"
   },
+  "afternoon": {
+   "file": "actions/afternoon.png",
+   "icon": "afternoon"
+  },
   "air": {
    "file": "weather_time/air.png",
    "icon": "air",
@@ -151,6 +155,10 @@
    "icon": "bank",
    "noun": 1
   },
+  "bark": {
+   "file": "actions/bark.png",
+   "icon": "bark"
+  },
   "basket": {
    "file": "shopping/basket.png",
    "icon": "basket",
@@ -164,6 +172,10 @@
   "bath": {
    "file": "actions/bath.png",
    "icon": "bath"
+  },
+  "bathe": {
+   "file": "actions/bathe.png",
+   "icon": "bathe"
   },
   "bear": {
    "file": "animals/bear.png",
@@ -187,6 +199,10 @@
    "noun": 1,
    "anim": "anim96/bird.webp"
   },
+  "bite": {
+   "file": "actions/bite.png",
+   "icon": "bite"
+  },
   "black_coffee": {
    "file": "food/black_coffee.png",
    "icon": "black_coffee",
@@ -201,6 +217,10 @@
    "file": "water/boat.png",
    "icon": "boat",
    "noun": 1
+  },
+  "boil": {
+   "file": "actions/boil.png",
+   "icon": "boil"
   },
   "book": {
    "file": "home/book.png",
@@ -300,6 +320,10 @@
    "icon": "button",
    "noun": 1
   },
+  "buy": {
+   "file": "actions/buy.png",
+   "icon": "buy"
+  },
   "cab": {
    "file": "travel/cab.png",
    "icon": "cab",
@@ -381,6 +405,10 @@
    "icon": "cat",
    "noun": 1
   },
+  "catch": {
+   "file": "actions/catch.png",
+   "icon": "catch"
+  },
   "celebrate": {
    "file": "actions/celebrate.png",
    "icon": "celebrate",
@@ -442,6 +470,10 @@
    "file": "sweets/chocolate_bar.png",
    "icon": "chocolate"
   },
+  "chop": {
+   "file": "actions/chop.png",
+   "icon": "chop"
+  },
   "christmas": {
    "file": "clothing/christmas.png",
    "icon": "christmas",
@@ -461,6 +493,10 @@
    "file": "shopping/city.png",
    "icon": "city",
    "noun": 1
+  },
+  "clean": {
+   "file": "actions/clean.png",
+   "icon": "clean"
   },
   "climb": {
    "file": "actions/climb.png",
@@ -495,6 +531,10 @@
    "icon": "coffee",
    "noun": 1,
    "anim": "anim96/coffee.webp"
+  },
+  "coil": {
+   "file": "actions/coil.png",
+   "icon": "coil"
   },
   "coin": {
    "file": "shopping/coin.png",
@@ -630,6 +670,10 @@
    "noun": 1,
    "anim": "anim96/delivery.webp"
   },
+  "den": {
+   "file": "actions/den.png",
+   "icon": "den"
+  },
   "departure": {
    "file": "travel/departure.png",
    "icon": "departure",
@@ -707,6 +751,10 @@
    "noun": 1,
    "anim": "anim96/drink.webp"
   },
+  "dry": {
+   "file": "actions/dry.png",
+   "icon": "dry"
+  },
   "ear": {
    "file": "body/ear.png",
    "icon": "ear",
@@ -779,6 +827,10 @@
    "icon": "exercise",
    "noun": 1
   },
+  "exhale": {
+   "file": "actions/exhale.png",
+   "icon": "exhale"
+  },
   "exhausted": {
    "file": "feelings/exhausted.png",
    "icon": "exhausted",
@@ -803,6 +855,10 @@
   "fast": {
    "file": "actions/fast.png",
    "icon": "fast"
+  },
+  "fasten": {
+   "file": "actions/fasten.png",
+   "icon": "fasten"
   },
   "fear": {
    "file": "feelings/fear.png",
@@ -1139,6 +1195,10 @@
    "icon": "leash",
    "noun": 1
   },
+  "leave": {
+   "file": "actions/leave.png",
+   "icon": "leave"
+  },
   "lemon": {
    "file": "food/lemon.png",
    "icon": "lemon",
@@ -1170,6 +1230,10 @@
    "file": "actions/listen.png",
    "icon": "listen",
    "anim": "anim96/listen.webp"
+  },
+  "live": {
+   "file": "actions/live.png",
+   "icon": "live"
   },
   "lobby": {
    "file": "travel/lobby.png",
@@ -1214,6 +1278,10 @@
    "icon": "market",
    "noun": 1
   },
+  "mash": {
+   "file": "actions/mash.png",
+   "icon": "mash"
+  },
   "massage": {
    "file": "actions/massage.png",
    "icon": "massage"
@@ -1255,6 +1323,10 @@
   "mist": {
    "file": "weather_time/mist.png",
    "icon": "mist"
+  },
+  "mixture": {
+   "file": "actions/mixture.png",
+   "icon": "mixture"
   },
   "mobile": {
    "file": "shopping/phone.png",
@@ -1371,6 +1443,10 @@
    "icon": "passport",
    "noun": 1
   },
+  "pat": {
+   "file": "actions/pat.png",
+   "icon": "pat"
+  },
   "pc": {
    "file": "things/pc.png",
    "icon": "pc",
@@ -1461,6 +1537,10 @@
    "noun": 1,
    "anim": "anim96/plate.webp"
   },
+  "play": {
+   "file": "actions/play.png",
+   "icon": "play"
+  },
   "please": {
    "file": "actions/please.png",
    "icon": "please",
@@ -1514,6 +1594,10 @@
    "noun": 1,
    "anim": "anim96/prizes.webp"
   },
+  "product": {
+   "file": "actions/product.png",
+   "icon": "product"
+  },
   "professor": {
    "file": "people/professor.png",
    "icon": "professor",
@@ -1527,6 +1611,10 @@
   "protect": {
    "file": "actions/protect.png",
    "icon": "protect"
+  },
+  "pull": {
+   "file": "actions/pull.png",
+   "icon": "pull"
   },
   "quiet": {
    "file": "feelings/quiet.png",
@@ -1669,6 +1757,10 @@
    "icon": "seed",
    "noun": 1
   },
+  "sell": {
+   "file": "actions/sell.png",
+   "icon": "sell"
+  },
   "sew": {
    "file": "actions/sew.png",
    "icon": "sew"
@@ -1749,6 +1841,14 @@
    "icon": "sink",
    "noun": 1
   },
+  "sip": {
+   "file": "actions/sip.png",
+   "icon": "sip"
+  },
+  "sit": {
+   "file": "actions/sit.png",
+   "icon": "sit"
+  },
   "skull": {
    "file": "things/skull.png",
    "icon": "skull",
@@ -1805,6 +1905,10 @@
    "file": "play/speech.png",
    "icon": "speech",
    "noun": 1
+  },
+  "spin": {
+   "file": "actions/spin.png",
+   "icon": "spin"
   },
   "spy": {
    "file": "people/spy.png",
@@ -1871,6 +1975,10 @@
    "icon": "sword",
    "noun": 1
   },
+  "tale": {
+   "file": "actions/tale.png",
+   "icon": "tale"
+  },
   "target": {
    "file": "things/target.png",
    "icon": "target",
@@ -1881,6 +1989,10 @@
    "icon": "tasted",
    "noun": 1,
    "anim": "anim96/tasted.webp"
+  },
+  "teach": {
+   "file": "actions/teach.png",
+   "icon": "teach"
   },
   "teacher": {
    "file": "people/teacher.png",
@@ -1910,6 +2022,10 @@
    "file": "feelings/think.png",
    "icon": "think",
    "anim": "anim96/think.webp"
+  },
+  "throw": {
+   "file": "actions/throw.png",
+   "icon": "throw"
   },
   "thumb": {
    "file": "body/thumb.png",
@@ -2051,6 +2167,10 @@
    "icon": "warehouse",
    "noun": 1
   },
+  "wash": {
+   "file": "actions/wash.png",
+   "icon": "wash"
+  },
   "watch": {
    "file": "clothing/watch.png",
    "icon": "watch"
@@ -2059,6 +2179,10 @@
    "file": "water/water.png",
    "icon": "water",
    "noun": 1
+  },
+  "wear": {
+   "file": "actions/wear.png",
+   "icon": "wear"
   },
   "weather": {
    "file": "weather_time/weather.png",
@@ -2466,11 +2590,6 @@
    "concept": "thời gian"
   },
   "frequently": {
-   "file": "concept/concept_time.png",
-   "icon": "concept_time",
-   "concept": "thời gian"
-  },
-  "afternoon": {
    "file": "concept/concept_time.png",
    "icon": "concept_time",
    "concept": "thời gian"
@@ -3130,11 +3249,6 @@
    "icon": "concept_communicate",
    "concept": "giao tiếp – thông báo"
   },
-  "bark": {
-   "file": "concept/concept_communicate.png",
-   "icon": "concept_communicate",
-   "concept": "giao tiếp – thông báo"
-  },
   "campaign": {
    "file": "concept/concept_promote.png",
    "icon": "concept_promote",
@@ -3325,21 +3439,6 @@
    "icon": "concept_trade",
    "concept": "mua bán – giao dịch"
   },
-  "sell": {
-   "file": "concept/concept_trade.png",
-   "icon": "concept_trade",
-   "concept": "mua bán – giao dịch"
-  },
-  "buy": {
-   "file": "concept/concept_trade.png",
-   "icon": "concept_trade",
-   "concept": "mua bán – giao dịch"
-  },
-  "product": {
-   "file": "concept/concept_trade.png",
-   "icon": "concept_trade",
-   "concept": "mua bán – giao dịch"
-  },
   "job": {
    "file": "concept/concept_work.png",
    "icon": "concept_work",
@@ -3455,36 +3554,6 @@
    "icon": "concept_move",
    "concept": "di chuyển – đi lại"
   },
-  "leave": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại"
-  },
-  "catch": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại"
-  },
-  "sit": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại"
-  },
-  "spin": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại"
-  },
-  "throw": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại"
-  },
-  "wear": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại"
-  },
   "exit": {
    "file": "concept/concept_move.png",
    "icon": "concept_move",
@@ -3530,31 +3599,6 @@
    "icon": "concept_make",
    "concept": "tạo ra – sản xuất"
   },
-  "chop": {
-   "file": "concept/concept_make.png",
-   "icon": "concept_make",
-   "concept": "tạo ra – sản xuất"
-  },
-  "boil": {
-   "file": "concept/concept_make.png",
-   "icon": "concept_make",
-   "concept": "tạo ra – sản xuất"
-  },
-  "mash": {
-   "file": "concept/concept_make.png",
-   "icon": "concept_make",
-   "concept": "tạo ra – sản xuất"
-  },
-  "coil": {
-   "file": "concept/concept_make.png",
-   "icon": "concept_make",
-   "concept": "tạo ra – sản xuất"
-  },
-  "mixture": {
-   "file": "concept/concept_make.png",
-   "icon": "concept_make",
-   "concept": "tạo ra – sản xuất"
-  },
   "kept": {
    "file": "concept/concept_maintain.png",
    "icon": "concept_maintain",
@@ -3564,21 +3608,6 @@
    "file": "concept/concept_maintain.png",
    "icon": "concept_maintain",
    "concept": "giữ gìn – bảo trì"
-  },
-  "clean": {
-   "file": "concept/concept_maintain.png",
-   "icon": "concept_maintain",
-   "concept": "giữ gìn – bảo trì"
-  },
-  "dry": {
-   "file": "concept/concept_maintain.png",
-   "icon": "concept_maintain",
-   "concept": "giữ gìn – bảo trì"
-  },
-  "fasten": {
-   "file": "concept/concept_safety.png",
-   "icon": "concept_safety",
-   "concept": "an toàn – bảo vệ"
   },
   "pox": {
    "file": "concept/concept_health.png",
@@ -3596,31 +3625,6 @@
    "concept": "sức khoẻ – y tế"
   },
   "health": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế"
-  },
-  "wash": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế"
-  },
-  "exhale": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế"
-  },
-  "bathe": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế"
-  },
-  "sip": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế"
-  },
-  "bite": {
    "file": "concept/concept_health.png",
    "icon": "concept_health",
    "concept": "sức khoẻ – y tế"
@@ -3661,16 +3665,6 @@
    "concept": "cảm xúc – thái độ"
   },
   "care": {
-   "file": "concept/concept_feeling.png",
-   "icon": "concept_feeling",
-   "concept": "cảm xúc – thái độ"
-  },
-  "pat": {
-   "file": "concept/concept_feeling.png",
-   "icon": "concept_feeling",
-   "concept": "cảm xúc – thái độ"
-  },
-  "play": {
    "file": "concept/concept_feeling.png",
    "icon": "concept_feeling",
    "concept": "cảm xúc – thái độ"
@@ -3750,11 +3744,6 @@
    "icon": "concept_people",
    "concept": "con người – quan hệ"
   },
-  "live": {
-   "file": "concept/concept_people.png",
-   "icon": "concept_people",
-   "concept": "con người – quan hệ"
-  },
   "infrastructure": {
    "file": "concept/concept_place.png",
    "icon": "concept_place",
@@ -3815,11 +3804,6 @@
    "icon": "concept_place",
    "concept": "địa điểm – vị trí"
   },
-  "den": {
-   "file": "concept/concept_place.png",
-   "icon": "concept_place",
-   "concept": "địa điểm – vị trí"
-  },
   "center": {
    "file": "concept/concept_place.png",
    "icon": "concept_place",
@@ -3846,11 +3830,6 @@
    "concept": "nỗ lực – cố gắng"
   },
   "dare": {
-   "file": "concept/concept_effort.png",
-   "icon": "concept_effort",
-   "concept": "nỗ lực – cố gắng"
-  },
-  "pull": {
    "file": "concept/concept_effort.png",
    "icon": "concept_effort",
    "concept": "nỗ lực – cố gắng"
@@ -3901,16 +3880,6 @@
    "concept": "học – đào tạo"
   },
   "example": {
-   "file": "concept/concept_learn.png",
-   "icon": "concept_learn",
-   "concept": "học – đào tạo"
-  },
-  "tale": {
-   "file": "concept/concept_learn.png",
-   "icon": "concept_learn",
-   "concept": "học – đào tạo"
-  },
-  "teach": {
    "file": "concept/concept_learn.png",
    "icon": "concept_learn",
    "concept": "học – đào tạo"
@@ -4924,15 +4893,13 @@
    "lemma": "bag"
   },
   "bathing": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế",
+   "file": "actions/bathe.png",
+   "icon": "bathe",
    "lemma": "bathe"
   },
   "bit": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế",
+   "file": "actions/bite.png",
+   "icon": "bite",
    "lemma": "bite"
   },
   "boxed": {
@@ -4953,9 +4920,8 @@
    "lemma": "breathe"
   },
   "caught": {
-   "file": "concept/concept_move.png",
-   "icon": "concept_move",
-   "concept": "di chuyển – đi lại",
+   "file": "actions/catch.png",
+   "icon": "catch",
    "lemma": "catch"
   },
   "checks": {
@@ -4965,9 +4931,8 @@
    "lemma": "check"
   },
   "cleaned": {
-   "file": "concept/concept_maintain.png",
-   "icon": "concept_maintain",
-   "concept": "giữ gìn – bảo trì",
+   "file": "actions/clean.png",
+   "icon": "clean",
    "lemma": "clean"
   },
   "daughters": {
@@ -5067,15 +5032,13 @@
    "lemma": "plan"
   },
   "played": {
-   "file": "concept/concept_feeling.png",
-   "icon": "concept_feeling",
-   "concept": "cảm xúc – thái độ",
+   "file": "actions/play.png",
+   "icon": "play",
    "lemma": "play"
   },
   "plays": {
-   "file": "concept/concept_feeling.png",
-   "icon": "concept_feeling",
-   "concept": "cảm xúc – thái độ",
+   "file": "actions/play.png",
+   "icon": "play",
    "lemma": "play"
   },
   "pleased": {
@@ -5115,9 +5078,8 @@
    "lemma": "sponsor"
   },
   "staring": {
-   "file": "concept/concept_feeling.png",
-   "icon": "concept_feeling",
-   "concept": "cảm xúc – thái độ",
+   "file": "actions/stare.png",
+   "icon": "stare",
    "lemma": "stare"
   },
   "stopped": {
@@ -5157,9 +5119,8 @@
    "anim": "anim96/wait.webp"
   },
   "wakes": {
-   "file": "concept/concept_time.png",
-   "icon": "concept_time",
-   "concept": "thời gian",
+   "file": "actions/wake.png",
+   "icon": "wake",
    "lemma": "wake"
   },
   "walked": {
@@ -5168,15 +5129,13 @@
    "lemma": "walk"
   },
   "washed": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế",
+   "file": "actions/wash.png",
+   "icon": "wash",
    "lemma": "wash"
   },
   "washes": {
-   "file": "concept/concept_health.png",
-   "icon": "concept_health",
-   "concept": "sức khoẻ – y tế",
+   "file": "actions/wash.png",
+   "icon": "wash",
    "lemma": "wash"
   },
   "watched": {
@@ -5191,9 +5150,8 @@
    "lemma": "water"
   },
   "woke": {
-   "file": "concept/concept_time.png",
-   "icon": "concept_time",
-   "concept": "thời gian",
+   "file": "actions/wake.png",
+   "icon": "wake",
    "lemma": "wake"
   },
   "writes": {
