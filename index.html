@@ -133,6 +133,12 @@
           <!-- Rendered by JS -->
         </div>
 
+        <!-- Số xu (engage.js) -->
+        <div id="header-coins" class="hidden lg:flex items-center gap-1 text-[11px] px-2 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 font-bold font-mono" title="Xu">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F5B82E" stroke="#B7791F" stroke-width="1.2"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#B7791F" stroke-width="1"/></svg>
+          <span data-n>0</span><span class="sr-only"> xu</span>
+        </div>
+
         <!-- Nav Buttons (màn ≥ 640px; điện thoại dùng thanh tab dưới đáy #mobile-tabbar) -->
         <nav class="hidden sm:flex items-center gap-1">
           <button data-target="scr-home" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
@@ -185,6 +191,7 @@
         <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
           <div id="home-progress-bar" class="bg-emerald-500 h-full w-0 transition-[width] duration-300"></div>
         </div>
+        <div id="home-tomorrow" class="pt-0.5"></div>
       </div>
     </div>
 
@@ -311,6 +318,20 @@
         <p class="text-[11px] text-slate-400">Giới hạn để tránh quá tải cơ miệng và đảm bảo lặp lại hiệu quả.</p>
       </div>
 
+      <!-- Âm thanh + nhắc học (engage.js) -->
+      <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
+          <input type="checkbox" id="setting-sfx" class="accent-emerald-600">
+          Âm thanh hiệu ứng (đúng/sai, lên hũ, xu)
+        </label>
+        <div class="flex flex-wrap items-center gap-2">
+          <label for="setting-remind-time" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Nhắc ôn mỗi ngày lúc</label>
+          <input type="time" id="setting-remind-time" value="20:00" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono">
+          <button id="btn-download-ics" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition">Tải lịch nhắc (.ics)</button>
+        </div>
+        <p class="text-[11px] text-slate-400">Mở file .ics để thêm lời nhắc lặp hằng ngày vào lịch của điện thoại/máy tính. Số thẻ đến hạn cũng hiện trên tiêu đề tab.</p>
+      </div>
+
       <!-- Sao lưu & Phục hồi -->
       <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Quản lý Tiến độ (LocalStorage: pa:thinh)</h3>
@@ -401,6 +422,7 @@
   <script src="./js/clip-audio.js"></script>
   <script src="./vendor/flashcard/picker.js"></script>
   <script src="./js/ux-helpers.js"></script>
+  <script src="./js/engage.js"></script>
   <script src="./vendor/flashcard/card-flip.js"></script>
   <script src="./js/games/ship.js"></script>
   <script src="./js/games/sort-buckets.js"></script>

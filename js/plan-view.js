@@ -268,6 +268,31 @@
       <div class="flex flex-wrap gap-4 text-[11px] text-slate-500 dark:text-slate-400 mt-1"><span><span class="inline-block w-3 h-0.5 bg-emerald-500 align-middle"></span> Tổng điểm mock</span><span><span class="inline-block w-3 h-1 bg-amber-500 align-middle rounded"></span> Mức tối thiểu của mốc</span></div>`;
   }
 
+  // Thanh khoảng cách tới mốc kế tiếp + nhãn kỷ lục (đợt 1 engage, 12/12). Chỉ đọc mocks/checkpoints.
+  function renderGoalGap(mocks, cps) {
+    const scored = mocks.filter(m => m.total);
+    if (!scored.length) return '';
+    const last = scored.reduce((a, b) => ((b.date || '') >= (a.date || '') ? b : a));
+    const best = Math.max(...scored.map(m => m.total));
+    const isPr = scored.length >= 2 && last.total === best && scored.filter(m => m.total === best).length === 1;
+    // Cùng luật với cột KQ của bảng mốc: đạt = tổng ≥ chỉ tiêu VÀ L/R đạt ngưỡng (nếu có)
+    const meets = (m, c) => !!m && m.total >= c.target && (!c.cp.l_min || m.l >= c.cp.l_min) && (!c.cp.r_min || m.r >= c.cp.r_min);
+    const next = cps.find(c => c.target != null && !meets(c.m, c));
+    const pr = isPr ? '<span class="ml-2 px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-[10px] font-bold">Kỷ lục mới</span>' : '';
+    if (!next) return `<div class="text-xs text-emerald-700 dark:text-emerald-300 font-semibold">Mock gần nhất: <b class="font-mono">${last.total}</b>${pr} · đã qua mọi mốc có chỉ tiêu.</div>`;
+    const gap = next.target - last.total;
+    const lrShort = gap <= 0 && !meets(last, next);   // tổng đủ nhưng L hoặc R chưa đạt ngưỡng
+    const pct = Math.max(4, Math.min(100, Math.round(last.total / next.target * 100)));
+    return `
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-baseline justify-between gap-2 text-xs">
+            <span>Mock gần nhất <b class="font-mono">${last.total}</b>${pr}</span>
+            <span class="text-slate-500 dark:text-slate-400">Mốc <b>${esc(next.cp.id)}</b> cần ≥ <b class="font-mono">${next.target}</b> · ${gap > 0 ? `còn <b class="font-mono text-amber-600 dark:text-amber-400">${gap}</b> điểm` : lrShort ? `tổng đủ, <b class="text-amber-600 dark:text-amber-400">L ≥ ${next.cp.l_min || 0} / R ≥ ${next.cp.r_min || 0} chưa đạt</b>` : '<b class="text-emerald-600 dark:text-emerald-400">mock gần nhất đã đạt mức này</b>'}</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden"><div class="h-full rounded-full ${gap > 0 || lrShort ? 'bg-amber-500' : 'bg-emerald-500'} transition-[width] duration-500" style="width:${pct}%"></div></div>
+        </div>`;
+  }
+
   function renderMocks(plan, today) {
     const mocks = (AppStorage.getPlanState().mocks || []).map(m => Object.assign({}, m, { total: (Number(m.l) || 0) + (Number(m.r) || 0) }));
     const byCp = {};
@@ -338,6 +363,8 @@
           </details>
           <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">Lưu điểm</button></div>
         </form>
+
+        ${renderGoalGap(mocks, cps)}
 
         <div>${renderChart(plan, mocks, cps)}</div>
 

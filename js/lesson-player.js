@@ -175,9 +175,10 @@
       return { due, fresh: fresh.slice(0, limit), freshTotal: fresh.length };
     }
 
-    async startStudy() {
+    async startStudy(limit) {
       const { due, fresh } = await this.collectStudyCards();
-      const cards = due.concat(fresh);
+      let cards = due.concat(fresh);
+      if (limit) cards = cards.slice(0, limit);   // "Ôn thêm 5 thẻ" (engage.js)
       if (cards.length === 0) {
         if (window.App) window.App.showToast('Hôm nay không còn thẻ nào cần ôn.', 'info');
         return;
@@ -185,12 +186,13 @@
       this.beginLesson({
         id: 'STUDY',
         synthetic: 'study',
-        title: `Ôn tập: ${due.length} thẻ đến hạn · ${fresh.length} thẻ mới`,
+        title: limit ? `Ôn thêm: ${cards.length} thẻ` : `Ôn tập: ${due.length} thẻ đến hạn · ${fresh.length} thẻ mới`,
         layer: 'Hũ nhớ',
         prompt: '',
         cards,
         steps: [{ type: 'cards', deck: 'STUDY', title: 'Ôn thẻ' }]
       }, 0);
+      this.jarsBefore = window.AppStorage.getJarsSummary();
     }
 
     beginLesson(data, initialStep = 0) {
@@ -794,13 +796,24 @@
       if (this.lessonData.synthetic === 'study') {
         const n = (this.lessonData.cards || []).length;
         if (window.AppStorage) window.AppStorage.addCoins(10);
+        const E = window.Engage;
+        const after = window.AppStorage ? window.AppStorage.getJarsSummary() : {};
+        const before = this.jarsBefore || after;
         container.innerHTML = `
           <div class="p-8 max-w-md mx-auto text-center space-y-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center text-3xl">📦</div>
             <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đã ôn xong ${n} thẻ!</h3>
             <p class="text-xs text-slate-500">Điểm nhớ đã cập nhật vào các hũ. +10 xu.</p>
+            ${E ? E.shelfHtml(before, after) : ''}
+            ${E ? E.tomorrowHtml() : ''}
+            <div id="study-more" class="min-h-[2.5rem]"></div>
             <button onclick="App.showScreen('scr-home')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">← Quay lại Lộ trình</button>
           </div>`;
+        if (E) {
+          E.animateShelf(container, before, after);
+          E.moreHtml().then(h => { const m = document.getElementById('study-more'); if (m) m.innerHTML = h; });
+          E.refresh();
+        }
         return;
       }
 

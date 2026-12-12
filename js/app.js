@@ -136,23 +136,8 @@
   function updateHeaderStats() {
     const jars = AppStorage.getJarsSummary();
     const container = document.getElementById('header-jars');
-    if (container) {
-      const jarNames = ['1', '2', '3', '4', '5', 'Vàng'];
-      const jarColors = [
-        'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300',
-        'bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300',
-        'bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300',
-        'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300',
-        'bg-pink-100 dark:bg-pink-950 text-pink-700 dark:text-pink-300',
-        'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-bold border border-amber-300'
-      ];
-      container.innerHTML = jarNames.map((name, i) => `
-        <div class="flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-lg ${jarColors[i]}" title="Hũ ${name}: ${jars[i + 1]} thẻ">
-          <span>H${name}:</span>
-          <span class="font-bold">${jars[i + 1]}</span>
-        </div>
-      `).join('');
-    }
+    if (container && window.Engage) container.innerHTML = window.Engage.headerJarsHtml(jars);
+    if (window.Engage) window.Engage.refresh();
 
     // Đếm tổng bài đã xong
     let doneCount = 0;
@@ -512,6 +497,7 @@
 
   function renderSettings() {
     const s = AppStorage.getState().settings;
+    if (window.Engage) window.Engage.syncSettings();
     const rateInput = document.getElementById('setting-rate');
     const rateVal = document.getElementById('setting-rate-val');
     if (rateInput && rateVal) {
@@ -554,6 +540,7 @@
       ${total > 0
         ? `<button onclick="App.startLesson('STUDY')" class="mt-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">Bắt đầu ôn ${total} thẻ</button>`
         : `<p class="text-xs text-slate-500 mt-2">🎉 Hôm nay không còn thẻ nào cần ôn. Quay lại vào ngày mai nhé!</p>`}
+      ${window.Engage ? '<div class="pt-2">' + window.Engage.tomorrowHtml() + '</div>' : ''}
     `;
   }
 

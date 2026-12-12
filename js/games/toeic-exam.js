@@ -502,7 +502,7 @@
         };
       });
       // Luôn chờ người học bấm Tiếp tục: cần thời gian đọc transcript
-      window.AdvanceGate.wait({ isCorrect: false, host: fb.firstElementChild, onNext: () => { this.cancel(); this.i++; this.load(); } });
+      window.AdvanceGate.wait({ isCorrect: false, neutral: true, host: fb.firstElementChild, onNext: () => { this.cancel(); this.i++; this.load(); } });
     }
 
     finish() {
@@ -692,7 +692,7 @@
       if (!host) return;
       host.innerHTML = `<div class="p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-700 dark:text-slate-200">
         Bộ này: <b>${this.setRight}/${this.it.questions.length}</b> đúng · thời gian <b>${mmss(this.used)}</b> / mục tiêu ${mmss(this.target)} ${this.used <= this.target ? '✅' : '⚠️ chậm'}. Bấm số câu để xem lời giải từng câu.</div>`;
-      window.AdvanceGate.wait({ isCorrect: false, host: host.firstElementChild, onNext: () => { this.i++; this.load(); } });
+      window.AdvanceGate.wait({ isCorrect: false, neutral: true, host: host.firstElementChild, onNext: () => { this.i++; this.load(); } });
     }
 
     go(k) {
