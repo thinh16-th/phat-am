@@ -37,11 +37,24 @@
     }
     return confP;
   }
+  // Từ điển là chính tả Mỹ; flashcard có thể gửi chính tả Anh (analyse, colour, centre, travelled…) → thử dạng Mỹ.
+  function usVariants(x) {
+    const v = [];
+    const rules = [[/yse(s|d)?$/, 'yze$1'], [/ise(s|d)?$/, 'ize$1'], [/isation(s)?$/, 'ization$1'], [/ising$/, 'izing'],
+      [/our(s|ed|ing|ful|ite)?$/, 'or$1'], [/tre(s|d)?$/, 'ter$1'], [/ll(ed|ing|er)$/, 'l$1'], [/ogue(s)?$/, 'og$1'], [/ence$/, 'ense']];
+    rules.forEach(([re, rep]) => { if (re.test(x)) v.push(x.replace(re, rep)); });
+    return v;
+  }
+  function lookup(d, x) {
+    if (d[x]) return d[x];
+    const alt = usVariants(x).find(y => d[y]);
+    return alt ? d[alt] : '';
+  }
   async function ipaOf(word) {
     const d = await ipaDict();
     const w = cleanWord(word).toLowerCase();
-    if (d[w]) return d[w];
-    const parts = w.split(' ').map(x => d[x]);
+    if (lookup(d, w)) return lookup(d, w);
+    const parts = w.split(' ').map(x => lookup(d, x));
     return parts.length > 1 && parts.every(Boolean) ? '/' + parts.map(p => p.replace(/^\/|\/$/g, '')).join(' ') + '/' : '';
   }
   async function confGroupOf(word) {
