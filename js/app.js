@@ -44,6 +44,7 @@
   function showScreen(screenId) {
     // Rời màn đang chơi: hủy chờ "Tiếp tục" và dừng vòng lặp Âm dễ nhầm
     if (window.AdvanceGate) window.AdvanceGate.cancel();
+    if (window.Bridge && window.Bridge.stopMirror) window.Bridge.stopMirror(''); // trả micro "Soi giọng" khi rời màn
     if (window.ConfusionMode && screenId !== 'scr-confuse') window.ConfusionMode.stopLoop();
     document.querySelectorAll('.app-screen').forEach(el => el.classList.add('hidden'));
     document.body.classList.toggle('in-player', screenId === 'scr-player'); // ẩn thanh tab đáy khi đang học bài
@@ -68,6 +69,7 @@
     if (screenId === 'scr-mistakes') renderMistakes();
     if (screenId === 'scr-study') renderStudy();
     if (screenId === 'scr-plan' && window.PlanView) window.PlanView.render();
+    if (window.Daily && (screenId === 'scr-plan' || screenId === 'scr-settings')) window.Daily.render();
     if (screenId === 'scr-confuse' && window.ConfusionMode) window.ConfusionMode.render();
   }
 
@@ -130,6 +132,7 @@
     if (!courseData) return;
     updateHeaderStats();
     renderSmartNext();
+    if (window.Shop) window.Shop.renderHome();
     renderCourseUnits();
   }
 
@@ -138,6 +141,7 @@
     const container = document.getElementById('header-jars');
     if (container && window.Engage) container.innerHTML = window.Engage.headerJarsHtml(jars);
     if (window.Engage) window.Engage.refresh();
+    if (window.Daily) window.Daily.render();
 
     // Đếm tổng bài đã xong
     let doneCount = 0;
@@ -530,6 +534,7 @@
     const panel = document.getElementById('study-panel');
     if (!panel || !window.LessonPlayer) return;
     panel.innerText = 'Đang đếm thẻ…';
+    if (window.Album) window.Album.render(); // C4 album + C17 bảng âm (js/album.js), chạy song song, không chờ
     const { due, fresh, freshTotal } = await window.LessonPlayer.collectStudyCards();
     const total = due.length + fresh.length;
     panel.innerHTML = `
@@ -583,7 +588,7 @@
       <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
         <div class="space-y-0.5">
           <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-slate-900 dark:text-white">${m.word}</span>
+            <span class="text-sm font-bold text-slate-900 dark:text-white">${m.word}</span>${window.Bridge ? window.Bridge.mistakeLinks(m.word) : ''}
             <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400">${m.ipa || ''}</span>
             <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${m.lessonId || ''}</span>
           </div>

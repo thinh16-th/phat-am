@@ -133,6 +133,8 @@
         const rev = window.MemCore.applyReview(window.AppStorage.getCard(q.cardId), ok, 'stress_tap', today);
         window.AppStorage.saveCard(q.cardId, rev.card);
       }
+      // Đếm 1 lượt pa cho mục tiêu ngày (game này không qua AdvanceGate — ENGAGEMENT_SPEC §2)
+      try { if (window.Shared && window.Shared.tick) window.Shared.tick('pa', 1); } catch (e) { /* phụ */ }
 
       syl.forEach((_, i) => {
         const el = document.getElementById(`stress-chip-${i}`);

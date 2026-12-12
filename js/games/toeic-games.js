@@ -468,6 +468,7 @@
       this.c.querySelectorAll('.sh-self').forEach(b => { b.onclick = () => this.grade(parseFloat(b.dataset.s), null); });
       $('.sh-skip').onclick = () => this.next(true);
       $('.sh-next').onclick = () => this.next(false);
+      if (window.Bridge) window.Bridge.mountMirror(this.c.querySelector('.sh-card'), this.c);
       setTimeout(() => { if (this.c.isConnected && this.items[this.i] === it) sayModel(); }, 300);
     }
 

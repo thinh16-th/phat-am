@@ -163,6 +163,7 @@
         ${section('personal', 'Hồ sơ lỗi của tôi (BASEMENT §5)')}
         ${section('lesson', 'Cặp tối thiểu trong các bài học')}
       `;
+      if (window.SprintGame) window.SprintGame.mountEntry(root, this);
     }
 
     countSelectedPairs() {

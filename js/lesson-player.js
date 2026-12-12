@@ -802,14 +802,17 @@
         container.innerHTML = `
           <div class="p-8 max-w-md mx-auto text-center space-y-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
             <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center text-3xl">📦</div>
+            ${window.Shop ? window.Shop.chocoHtml(true) : ''}
             <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đã ôn xong ${n} thẻ!</h3>
             <p class="text-xs text-slate-500">Điểm nhớ đã cập nhật vào các hũ. +10 xu.</p>
             ${E ? E.shelfHtml(before, after) : ''}
             ${E ? E.tomorrowHtml() : ''}
             <div id="study-more" class="min-h-[2.5rem]"></div>
+            <div id="album-new"></div>
             <button onclick="App.showScreen('scr-home')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">← Quay lại Lộ trình</button>
           </div>`;
         if (E) {
+          if (window.Album) window.Album.onStudyResult(document.getElementById('album-new'));
           E.animateShelf(container, before, after);
           E.moreHtml().then(h => { const m = document.getElementById('study-more'); if (m) m.innerHTML = h; });
           E.refresh();
@@ -829,6 +832,7 @@
           <!-- Result Card Header -->
           <div class="p-6 sm:p-8 rounded-3xl ${passed ? 'bg-gradient-to-b from-emerald-500/20 to-emerald-500/5 border-2 border-emerald-500/30' : 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-2 border-amber-500/30'} text-center space-y-3 shadow-lg">
             <div id="result-badge" class="w-16 h-16 rounded-2xl ${passed ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} mx-auto flex items-center justify-center text-3xl font-extrabold shadow-md">${passed ? '🎉' : '⚠️'}</div>
+            ${window.Shop ? window.Shop.chocoHtml(passed, 'w-12 h-14 mx-auto -mt-1') : ''}
             
             <div>
               <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">

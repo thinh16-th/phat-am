@@ -1,0 +1,47 @@
+/* G04-daily-loop — daily-fx.css. Sinh bởi Visualize/G04-daily-loop/build.py (đừng sửa bản sao trong app).
+   Mọi animation <= 600 ms, trừ flame-flicker (2.4 s, chỉ ở Home; host thêm .dfx-paused khi document.hidden).
+   Biến host có thể đặt: --ring-len (chu vi, mặc định 151), --ring-from / --ring-to (dashoffset),
+   --fly-x / --fly-y (đích bay của sticker, px). Không hiệu ứng nào chạy trên màn câu hỏi trước khi trả lời. */
+@keyframes ring-fill { from { stroke-dashoffset: var(--ring-from, 151); } to { stroke-dashoffset: var(--ring-to, 0); } }
+@keyframes ring-close { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+@keyframes flame-flicker { 0%, 100% { transform: scale(1, 1) skewX(0); } 30% { transform: scale(1.03, .97) skewX(-2deg); }
+  60% { transform: scale(.98, 1.03) skewX(1.5deg); } }
+@keyframes freeze-drop { 0% { transform: translateY(-36px) rotate(-10deg); opacity: 0; } 55% { transform: translateY(4px) rotate(4deg); opacity: 1; }
+  80% { transform: translateY(-2px) rotate(-1deg); } 100% { transform: translateY(0) rotate(0); opacity: 1; } }
+@keyframes chest-wobble { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 75% { transform: rotate(-3deg); } }
+@keyframes lid-spring { 0% { transform: scale(.9) translateY(4px); opacity: .6; } 60% { transform: scale(1.08) translateY(-3px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); opacity: 1; } }
+@keyframes stamp-press { 0% { transform: scale(1.6) rotate(-14deg); opacity: 0; } 60% { transform: scale(.92) rotate(-8deg); opacity: 1; }
+  100% { transform: scale(1) rotate(-8deg); opacity: 1; } }
+@keyframes ribbon-unfurl { from { clip-path: inset(0 50% 0 50%); transform: scaleY(.85); } to { clip-path: inset(0 0 0 0); transform: scaleY(1); } }
+@keyframes sticker-fly { 0% { transform: translate(0, 0) scale(1) rotate(0); opacity: 1; }
+  70% { opacity: 1; } 100% { transform: translate(var(--fly-x, 0px), var(--fly-y, -120px)) scale(.45) rotate(12deg); opacity: 0; } }
+@keyframes foil-sweep { from { transform: translateX(-110%); } to { transform: translateX(110%); } }
+@keyframes badge-stamp { 0% { transform: scale(1.8); opacity: 0; } 55% { transform: scale(.9); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes medal-drop { 0% { transform: translateY(-48px) rotate(-8deg); opacity: 0; } 60% { transform: translateY(5px) rotate(3deg); opacity: 1; }
+  100% { transform: translateY(0) rotate(0); opacity: 1; } }
+
+.dfx-ring-fill { stroke-dasharray: var(--ring-len, 151); animation: ring-fill 400ms cubic-bezier(.16, 1, .3, 1) forwards; }
+.dfx-ring-close { transform-origin: 50% 50%; transform-box: fill-box; animation: ring-close 250ms ease-out; }
+.dfx-flicker { transform-origin: 50% 92%; animation: flame-flicker 2.4s ease-in-out infinite; }
+.dfx-paused, .dfx-paused * { animation-play-state: paused !important; }
+.dfx-freeze-drop { animation: freeze-drop 500ms cubic-bezier(.3, .7, .4, 1) both; }
+.dfx-chest-wobble { transform-origin: 50% 90%; animation: chest-wobble 300ms ease-in-out; }
+.dfx-lid-spring { transform-origin: 50% 80%; animation: lid-spring 300ms cubic-bezier(.16, 1, .3, 1) both; }
+.dfx-stamp-press { animation: stamp-press 300ms cubic-bezier(.3, .7, .4, 1) both; }
+.dfx-ribbon-unfurl { transform-origin: 50% 50%; animation: ribbon-unfurl 400ms ease-out both; }
+.dfx-sticker-fly { animation: sticker-fly 500ms cubic-bezier(.5, 0, .7, 1) forwards; pointer-events: none; }
+.dfx-foil { position: relative; overflow: hidden; }
+.dfx-foil > .dfx-foil-sweep { position: absolute; inset: 0; pointer-events: none; background: url(foil_sheen.svg) center / 100% 100% no-repeat;
+  animation: foil-sweep 500ms ease-in-out both; }
+.dfx-badge-stamp { animation: badge-stamp 350ms cubic-bezier(.3, .7, .4, 1) both; }
+.dfx-medal-drop { transform-origin: 50% 0; animation: medal-drop 450ms cubic-bezier(.3, .7, .4, 1) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  /* bỏ chuyển động, chỉ giữ trạng thái cuối tĩnh */
+  .dfx-ring-fill, .dfx-ring-close, .dfx-flicker, .dfx-freeze-drop, .dfx-chest-wobble, .dfx-lid-spring, .dfx-stamp-press,
+  .dfx-ribbon-unfurl, .dfx-badge-stamp, .dfx-medal-drop { animation: none !important; transform: none !important; opacity: 1 !important; clip-path: none !important; }
+  .dfx-ring-fill { stroke-dashoffset: var(--ring-to, 0); }
+  .dfx-stamp-press { transform: rotate(-8deg) !important; }
+  .dfx-sticker-fly, .dfx-foil > .dfx-foil-sweep { animation: none !important; display: none; }
+}

@@ -164,6 +164,8 @@
         const rev = window.MemCore.applyReview(curCard, isCorrect, 'mark_link', today);
         window.AppStorage.saveCard(q.cardId, rev.card);
       }
+      // Đếm 1 lượt pa cho mục tiêu ngày (game này không qua AdvanceGate — ENGAGEMENT_SPEC §2)
+      try { if (window.Shared && window.Shared.tick) window.Shared.tick('pa', 1); } catch (e) { /* phụ */ }
 
       // Highlight slots
       const tokens = q.tokens || [];

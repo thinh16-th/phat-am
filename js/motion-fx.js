@@ -70,7 +70,9 @@
   const STAR = '<svg viewBox="0 0 32 32" width="100%" height="100%" aria-hidden="true"><path d="M16 2l3.6 10.4L30 16l-10.4 3.6L16 30l-3.6-10.4L2 16l10.4-3.6z" fill="#FFE27A" stroke="#2F3E66" stroke-width="2" stroke-linejoin="round"/></svg>';
 
   /** Bắn ngôi sao lấp lánh từ tâm một phần tử. Sao tự gỡ khi bay xong. */
-  function burst(anchor, n = 10) {
+  // opts.base: thời lượng gốc mỗi sao (ms, mặc định 760). Module đợt 2 truyền 480 để cả chùm ≤ 600 ms (ENGAGEMENT_SPEC §1).
+  function burst(anchor, n = 10, opts) {
+    const base = (opts && opts.base) || 760;
     if (!anchor || reduce()) return;
     const b = anchor.getBoundingClientRect();
     const cx = b.left + b.width / 2, cy = b.top + b.height / 2;
@@ -86,7 +88,7 @@
         { transform: 'translate(0,0) scale(.2) rotate(0deg)', opacity: 0 },
         { transform: `translate(${dx * 0.7}px,${dy * 0.7}px) scale(1.1) rotate(90deg)`, opacity: 1, offset: 0.35 },
         { transform: `translate(${dx}px,${dy + 14}px) scale(.4) rotate(180deg)`, opacity: 0 }
-      ], { duration: 760 + (i % 4) * 60, easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).onfinish = () => el.remove();
+      ], { duration: base + (i % 4) * (base < 760 ? 25 : 60), easing: 'cubic-bezier(.2,.8,.2,1)', fill: 'forwards' }).onfinish = () => el.remove();
     }
   }
 

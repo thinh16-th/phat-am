@@ -209,6 +209,8 @@
       }
 
       if (isCorrect) {
+        // Đếm lượt pa khi ĐÚNG (nhánh sai đã được đếm qua AdvanceGate.wait — không đếm 2 lần)
+        try { if (window.Shared && window.Shared.tick) window.Shared.tick('pa', 1); } catch (e) { /* phụ */ }
         this.score += 10;
         const scoreEl = document.getElementById('ship-score');
         if (scoreEl) scoreEl.innerText = String(this.score);
