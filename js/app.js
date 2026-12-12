@@ -134,6 +134,7 @@
     renderSmartNext();
     if (window.Shop) window.Shop.renderHome();
     renderCourseUnits();
+    if (window.RandomLesson) window.RandomLesson.mount();
   }
 
   function updateHeaderStats() {

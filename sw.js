@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = '9e2992fc1310';
+const VERSION = 'cc75fb766352';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
@@ -40,6 +40,7 @@ const PRECACHE = [
   "./assets/daily/ice_cube.svg",
   "./assets/daily/jar_frame_star.svg",
   "./assets/daily/jar_frame_wood.svg",
+  "./assets/daily/lesson-fx.css",
   "./assets/daily/level_ring.svg",
   "./assets/daily/pb_ribbon.svg",
   "./assets/daily/rest_moon.svg",
@@ -73,10 +74,12 @@ const PRECACHE = [
   "./js/games/stress-tap.js",
   "./js/games/toeic-exam.js",
   "./js/games/toeic-games.js",
+  "./js/lesson-fx.js",
   "./js/lesson-player.js",
   "./js/motion-fx.js",
   "./js/mouth-rig.js",
   "./js/plan-view.js",
+  "./js/random-lesson.js",
   "./js/shop.js",
   "./js/speech-fx.js",
   "./js/storage.js",

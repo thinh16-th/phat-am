@@ -1,0 +1,87 @@
+/* lesson-fx.css — đi kèm js/lesson-fx.js (2026-12-13 [claude]).
+   Mọi animation <= 600 ms, chỉ transform/opacity. Giảm chuyển động: tắt animation, giữ trạng thái cuối. */
+
+/* 1. Chấm bước + vệt sáng thanh tiến độ */
+.lfx-track { position: relative; }
+.lfx-track.lfx-shine::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .75), transparent);
+  transform: translateX(-100%); animation: lfx-shine 600ms ease-out forwards;
+}
+@keyframes lfx-shine { to { transform: translateX(100%); } }
+.lfx-dots { display: flex; justify-content: space-between; gap: 1px; width: 100%; margin-top: 3px; }
+.lfx-dots[hidden] { display: none; }
+.lfx-dot { width: 4px; height: 4px; border-radius: 9999px; background: #cbd5e1; flex: none; }
+.dark .lfx-dot { background: #334155; }
+.lfx-dot.is-done { background: #34d399; }
+.lfx-dot.is-cur { background: #10b981; box-shadow: 0 0 0 2px rgba(16, 185, 129, .25); }
+
+/* 4a. Tóm tắt: đường nối tự vẽ + chấm từng ý */
+.lfx-rail { position: relative; padding-left: 2.25rem !important; }
+.lfx-rail::before {
+  content: ""; position: absolute; left: 1.1rem; top: 1.2rem; bottom: 1.2rem; width: 2px; border-radius: 2px;
+  background: #a7f3d0; transform-origin: 50% 0;
+}
+.dark .lfx-rail::before { background: #065f46; }
+.lfx-rail > .fx-line { position: relative; }
+.lfx-rail > .fx-line::before {
+  content: ""; position: absolute; left: calc(-1.15rem - 4px); top: .55em; width: 10px; height: 10px; border-radius: 9999px;
+  background: #10b981; box-shadow: 0 0 0 3px #ecfdf5;
+}
+.dark .lfx-rail > .fx-line::before { box-shadow: 0 0 0 3px #0f172a; }
+.lfx-rail-play::before { animation: lfx-draw-y 480ms cubic-bezier(.2, .8, .2, 1) both; }
+.lfx-rail-play > .fx-line::before { animation: lfx-dot-pop 220ms cubic-bezier(.3, 1.6, .5, 1) both; animation-delay: calc(80ms + var(--lfx-i, 0) * 35ms); }
+@keyframes lfx-draw-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes lfx-dot-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+/* 4b. Vòng tròn số của slide ý */
+.lfx-ringed { position: relative; }
+.lfx-ring { position: absolute; inset: -5px; width: calc(100% + 10px); height: calc(100% + 10px); pointer-events: none; transform: rotate(-90deg); }
+.lfx-ring circle { fill: none; stroke: #6ee7b7; stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0;
+  animation: lfx-ring-draw 440ms 100ms cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes lfx-ring-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+/* 5. Vệt sáng khi bấm nghe */
+.lfx-sweep { position: relative; overflow: hidden; }
+.lfx-sweep::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+  background: linear-gradient(100deg, transparent 20%, rgba(52, 211, 153, .45) 50%, transparent 80%);
+  transform: translateX(-100%); animation: lfx-sweep 520ms ease-out forwards;
+}
+@keyframes lfx-sweep { to { transform: translateX(100%); } }
+
+/* 6. Thẻ lật: giữ mặt trước rõ khi xoay */
+#player-step-content #flashcard-container { transform-style: preserve-3d; will-change: transform; }
+
+/* 7a. Thẻ sau trượt vào từ phải: cắt tràn ngang để không đẩy trang rộng hơn màn 375px */
+#player-step-content .cards-step-wrapper { overflow-x: clip; }
+
+/* 7. Dấu bay vào Hũ nhớ */
+.lfx-token {
+  position: fixed; z-index: 60; width: 36px; height: 36px; border-radius: 9999px; display: grid; place-items: center;
+  font-weight: 900; font-size: 18px; color: #fff; pointer-events: none; box-shadow: 0 6px 16px rgba(15, 23, 42, .18);
+}
+.lfx-token.is-ok { background: #10b981; }
+.lfx-token.is-again { background: #f59e0b; }
+
+/* 8. Phản hồi đáp án (chỉ sau khi trả lời) */
+.lfx-tick { display: none; position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; pointer-events: none; }
+[data-ans="correct"] > .lfx-tick { display: block; }
+.lfx-tick svg { width: 100%; height: 100%; }
+.lfx-tick circle { fill: #10b981; animation: lfx-tick-in 200ms cubic-bezier(.3, 1.6, .5, 1) both; transform-origin: 50% 50%; transform-box: fill-box; }
+.lfx-tick path { fill: none; stroke: #fff; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round;
+  stroke-dasharray: 100; animation: lfx-tick-draw 300ms 140ms ease-out both; }
+@keyframes lfx-tick-in { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes lfx-tick-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+.lfx-glow::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, .6), 0 0 14px 2px rgba(16, 185, 129, .35);
+  opacity: 0; animation: lfx-glow 400ms ease-out both; animation-delay: var(--lfx-delay, 0ms);
+}
+@keyframes lfx-glow { 0% { opacity: 0; transform: scale(1.04); } 35% { opacity: 1; transform: scale(1); } 100% { opacity: 0; transform: scale(1); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lfx-track.lfx-shine::after, .lfx-sweep::after, .lfx-glow::after { display: none; animation: none; }
+  .lfx-rail::before, .lfx-rail > .fx-line::before, .lfx-ring circle, .lfx-tick circle, .lfx-tick path { animation: none !important; }
+  #player-step-content #flashcard-container { will-change: auto; }
+}

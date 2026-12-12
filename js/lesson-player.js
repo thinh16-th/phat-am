@@ -255,6 +255,7 @@
 
       if (progressEl) progressEl.innerText = `Bước ${current}/${totalSteps}`;
       if (barEl) barEl.style.width = `${pct}%`;
+      if (window.LessonFx) window.LessonFx.progress(this.currentStepIndex, totalSteps);
 
     }
 
@@ -380,9 +381,12 @@
       th.dir = k > th.i ? 1 : -1;
       th.i = k;
       if (k < last) th.seen.add(k);
-      this.renderTheoryDeck();
-      const top = th.container.getBoundingClientRect().top;
-      if (top < 0) window.scrollBy({ top: top - 72, behavior: 'smooth' });
+      const paint = () => {
+        this.renderTheoryDeck();
+        const top = th.container.getBoundingClientRect().top;
+        if (top < 0) window.scrollBy({ top: top - 72, behavior: 'smooth' });
+      };
+      if (window.LessonFx) window.LessonFx.theoryLeave(th.container, th.dir, paint); else paint();
     }
 
     bindTheoryKeys() {
@@ -540,6 +544,7 @@
       if (!F) return;
       const th = this.th, root = th.container, dir = th.dir;
       const one = sel => root.querySelector(sel), all = sel => root.querySelectorAll(sel);
+      if (window.LessonFx) window.LessonFx.theoryEnter(root, { summary: th.i >= th.slides.length, dir });
       if (th.i >= th.slides.length) {
         const nPoints = th.slides.length - 1;
         const allSeen = [...th.seen].filter(k => k >= 1).length >= nPoints;
@@ -620,7 +625,8 @@
       const step = this.lessonData.steps[this.currentStepIndex];
       const container = document.getElementById('player-step-content');
       if (container && step) {
-        this.renderCardsStep(container, step);
+        if (window.LessonFx) window.LessonFx.flipCard(container, () => this.renderCardsStep(container, step), this.isCardFlipped);
+        else this.renderCardsStep(container, step);
       }
     }
 
@@ -635,12 +641,14 @@
         window.AppStorage.saveCard(card.id, res.card);
       }
 
+      const fxFrom = window.LessonFx ? window.LessonFx.cardRect() : null;
       this.isCardFlipped = false;
       this.currentCardIndex++;
       const step = this.lessonData.steps[this.currentStepIndex];
       const container = document.getElementById('player-step-content');
       if (container && step) {
         this.renderCardsStep(container, step);
+        if (window.LessonFx) window.LessonFx.cardRated(container, isKnown, fxFrom);
       }
     }
 
@@ -784,6 +792,7 @@
     nextStep() {
       this.currentStepIndex++;
       this.renderCurrentStep();
+      if (window.LessonFx) window.LessonFx.stepEnter(document.getElementById('player-step-content'));
     }
 
     // Màn Kết Quả Bài Học (Result)
@@ -924,6 +933,7 @@
         F.countUp(document.getElementById('result-pct'), pct, '%');
         if (passed) setTimeout(() => F.burst(badge, 14), 250);
       }
+      if (window.LessonFx) window.LessonFx.result(container);
     }
 
     findTheory(ruleId) {
