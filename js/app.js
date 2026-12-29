@@ -1,10 +1,9 @@
-// app/js/app.js — Logic chính cho màn Home, điều hướng và cài đặt
+// app/js/app.js — Điều hướng 5 mục, route (#lesson, #go, #tone, #ipa), màn Bài học / Luyện âm / Ôn tập, cài đặt
 (function () {
   'use strict';
 
   let courseData = null;
   let activeScreen = 'scr-home';
-  let smartNextId = null; // bài gợi ý tiếp theo: dòng duy nhất có nút "Bắt đầu" màu nhấn
   // Tập id các bài đã có file nội dung content/lessons/<id>.json (dò lúc nạp app)
   let availableLessons = new Set();
 
@@ -14,12 +13,38 @@
     initTheme();
     setupNavigation();
     setupSettingsEvents();
-    setupMistakesEvents();
     if (window.PlanView) window.PlanView.init();
-    await loadCourse();
+    if (window.Progress) window.Progress.backfillLessons(AppStorage.getState().lessons);
+    markNav('scr-home');
+    await loadCourse(); // bản web: chờ ở đây tới khi qua cổng mật khẩu
     await detectAvailableLessons();
+    ready = true;
     renderHome();
     updateHeaderStats();
+    go(location.hash);
+    window.addEventListener('hashchange', () => go(location.hash));
+  }
+
+  let ready = false;
+  /** Mở theo route: '#lesson=U11L1', '#go=confuse', '#tone', '#ipa'... (#say do bridge.js lo). Trả về true nếu đã mở. */
+  function go(hash) {
+    const r = window.Progress.parseRoute(hash);
+    if (!ready || !r || r.type === 'say') return false;
+    if (r.type === 'lesson') openLesson(r.id);
+    else if (r.type === 'shadow') window.LessonPlayer.startShadow();
+    else showScreen(r.id);
+    return true;
+  }
+  /** Mở bài; đang học dở đúng bài này thì vào lại bước đó. */
+  function openLesson(id) {
+    const R = AppStorage.getState().resume;
+    return startLesson(id, R && R.id === id ? R.step : 0);
+  }
+  // Mục con sáng tab cha
+  const PARENT = { 'scr-confuse': 'scr-practice', 'scr-tone': 'scr-practice', 'scr-ipa': 'scr-practice', 'scr-mistakes': 'scr-study', 'scr-album': 'scr-study', 'scr-badges': 'scr-settings', 'scr-plan': 'scr-settings' };
+  function markNav(id) {
+    const cur = PARENT[id] || id;
+    document.querySelectorAll('.nav-btn').forEach(b => { if (b.dataset.target === cur) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   }
 
   // Quản lý theme
@@ -43,33 +68,38 @@
   // Điều hướng màn hình
   function showScreen(screenId) {
     // Rời màn đang chơi: hủy chờ "Tiếp tục" và dừng vòng lặp Âm dễ nhầm
+    if (screenId === 'scr-player' && activeScreen !== 'scr-player') beforePlayer = activeScreen;
+    if (screenId !== 'scr-player' && activeScreen === 'scr-player' && window.LessonPlayer) window.LessonPlayer.leave();
+    const dlgT = document.getElementById('dlg-review-theory'); if (dlgT) dlgT.remove();
     if (window.AdvanceGate) window.AdvanceGate.cancel();
     if (window.Bridge && window.Bridge.stopMirror) window.Bridge.stopMirror(''); // trả micro "Soi giọng" khi rời màn
     if (window.ConfusionMode && screenId !== 'scr-confuse') window.ConfusionMode.stopLoop();
+    if (window.ToneView && screenId !== 'scr-tone') window.ToneView.leave();
+    if (window.FlashcardTTS) window.FlashcardTTS.stopVoice();
     document.querySelectorAll('.app-screen').forEach(el => el.classList.add('hidden'));
-    document.body.classList.toggle('in-player', screenId === 'scr-player'); // ẩn thanh tab đáy khi đang học bài
+    document.body.classList.toggle('in-player', screenId === 'scr-player'); // ẩn thanh trên + thanh tab khi đang học bài
     const target = document.getElementById(screenId);
     if (target) {
       target.classList.remove('hidden');
       activeScreen = screenId;
       window.scrollTo(0, 0);
     }
-    // Cập nhật nav active
-    document.querySelectorAll('.nav-btn').forEach(btn => {
-      const targetId = btn.dataset.target;
-      if (targetId === screenId) {
-        btn.classList.add('text-emerald-600', 'dark:text-emerald-400', 'font-bold');
-      } else {
-        btn.classList.remove('text-emerald-600', 'dark:text-emerald-400', 'font-bold');
-      }
-    });
+    markNav(screenId);
+    // Xoá route đã dùng để bấm lại đúng link đó vẫn mở được (trừ #say của bridge.js)
+    if (location.hash && !/^#say\?/.test(location.hash)) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* noop */ } }
 
     if (screenId === 'scr-home') renderHome();
+    if (screenId === 'scr-lessons') renderLessons();
+    if (screenId === 'scr-practice') renderPractice();
     if (screenId === 'scr-settings') renderSettings();
-    if (screenId === 'scr-mistakes') renderMistakes();
+    if (screenId === 'scr-mistakes' && window.MistakeDrill) window.MistakeDrill.render();
     if (screenId === 'scr-study') renderStudy();
+    if (screenId === 'scr-album' && window.Album) window.Album.render();
+    if (screenId === 'scr-badges' && window.Shop) window.Shop.renderHome();
     if (screenId === 'scr-plan' && window.PlanView) window.PlanView.render();
-    if (window.Daily && (screenId === 'scr-plan' || screenId === 'scr-settings')) window.Daily.render();
+    if (screenId === 'scr-tone' && window.ToneView) window.ToneView.open();
+    if (screenId === 'scr-ipa' && window.IpaView) window.IpaView.open();
+    if (window.Daily && (screenId === 'scr-badges' || screenId === 'scr-settings')) window.Daily.render();
     if (screenId === 'scr-confuse' && window.ConfusionMode) window.ConfusionMode.render();
   }
 
@@ -127,259 +157,132 @@
     };
   }
 
-  // Render Màn Home
   function renderHome() {
     if (!courseData) return;
     updateHeaderStats();
-    renderSmartNext();
-    if (window.Shop) window.Shop.renderHome();
-    renderCourseUnits();
-    if (window.RandomLesson) window.RandomLesson.mount();
+    if (window.Today) window.Today.render();
+  }
+
+  function courseProgress() {
+    const ls = (courseData && courseData.lessons) || [];
+    return { done: ls.filter(l => AppStorage.isLessonCompleted(l.id)).length, total: ls.length };
   }
 
   function updateHeaderStats() {
-    const jars = AppStorage.getJarsSummary();
-    const container = document.getElementById('header-jars');
-    if (container && window.Engage) container.innerHTML = window.Engage.headerJarsHtml(jars);
     if (window.Engage) window.Engage.refresh();
     if (window.Daily) window.Daily.render();
-
-    // Đếm tổng bài đã xong
-    let doneCount = 0;
-    (courseData?.lessons || []).forEach(l => {
-      if (AppStorage.isLessonCompleted(l.id)) doneCount++;
-    });
-    const total = (courseData?.lessons || []).length || 32;
-    const pct = Math.round((doneCount / total) * 100);
-
-    const progressText = document.getElementById('home-progress-text');
-    if (progressText) progressText.innerText = `${doneCount}/${total} bài (${pct}%)`;
-
-    const meta = document.getElementById('home-course-meta');
-    if (meta && courseData) {
-      meta.innerText = `${(courseData.units || []).length} chương · ${total} bài học · ${(courseData.reviews || []).length} bài ôn chương · ${(courseData.tracks || []).length} mảng: ${(courseData.tracks || []).map(t => t.title).join(', ')}`;
-    }
-
-    const progressBar = document.getElementById('home-progress-bar');
-    if (progressBar) progressBar.style.width = `${pct}%`;
   }
 
-  // Render Smart Next Banner (Bài nên học tiếp theo theo thứ tự ưu tiên TOEIC)
-  function renderSmartNext() {
-    const banner = document.getElementById('smart-next-banner');
-    if (!banner || !courseData) return;
-
-    // Tìm bài đầu tiên chưa xong theo suggested_order
-    let nextLesson = null;
-    let nextReason = '';
-
-    for (const item of courseData.suggested_order) {
-      if (item.unit !== undefined) {
-        const uLessons = courseData.lessons.filter(l => l.unit === item.unit);
-        for (const l of uLessons) {
-          if (hasContent(l.id) && !AppStorage.isLessonCompleted(l.id)) {
-            nextLesson = l;
-            nextReason = item.reason;
-            break;
-          }
-        }
-      } else if (item.lesson) {
-        const l = courseData.lessons.find(x => x.id === item.lesson);
-        if (l && hasContent(l.id) && !AppStorage.isLessonCompleted(l.id)) {
-          nextLesson = l;
-          nextReason = item.reason;
-        }
-      }
-      if (nextLesson) break;
+  /** Bài kế tiếp: bài đầu tiên chưa đạt theo suggested_order. */
+  function nextLesson() {
+    if (!courseData) return null;
+    const open = l => l && hasContent(l.id) && !AppStorage.isLessonCompleted(l.id);
+    for (const item of courseData.suggested_order || []) {
+      const l = item.unit !== undefined
+        ? courseData.lessons.find(x => x.unit === item.unit && open(x))
+        : courseData.lessons.find(x => x.id === item.lesson && open(x));
+      if (l) return l;
     }
+    return courseData.lessons.find(open) || null;
+  }
 
-    smartNextId = nextLesson ? nextLesson.id : null;
-    if (!nextLesson) {
-      // Đã xong toàn bộ lộ trình
-      banner.innerHTML = `
-        <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 flex items-center justify-between">
-          <div>
-            <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300 uppercase tracking-wider">🎉 Chúc mừng bạn!</div>
-            <div class="text-base font-extrabold text-slate-900 dark:text-white mt-0.5">Bạn đã hoàn thành mọi bài hiện có!</div>
-            <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">Hãy tiếp tục ôn luyện các thẻ đến hạn trong hũ nhớ mỗi ngày.</p>
-          </div>
-          <button data-target="scr-study" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-semibold text-xs shadow-md hover:bg-emerald-700 transition">
-            Ôn tập ngay
-          </button>
-        </div>
-      `;
-      setupNavigation();
-      return;
-    }
+  // ---------- Màn Bài học: chọn nhóm → chương → bài. Chỉ một chương mở. ----------
+  const TRACK = { pron: 'Phát âm', errors: 'Sửa lỗi', grammar: 'Ngữ pháp', read: 'Đọc', listen: 'Nghe', speak: 'Nói' };
+  const WIDE = window.matchMedia('(min-width: 1024px)');
+  let curTrack = null, curUnit = null;
+  const shortTitle = t => String(t).replace(/^Chương \d+\s*[—–-]\s*/, '');
+  const trackOf = u => u.track || 'pron';
 
-    const prereqStatus = checkPrereq(nextLesson);
-
-    banner.innerHTML = `
-      <div class="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-transparent border border-emerald-300 dark:border-emerald-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white uppercase tracking-wider">Gợi ý bài tiếp theo</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400 font-medium">Lý do: ${nextReason}</span>
-          </div>
-          <div class="text-base font-extrabold text-slate-900 dark:text-white">
-            Bài ${nextLesson.code} · ${nextLesson.title}
-          </div>
-          <div class="text-xs text-slate-600 dark:text-slate-400">
-            Tầng: <b class="font-mono text-emerald-600">${nextLesson.layer}</b> · Thời lượng: ~${nextLesson.minutes} phút · Trang: ${nextLesson.pages}
-          </div>
-        </div>
-
-        <div class="flex flex-col items-stretch sm:items-end gap-1.5">
-          <button onclick="App.startLesson('${nextLesson.id}')" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition flex items-center justify-center gap-2">
-            <span>Học bài này</span>
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
-          </button>
-          ${prereqStatus.unlocked ? '' : `<span class="text-[11px] text-amber-600 dark:text-amber-400">Nên học trước: ${prereqStatus.missing.join(', ')}</span>`}
-        </div>
+  function renderLessons() {
+    const root = document.getElementById('lessons-root');
+    if (!root || !courseData) return;
+    const units = courseData.units, next = nextLesson();
+    if (!curTrack) { const u = units.find(x => next && x.id === next.unit) || units[0]; curTrack = trackOf(u); curUnit = u.id; }
+    const list = units.filter(u => trackOf(u) === curTrack);
+    const wide = WIDE.matches;
+    if (wide && !list.some(u => u.id === curUnit)) curUnit = list[0].id;
+    const p = courseProgress();
+    const unitRow = u => {
+      const ls = courseData.lessons.filter(l => l.unit === u.id), d = ls.filter(l => AppStorage.isLessonCompleted(l.id)).length;
+      const on = u.id === curUnit, full = d === ls.length && ls.length > 0;
+      return `<div><button type="button" class="unit-row" data-unit="${u.id}" aria-expanded="${on}">
+          <span class="grid place-items-center w-9 h-9 shrink-0 rounded-lg text-sm font-bold ${full ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${full ? '✓' : u.id}</span>
+          <span class="flex-1 min-w-0 text-[15px] font-semibold leading-tight text-slate-900 dark:text-white line-clamp-2">${shortTitle(u.title)}</span>
+          <span class="text-sm text-slate-500 dark:text-slate-400 tabular-nums">${d}/${ls.length}</span>
+        </button>${on && !wide ? `<div class="pb-2">${lessonRows(u, next)}</div>` : ''}</div>`;
+    };
+    root.innerHTML = `
+      <div class="flex items-center justify-between gap-3">
+        <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Bài học <span class="font-semibold text-slate-500 dark:text-slate-400 tabular-nums">${p.done}/${p.total}</span></h2>
+        <div id="rl-slot"></div>
       </div>
-    `;
-  }
-
-  // Render Danh sách 8 Chương
-  function renderCourseUnits() {
-    const container = document.getElementById('course-units-container');
-    if (!container || !courseData) return;
-
-    // 2026-11-19: nhóm chương theo track (pron / errors / grammar / read / listen / speak), chèn tiêu đề mỗi khi đổi track.
-    // Thứ tự hiển thị = thứ tự mảng units trong course.json (2026-11-22: U13 sau U7, U15 sau U10, U14 sau U11).
-    const trackMeta = {};
-    (courseData.tracks || []).forEach(t => { trackMeta[t.id] = t; });
-    let lastTrack = null;
-    container.innerHTML = courseData.units.map((unit, uIdx) => {
-      const tr = unit.track || 'pron';
-      let trackHeader = '';
-      if (tr !== lastTrack && trackMeta[tr]) {
-        const tm = trackMeta[tr];
-        const icon = { pron: '🗣️', errors: '🛠️', grammar: '📘', read: '📖', listen: '🎧', speak: '🎙' }[tr] || '📚';
-        trackHeader = `<div class="pt-4 first:pt-0 pb-1 px-1"><h2 class="text-sm font-black uppercase tracking-wide text-slate-800 dark:text-slate-100">${icon} ${tm.title}</h2><p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${tm.desc}</p></div>`;
-      }
-      lastTrack = tr;
-      const uLessons = courseData.lessons.filter(l => l.unit === unit.id);
-      let doneCount = 0;
-      uLessons.forEach(l => {
-        if (AppStorage.isLessonCompleted(l.id)) doneCount++;
-      });
-      const isAllDone = doneCount === uLessons.length && uLessons.length > 0;
-      const unitHasContent = uLessons.some(l => hasContent(l.id));
-      const reviewDone = unit.review && AppStorage.isLessonCompleted(unit.review);
-      const reviewBtn = unitHasContent
-        ? `<button onclick="App.startReviewLesson('${unit.review}')" class="px-3 py-1.5 rounded-lg ${reviewDone ? 'border border-emerald-300 text-emerald-700 dark:text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-xs font-semibold transition">${reviewDone ? '✓ Ôn lại' : 'Bắt đầu ôn'}</button>`
-        : `<button disabled class="opacity-50 cursor-not-allowed px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-xs text-slate-400">Chưa có bài</button>`;
-
-      return trackHeader + `
-        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm overflow-hidden transition">
-          <!-- Accordion Header -->
-          <div onclick="App.toggleUnitAccordion(${unit.id})" class="p-4 sm:p-5 flex items-center justify-between cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 transition">
-            <div class="flex items-center gap-3">
-              <div class="w-10 h-10 rounded-xl ${isAllDone ? 'bg-emerald-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'} font-black text-sm flex items-center justify-center font-mono">
-                ${unit.code}
-              </div>
-              <div>
-                <div class="flex items-center gap-2">
-                  <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">${unit.title}</h3>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">${unit.layer}</span>
-                </div>
-                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">${unit.desc}</p>
-              </div>
-            </div>
-
-            <div class="flex items-center gap-3">
-              <div class="text-right hidden sm:block">
-                <div class="text-xs font-bold ${isAllDone ? 'text-emerald-600' : 'text-slate-600 dark:text-slate-400'}">${doneCount}/${uLessons.length} bài</div>
-                <div class="text-[10px] text-slate-400">hoàn thành</div>
-              </div>
-              <svg id="unit-icon-${unit.id}" class="w-5 h-5 text-slate-400 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
-            </div>
-          </div>
-
-          <!-- Lessons List Container -->
-          <div id="unit-body-${unit.id}" class="divide-y divide-slate-100 dark:divide-slate-800/80 border-t border-slate-100 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/50">
-            ${uLessons.map(lesson => renderLessonRow(lesson)).join('')}
-            
-            <!-- Bài Ôn Chương -->
-            <div class="p-3.5 sm:p-4 flex items-center justify-between bg-emerald-50/30 dark:bg-emerald-950/10">
-              <div class="flex items-center gap-2.5">
-                <span class="text-xs font-bold px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 font-mono">ÔN CHƯƠNG</span>
-                <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Bài kiểm tra tổng hợp Chương ${unit.id} (tối đa 20 câu · Đạt ≥ 80%)</span>
-              </div>
-              ${reviewBtn}
-            </div>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderLessonRow(lesson) {
-    const isDone = AppStorage.isLessonCompleted(lesson.id);
-    const prereq = checkPrereq(lesson);
-    const hasData = hasContent(lesson.id);
-
-    let statusBadge = '';
-    let actionBtn = '';
-    const promptBtn = ''; // nút Hỏi gia sư đã bỏ (2026-12-03 [claude]) — UI gọn cho điện thoại
-
-    if (isDone) {
-      statusBadge = '<span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 flex items-center gap-1"><span>✓</span> Đã hoàn thành</span>';
-      actionBtn = `<div class="flex items-center gap-2">${promptBtn}<button onclick="App.startLesson('${lesson.id}')" class="px-3 py-1.5 rounded-lg border border-emerald-300 dark:border-emerald-800 text-xs font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 transition">Học lại</button></div>`;
-    } else if (!hasData) {
-      statusBadge = '<span class="text-[11px] text-slate-400">Đang soạn</span>';
-      actionBtn = `<div class="flex items-center gap-2">${promptBtn}<button onclick="App.showUpcomingNotice('${lesson.code}')" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-medium text-slate-500 hover:border-slate-400 transition">Chi tiết</button></div>`;
-    } else {
-      statusBadge = prereq.unlocked
-        ? '<span class="text-[11px] font-semibold text-emerald-600">Sẵn sàng</span>'
-        : `<span class="text-[11px] text-amber-600 dark:text-amber-400">Nên học trước: ${prereq.missing.join(', ')}</span>`;
-      // Chỉ bài được gợi ý dùng màu nhấn; các bài còn lại nút viền trung tính để hành động chính nổi lên
-      const startCls = lesson.id === smartNextId
-        ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
-        : 'border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300';
-      actionBtn = `<div class="flex items-center gap-2">${promptBtn}<button onclick="App.startLesson('${lesson.id}')" class="px-3 py-1.5 rounded-lg ${startCls} font-semibold text-xs transition">Bắt đầu</button></div>`;
-    }
-
-    return `
-      <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:bg-white dark:hover:bg-slate-900 transition">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="w-6 h-6 rounded-md bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center justify-center font-mono">${lesson.code}</span>
-            <span class="text-xs font-bold text-slate-900 dark:text-white ${isDone ? 'line-through text-slate-400' : ''}">${lesson.title}</span>
-          </div>
-          <div class="flex items-center gap-3 text-[11px] text-slate-500 pl-8">
-            <span>Tài liệu: ${lesson.pages}</span>
-            <span>·</span>
-            <span>Thời lượng: ~${lesson.minutes}p</span>
-            <span>·</span>
-            ${statusBadge}
-          </div>
-        </div>
-
-        <div class="self-end sm:self-center pl-8 sm:pl-0">
-          ${actionBtn}
-        </div>
+      <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="radiogroup" aria-label="Nhóm bài">
+        ${(courseData.tracks || []).map(t => `<button type="button" role="radio" aria-checked="${t.id === curTrack}" data-track="${t.id}" class="btn-sub !px-1" title="${t.title}">${TRACK[t.id] || t.title}</button>`).join('')}
       </div>
-    `;
+      <div class="grid gap-3 lg:grid-cols-[21rem_minmax(0,1fr)] items-start">
+        <div class="card-x p-1.5">${list.map(unitRow).join('')}</div>
+        ${wide ? `<div class="card-x p-3">${lessonRows(list.find(u => u.id === curUnit), next, true)}</div>` : ''}
+      </div>`;
+    if (window.RandomLesson) window.RandomLesson.mount();
   }
 
-  function toggleUnitAccordion(unitId) {
-    const body = document.getElementById(`unit-body-${unitId}`);
-    const icon = document.getElementById(`unit-icon-${unitId}`);
-    if (body) {
-      const isHidden = body.classList.toggle('hidden');
-      if (icon) icon.style.transform = isHidden ? 'rotate(-90deg)' : 'rotate(0deg)';
-    }
+  function lessonRows(u, next, head) {
+    const ls = courseData.lessons.filter(l => l.unit === u.id);
+    const R = AppStorage.getState().resume;
+    const row = (id, code, title, sub, cta) => {
+      const st = AppStorage.getState().lessons[id], done = !!(st && st.completed);
+      const mid = R && R.id === id && R.step > 0, main = next && next.id === id, on = hasContent(id) || /R$/.test(id);
+      return `<li class="todo flex items-center gap-3 px-2.5 sm:px-3 py-1.5 min-h-14">
+          <span class="todo-tick ${done ? 'on' : ''}" role="img" aria-label="${done ? 'Đã đạt' : 'Chưa học'}"><span class="text-xs font-bold ${done ? '' : 'text-slate-500 dark:text-slate-400'}">${done ? '✓' : code}</span></span>
+          <div class="flex-1 min-w-0"><div class="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">${title}</div>
+            <div class="text-[13px] text-slate-500 dark:text-slate-400">${mid ? `Đang ở bước ${R.step + 1}/${R.total}` : done ? `Đã đạt ${st.score}%` : sub}</div></div>
+          <button type="button" class="${main && !done ? 'btn-main !min-h-11 !px-4 !text-sm' : 'btn-sub'} shrink-0" ${on ? '' : 'disabled'} data-lesson="${id}" aria-label="${mid ? 'Học tiếp' : done ? 'Học lại' : 'Học'}: ${title.replace(/"/g, '&quot;')}">${mid ? 'Tiếp' : done ? 'Lại' : cta || 'Học'}</button>
+        </li>`;
+    };
+    return `${head ? `<h3 class="px-2.5 pt-1 pb-2 font-extrabold text-slate-900 dark:text-white">${shortTitle(u.title)}</h3>` : ''}<ul>
+      ${ls.map((l, i) => { const miss = checkPrereq(l).missing; return row(l.id, i + 1, l.title, miss.length ? `Nên học trước: ${miss.join(', ')}` : `Khoảng ${l.minutes} phút`); }).join('')}
+      ${u.review ? row(u.review, 'Ôn', 'Ôn cả chương', '20 câu, đạt từ 80%', 'Ôn') : ''}</ul>`;
   }
 
-  function startLesson(lessonId) {
-    if (window.LessonPlayer) {
-      window.LessonPlayer.startLesson(lessonId);
-    } else {
-      showToast(`Đang mở bài ${lessonId}...`, 'info');
-    }
+  function onLessonsClick(e) {
+    const b = e.target.closest('#lessons-root button'); if (!b) return;
+    if (b.dataset.track) { curTrack = b.dataset.track; const us = courseData.units.filter(u => trackOf(u) === curTrack); curUnit = us.length === 1 ? us[0].id : null; renderLessons(); }
+    else if (b.dataset.unit) { const id = +b.dataset.unit, wide = WIDE.matches; curUnit = curUnit === id && !wide ? null : id; renderLessons();
+      const nb = document.querySelector(`#lessons-root [data-unit="${id}"]`); if (nb) { nb.focus({ preventScroll: true }); if (!wide) nb.scrollIntoView({ block: 'nearest' }); } }
+    else if (b.dataset.lesson) openLesson(b.dataset.lesson);
   }
+  document.addEventListener('click', onLessonsClick);
+  WIDE.addEventListener('change', () => { if (activeScreen === 'scr-lessons') renderLessons(); });
+
+  // ---------- Màn Luyện âm ----------
+  function renderPractice() {
+    const root = document.getElementById('practice-root'); if (!root) return;
+    const U = window.Progress.dayUnits(), T = window.Progress.tasks();
+    const st = (unit, name) => {
+      const t = T.find(x => x.need.unit === unit), s = t && window.Progress.taskState(t, U);
+      if (s && !s.done) return s.left ? `Hôm nay còn ${s.left} ${name}` : `Cần đúng ${s.needPct}%`;
+      const n = (U[unit] || {}).n;
+      return n ? `Hôm nay ${n} ${name}` : '';
+    };
+    const ico = d => `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+    const tile = (go, title, sub, stat, d) => `
+      <button type="button" data-go="${go}" class="card-x flex items-center gap-4 p-4 sm:p-5 text-left min-h-24 hover:border-emerald-500 transition">
+        <span class="grid place-items-center w-14 h-14 shrink-0 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">${ico(d)}</span>
+        <span class="min-w-0"><span class="block text-base font-extrabold text-slate-900 dark:text-white">${title}</span>
+        <span class="block text-sm text-slate-500 dark:text-slate-400">${sub}</span>${stat ? `<span class="block text-sm font-semibold text-emerald-700 dark:text-emerald-300">${stat}</span>` : ''}</span>
+      </button>`;
+    root.innerHTML = tile('#go=confuse', 'Âm dễ nhầm', 'Nghe rồi chọn 1 trong 2 từ', st('confuse', 'câu'), '<path d="M7 9a5 5 0 0 1 10 0c0 3.5-3 4-3 7a2.5 2.5 0 0 1-4.6 1.4M10 9.5a2 2 0 1 1 3 1.7"/>')
+      + tile('#tone', 'Ngữ điệu &amp; Nối âm', 'Lên xuống giọng, chỗ nối từ', st('tone', 'câu'), '<path d="M3 13c2.5 0 2.5-7 5-7s2.500 9 5 9 2.500-6 4-6 2 2 4 2M5 19q3 2.500 6 0M13 19q3 2.500 6 0"/>')
+      + tile('#ipa', 'Bảng khẩu hình IPA', '41 âm, xem môi và lưỡi', '', '<path d="M3.500 11.500c3-4 6-4.500 8.500-2.500 2.500-2 5.500-1.500 8.500 2.500-2.500 5-5.500 6.500-8.500 6.500s-6-1.500-8.500-6.500z"/><path d="M3.500 11.500c5 1.500 12 1.500 17 0"/>')
+      + tile('#go=shadow', 'Shadowing', 'Nghe mẫu rồi nói theo, 5 câu', st('shadow', 'câu'), '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>');
+  }
+
+  function startLesson(lessonId, step) {
+    if (window.LessonPlayer) return window.LessonPlayer.startLesson(lessonId, step || 0);
+  }
+  /** Thoát giữa bài: bước đang học đã được nhớ, về màn trước đó. */
+  let beforePlayer = 'scr-home';
+  function leaveLesson() { showScreen(beforePlayer); }
 
   function startReviewLesson(reviewId) {
     if (window.LessonPlayer && window.LessonPlayer.startReview) {
@@ -475,6 +378,7 @@
           const res = AppStorage.importJSON(event.target.result);
           if (res.success) {
             showToast(`Khôi phục dữ liệu thành công! (${res.countLessons} bài đã học)`, 'success');
+            if (window.Progress) window.Progress.backfillLessons(AppStorage.getState().lessons);
             renderHome();
             if (window.PlanView && activeScreen === 'scr-plan') window.PlanView.render();
             renderSettings();
@@ -530,77 +434,42 @@
       voices.map(v => opt(v.name, `${v.name} · ${v.lang}${v.localService ? '' : ' · online'}`)).join('');
   }
 
-  // Màn Ôn tập
+  // Màn Ôn tập: hũ nhớ + Sổ lỗi + album, vừa một màn
   async function renderStudy() {
     const panel = document.getElementById('study-panel');
     if (!panel || !window.LessonPlayer) return;
-    panel.innerText = 'Đang đếm thẻ…';
-    if (window.Album) window.Album.render(); // C4 album + C17 bảng âm (js/album.js), chạy song song, không chờ
-    const { due, fresh, freshTotal } = await window.LessonPlayer.collectStudyCards();
-    const total = due.length + fresh.length;
-    panel.innerHTML = `
-      <div class="flex items-center justify-center gap-6 py-2 font-mono">
-        <div><div class="text-2xl font-black text-amber-600">${due.length}</div><div class="text-[10px] uppercase text-slate-400 font-sans font-bold">đến hạn</div></div>
-        <div><div class="text-2xl font-black text-emerald-600">${fresh.length}</div><div class="text-[10px] uppercase text-slate-400 font-sans font-bold">thẻ mới (còn ${freshTotal})</div></div>
-      </div>
-      ${total > 0
-        ? `<button onclick="App.startLesson('STUDY')" class="mt-2 px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">Bắt đầu ôn ${total} thẻ</button>`
-        : `<p class="text-xs text-slate-500 mt-2">🎉 Hôm nay không còn thẻ nào cần ôn. Quay lại vào ngày mai nhé!</p>`}
-      ${window.Engage ? '<div class="pt-2">' + window.Engage.tomorrowHtml() + '</div>' : ''}
-    `;
+    const nErr = (AppStorage.getState().mistakes || []).length, can = window.MistakeDrill ? window.MistakeDrill.count() : 0;
+    const draw = (c) => {
+      const total = c ? c.due.length + c.fresh.length : 0;
+      panel.innerHTML = `
+      <section class="card-x p-4 sm:p-5 space-y-4">
+        <div class="flex items-baseline justify-between gap-3"><h3 class="font-extrabold text-slate-900 dark:text-white">Hũ nhớ</h3>
+          <span class="text-sm text-slate-500 dark:text-slate-400 tabular-nums">${c ? `${c.due.length} đến hạn, ${c.fresh.length} mới` : ''}</span></div>
+        ${window.Engage.jarsHtml(AppStorage.getJarsSummary())}
+        ${!c ? '<button type="button" class="btn-main w-full" disabled>Đang đếm thẻ</button>'
+          : total ? `<button type="button" class="btn-main w-full" onclick="App.startLesson('STUDY')">Ôn ${total} thẻ</button>`
+          : '<p class="text-sm font-semibold text-emerald-700 dark:text-emerald-300 text-center">Hôm nay hết thẻ cần ôn</p>'}
+      </section>
+      <section class="card-x p-4 sm:p-5 space-y-3">
+        <div class="flex items-baseline justify-between gap-3"><h3 class="font-extrabold text-slate-900 dark:text-white">Sổ lỗi</h3><span class="text-sm text-slate-500 dark:text-slate-400 tabular-nums">${nErr} lỗi</span></div>
+        <div class="grid grid-cols-2 gap-2"><button type="button" class="btn-main !px-2" ${can ? '' : 'disabled'} onclick="App.showScreen('scr-mistakes');MistakeDrill.start()">Ôn lỗi</button>
+          <button type="button" class="btn-sub !min-h-12" onclick="App.showScreen('scr-mistakes')">Xem sổ</button></div>
+      </section>
+      <button type="button" onclick="App.showScreen('scr-album')" class="card-x set-link">Album sticker<span class="text-slate-400" aria-hidden="true">›</span></button>`;
+    };
+    draw(null);
+    const c = await window.LessonPlayer.collectStudyCards();
+    if (activeScreen === 'scr-study') draw(c);
   }
 
-  // Màn Sổ Lỗi
-  function setupMistakesEvents() {
-    const btnCsv = document.getElementById('btn-export-mistakes-csv');
-    if (btnCsv) {
-      btnCsv.addEventListener('click', () => {
-        const csv = AppStorage.exportMistakesCSV();
-        const blob = new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `so_loi_phat_am_${new Date().toISOString().slice(0, 10)}.csv`;
-        a.click();
-        showToast('Đã xuất file CSV để dán vào Excel!', 'success');
-      });
-    }
-  }
-
-  function renderMistakes() {
-    const list = AppStorage.getState().mistakes || [];
-    const container = document.getElementById('mistakes-list');
-    const countBadge = document.getElementById('mistakes-count-badge');
-    if (countBadge) countBadge.innerText = `${list.length} lỗi`;
-
-    if (!container) return;
-    if (list.length === 0) {
-      container.innerHTML = `
-        <div class="p-8 text-center text-slate-400">
-          <svg class="w-12 h-12 mx-auto text-slate-300 dark:text-slate-700 mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-          <p class="text-sm font-semibold">Chưa có lỗi nào trong sổ tay!</p>
-          <p class="text-xs mt-1">Khi bạn làm sai trong Game hoặc Quiz, các từ đó sẽ tự động được lưu vào đây để ôn luyện lại.</p>
-        </div>
-      `;
-      return;
-    }
-
-    container.innerHTML = list.map(m => `
-      <div class="p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-3">
-        <div class="space-y-0.5">
-          <div class="flex items-center gap-2">
-            <span class="text-sm font-bold text-slate-900 dark:text-white">${m.word}</span>${window.Bridge ? window.Bridge.mistakeLinks(m.word) : ''}
-            <span class="text-xs font-mono text-emerald-600 dark:text-emerald-400">${m.ipa || ''}</span>
-            <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-500">${m.lessonId || ''}</span>
-          </div>
-          <div class="text-xs text-slate-500">Quy tắc: <span class="text-slate-700 dark:text-slate-300">${m.rule || 'Không có'}</span> · Ngày: ${m.date}</div>
-        </div>
-        <div class="text-right text-xs">
-          <div class="text-red-500 line-through">Bạn chọn: ${m.userAns || '—'}</div>
-          <div class="text-emerald-600 font-bold">Đúng: ${m.correctAns || '—'}</div>
-        </div>
-      </div>
-    `).join('');
+  function exportMistakes() {
+    const blob = new Blob(["\uFEFF" + AppStorage.exportMistakesCSV()], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `so_loi_phat_am_${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    showToast('Đã xuất file CSV', 'success');
   }
 
   // Toast Notification
@@ -627,7 +496,14 @@
   window.App = {
     init,
     showScreen,
-    toggleUnitAccordion,
+    go,
+    openLesson,
+    leaveLesson,
+    nextLesson,
+    courseProgress,
+    exportMistakes,
+    screen: () => activeScreen,
+    lastScreen: () => beforePlayer,
     startLesson,
     startReviewLesson,
     showUpcomingNotice,

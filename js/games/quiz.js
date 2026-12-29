@@ -28,11 +28,11 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono">
-                FINAL QUIZ
+                Kiểm tra
               </span>
-              <span class="text-xs text-slate-500 font-medium">Đạt ≥ 80% để hoàn thành</span>
+              <span class="text-xs text-slate-500 font-medium">Đạt từ 80%</span>
             </div>
-            <span id="quiz-progress-text" class="text-xs font-mono font-bold text-slate-500">1/10</span>
+            <span id="quiz-progress-text" class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums"></span>
           </div>
 
           <div class="space-y-2">
@@ -63,7 +63,7 @@
 
       const item = this.items[index];
       const prog = document.getElementById('quiz-progress-text');
-      if (prog) prog.innerText = `${index + 1}/${this.items.length}`;
+      if (prog) prog.innerText = `Còn ${this.items.length - index} câu`;
 
       const qText = document.getElementById('quiz-question-text');
       if (qText) qText.innerText = item.q;
@@ -75,7 +75,7 @@
       if (!container) return;
 
       container.innerHTML = item.options.map((opt, oIdx) => `
-        <button onclick="window.ActiveQuizEngine.handleAnswer(${oIdx})" class="quiz-opt-btn w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-200 transition shadow-sm flex items-center justify-between gap-3 active:scale-99">
+        <button onclick="window.ActiveQuizEngine.handleAnswer(${oIdx})" class="quiz-opt-btn w-full p-4 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-500 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 text-left font-semibold text-slate-800 dark:text-slate-200 transition shadow-sm flex items-center justify-between gap-3 active:scale-99">
           <div class="flex items-center gap-3">
             <span class="w-7 h-7 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 font-mono font-bold text-xs flex items-center justify-center">
               ${['A', 'B', 'C', 'D'][oIdx] || oIdx + 1}

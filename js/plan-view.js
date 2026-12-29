@@ -1,4 +1,5 @@
-// app/js/plan-view.js — Tab "Lộ trình": việc hôm nay, lịch 10 tuần, sổ điểm mock, đếm ngược ngày thi (2026-11-22 [claude])
+// app/js/plan-view.js — Màn "Điểm thi thử": sổ điểm mock, biểu đồ, và lịch 10 tuần cũ (thu gọn, giữ các việc đã tích). (2026-11-22; đổi vai 2026-12-30 [claude])
+// Lịch chính nằm ở flashcard (shared:plan); việc hôm nay ở js/today.js.
 // Dữ liệu kế hoạch: course.json khóa "plan" (bản web lấy từ gói đã giải mã); thiếu thì thử content/plan_draft.json.
 // Tiến độ lưu trong pa:thinh → state.plan (storage.js), nên đi kèm file sao lưu JSON.
 (function () {
@@ -104,20 +105,20 @@
     if (tk.lesson) {
       const li = lessonInfo(tk.lesson);
       action = li.ok
-        ? `<button data-open-lesson="${esc(tk.lesson)}" class="shrink-0 px-2.5 py-1 rounded-lg ${li.done ? 'border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-[11px] font-semibold transition" title="${esc(li.title)}">${li.done ? '✓ ' : ''}Mở ${esc(tk.lesson)}</button>`
+        ? `<button data-open-lesson="${esc(tk.lesson)}" class="shrink-0 px-2.5 min-h-11 rounded-lg ${li.done ? 'border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} text-[11px] font-semibold transition" title="${esc(li.title)}">${li.done ? '✓ ' : ''}Mở ${esc(tk.lesson)}</button>`
         : `<span class="shrink-0 px-2 py-1 rounded-lg border border-dashed border-slate-300 dark:border-slate-700 text-[11px] text-slate-400" title="Bài chưa có nội dung">${esc(tk.lesson)} · đang soạn</span>`;
     } else if (tk.screen) {
       const label = { 'scr-mistakes': 'Sổ lỗi', 'scr-study': 'Ôn tập', 'scr-confuse': 'Âm dễ nhầm', 'scr-plan': 'Ghi điểm' }[tk.screen] || 'Mở';
       action = tk.screen === 'scr-plan'
-        ? `<button data-goto-mock class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition">${label}</button>`
-        : `<button data-goto="${esc(tk.screen)}" class="shrink-0 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition">${label}</button>`;
+        ? `<button data-goto-mock class="shrink-0 px-2.5 min-h-11 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition">${label}</button>`
+        : `<button data-goto="${esc(tk.screen)}" class="shrink-0 px-2.5 min-h-11 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition">${label}</button>`;
     }
     const lessonTitle = tk.lesson ? lessonInfo(tk.lesson).title : '';
     return `
-      <div class="flex items-start gap-3 ${compact ? 'py-2' : 'py-2.5'}">
-        <input type="checkbox" id="${esc(cid)}" data-date="${esc(ds)}" data-task="${esc(tk.id)}" ${done ? 'checked' : ''} class="mt-0.5 w-4 h-4 shrink-0 accent-emerald-600 cursor-pointer">
-        <label for="${esc(cid)}" class="flex-1 min-w-0 cursor-pointer">
-          <span class="block text-xs ${done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${esc(tk.text)}${lessonTitle ? ` <span class="text-slate-500 dark:text-slate-400">· ${esc(tk.lesson)} ${esc(lessonTitle)}</span>` : ''}</span>
+      <div class="flex items-center gap-1 py-1">
+        <input type="checkbox" id="${esc(cid)}" data-date="${esc(ds)}" data-task="${esc(tk.id)}" ${done ? 'checked' : ''} class="w-5 h-5 m-3 -ml-1 shrink-0 accent-emerald-600 cursor-pointer">
+        <label for="${esc(cid)}" class="flex-1 min-w-0 cursor-pointer min-h-11 py-1">
+          <span class="block text-sm ${done ? 'line-through text-slate-400' : 'text-slate-800 dark:text-slate-200'}">${esc(tk.text)}${lessonTitle ? ` <span class="text-slate-500 dark:text-slate-400">· ${esc(tk.lesson)} ${esc(lessonTitle)}</span>` : ''}</span>
           <span class="block text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">${tk.slot ? esc(tk.slot) + ' · ' : ''}${tk.minutes ? tk.minutes + ' phút' : ''}</span>
         </label>
         ${action}
@@ -130,71 +131,11 @@
     return { list, done, total: list.length, minutes: list.reduce((s, t) => s + (t.minutes || 0), 0) };
   }
 
-  // ---------- thẻ đầu trang + hôm nay ----------
-  function renderTop(plan, today) {
-    const left = daysBetween(today, plan.exam);
-    const week = findWeek(plan, today);
-    const before = today < plan.start;
-    const after = today > plan.exam;
-    const nextMock = (plan.mocks || []).find(m => m.date >= today);
-    let weekLine = '';
-    if (before) weekLine = `Bắt đầu ${fmtFull(plan.start)} (còn ${daysBetween(today, plan.start)} ngày)`;
-    else if (week) weekLine = `Tuần ${week.n}/${plan.weeks.length} · ${esc(week.focus)}`;
-    else if (after) weekLine = 'Đã qua ngày thi';
-    const countdown = left > 0
-      ? `<div class="text-3xl font-black font-mono text-emerald-600 dark:text-emerald-400 leading-none">${left}</div><div class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">ngày đến kỳ thi</div>`
-      : left === 0
-        ? `<div class="text-xl font-black text-emerald-600 dark:text-emerald-400">Hôm nay thi!</div>`
-        : `<div class="text-sm font-bold text-slate-500">Đã thi</div>`;
-    return `
-      <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div class="space-y-1 min-w-0">
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Lộ trình TOEIC L&amp;R ${plan.exam_mode === 'computer' ? '(thi máy)' : ''}</h2>
-          <p class="text-xs text-slate-600 dark:text-slate-300">${weekLine}</p>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400">Ngày thi: <b>${fmtFull(plan.exam)}</b>${nextMock ? ` · Mock tới: <b>#${nextMock.n}${nextMock.cp ? ' = ' + esc(nextMock.cp) : ''}</b> ${fmtDay(nextMock.date)}` : ''}${planSource === 'draft' ? ' · <span class="text-amber-600 dark:text-amber-400">bản nháp (plan_draft.json)</span>' : ''}</p>
-        </div>
-        <div class="text-left sm:text-right shrink-0">${countdown}</div>
-      </div>`;
-  }
-
-  function renderToday(plan, today) {
-    let ds = today, heading = 'Hôm nay', note = '';
-    if (today < plan.start) { ds = plan.start; heading = 'Ngày đầu tiên'; note = 'Lộ trình chưa bắt đầu. Đây là việc của ngày đầu.'; }
-    if (today > plan.exam) {
-      return `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm text-sm text-slate-600 dark:text-slate-300">Đã qua ngày thi ${fmtFull(plan.exam)}. Xem lại sổ điểm mock bên dưới.</div>`;
-    }
-    const st = dayStats(plan, ds);
-    const pct = st.total ? Math.round(st.done / st.total * 100) : 0;
-    // việc còn sót trong tuần này (các ngày trước hôm nay)
-    const week = findWeek(plan, ds);
-    let missed = 0;
-    if (week && ds === today) {
-      (week.days || []).forEach(d => { if (d.date < today) missed += dayStats(plan, d.date).list.filter(t => !isDone(d.date, t.id)).length; });
-    }
-    return `
-      <div class="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-300 dark:border-emerald-800 shadow-sm overflow-hidden">
-        <div class="p-4 sm:p-5 bg-gradient-to-r from-emerald-500/15 via-teal-500/10 to-transparent flex items-center justify-between gap-3">
-          <div>
-            <div class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-600 text-white uppercase tracking-wider inline-block">${heading}</div>
-            <div class="text-base font-extrabold text-slate-900 dark:text-white mt-1">${fmtFull(ds)}</div>
-            <div class="text-[11px] text-slate-500 dark:text-slate-400">${st.done}/${st.total} việc · khoảng ${st.minutes} phút${note ? ' · ' + note : ''}</div>
-          </div>
-          <div class="w-16 text-right"><div class="text-lg font-black font-mono ${pct === 100 ? 'text-emerald-600' : 'text-slate-700 dark:text-slate-200'}">${pct}%</div></div>
-        </div>
-        <div class="h-1.5 bg-slate-100 dark:bg-slate-800"><div class="h-full bg-emerald-500 transition-[width] duration-300" style="width:${pct}%"></div></div>
-        <div class="px-4 sm:px-5 divide-y divide-slate-100 dark:divide-slate-800">
-          ${st.list.length ? st.list.map(t => taskRow(ds, t)).join('') : '<p class="py-4 text-xs text-slate-500">Hôm nay không có việc theo lịch. Nghỉ ngơi hoặc bù buổi đã lỡ.</p>'}
-        </div>
-        ${missed ? `<div class="px-4 sm:px-5 py-2.5 text-[11px] text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border-t border-amber-200 dark:border-amber-900">Còn ${missed} việc chưa xong ở các ngày trước trong tuần này (xem lịch tuần bên dưới). Lỡ ≥ 2 buổi sáng thì bù chiều CN 14:00–15:30.</div>` : ''}
-      </div>`;
-  }
-
   // ---------- lịch tuần ----------
   function renderWeeks(plan, today) {
     const cur = findWeek(plan, today) || (today < plan.start ? plan.weeks[0] : null);
     return `
-      <div class="space-y-3">
-        <h3 class="text-sm font-black uppercase tracking-wide text-slate-800 dark:text-slate-100 px-1">Lịch 10 tuần</h3>
+      <div class="space-y-2 p-2">
         ${plan.weeks.map(w => {
           let tot = 0, dn = 0;
           const days = [];
@@ -209,7 +150,7 @@
           const past = w.to < today;
           const pct = tot ? Math.round(dn / tot * 100) : 0;
           return `
-          <details class="plan-week bg-white dark:bg-slate-900 rounded-2xl border ${isCur ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} shadow-sm overflow-hidden" data-week="${w.n}" ${isCur ? 'open' : ''}>
+          <details class="plan-week bg-white dark:bg-slate-900 rounded-2xl border ${isCur ? 'border-emerald-400 dark:border-emerald-700' : 'border-slate-200 dark:border-slate-800'} shadow-sm overflow-hidden" data-week="${w.n}" ${''}>
             <summary class="p-4 flex items-center justify-between gap-3 cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50 list-none">
               <div class="flex items-center gap-3 min-w-0">
                 <div class="w-10 h-10 shrink-0 rounded-xl ${pct === 100 ? 'bg-emerald-500 text-white' : isCur ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300' : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'} font-black text-sm flex items-center justify-center font-mono">T${w.n}</div>
@@ -249,21 +190,24 @@
   }
 
   function renderChart(plan, mocks, cps) {
-    const W = 640, H = 200, padL = 36, padR = 12, padT = 12, padB = 26;
-    const x0 = parse(plan.start).getTime(), x1 = parse(plan.exam).getTime();
+    const W = window.innerWidth < 640 ? 360 : 640, H = 220, padL = 34, padR = 12, padT = 12, padB = 26;
+    const ds = mocks.filter(m => m.total && m.date).map(m => m.date);
+    const from = ds.concat(plan.start).sort()[0], to = ds.concat(window.Progress.exam()).sort().pop();
+    const x0 = parse(from).getTime(), x1 = Math.max(x0 + 86400000, parse(to).getTime());
     const ymin = 400, ymax = 900;
     const X = ds => padL + (parse(ds).getTime() - x0) / (x1 - x0) * (W - padL - padR);
     const Y = v => padT + (1 - (Math.max(ymin, Math.min(ymax, v)) - ymin) / (ymax - ymin)) * (H - padT - padB);
-    const grid = [500, 600, 700, 800].map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" class="stroke-slate-200 dark:stroke-slate-800" stroke-width="1"/><text x="${padL - 6}" y="${Y(v) + 3}" text-anchor="end" class="fill-slate-400" font-size="10">${v}</text>`).join('');
-    const pts = mocks.filter(m => m.date >= plan.start && m.date <= plan.exam && m.total).map(m => [X(m.date), Y(m.total), m]);
+    const grid = [500, 600, 700, 800].map(v => `<line x1="${padL}" x2="${W - padR}" y1="${Y(v)}" y2="${Y(v)}" class="stroke-slate-200 dark:stroke-slate-800" stroke-width="1"/><text x="${padL - 6}" y="${Y(v) + 3}" text-anchor="end" class="fill-slate-400" font-size="14">${v}</text>`).join('');
+    const pts = mocks.filter(m => m.date && m.total).map(m => [X(m.date), Y(m.total), m]);
     const line = pts.length > 1 ? `<polyline points="${pts.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ')}" fill="none" class="stroke-emerald-500" stroke-width="2"/>` : '';
-    const dots = pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" class="fill-emerald-500"><title>${fmtDay(p[2].date)}: ${p[2].total}</title></circle><text x="${p[0].toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" text-anchor="middle" font-size="10" class="fill-slate-600 dark:fill-slate-300" font-weight="700">${p[2].total}</text>`).join('');
+    const dots = pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" class="fill-emerald-500"><title>${fmtDay(p[2].date)}: ${p[2].total}</title></circle><text x="${p[0].toFixed(1)}" y="${(p[1] - 8).toFixed(1)}" text-anchor="middle" font-size="14" class="fill-slate-600 dark:fill-slate-300" font-weight="700">${p[2].total}</text>`).join('');
     const targets = cps.filter(c => c.target).map(c => {
       const cx = X(c.cp.date), cy = Y(c.target);
       return `<line x1="${(cx - 10).toFixed(1)}" x2="${(cx + 10).toFixed(1)}" y1="${cy.toFixed(1)}" y2="${cy.toFixed(1)}" class="stroke-amber-500" stroke-width="3" stroke-linecap="round"><title>${c.cp.id} cần ≥ ${c.target}</title></line>`;
     }).join('');
-    const labels = cps.map(c => `<text x="${X(c.cp.date).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" class="fill-slate-500">${c.cp.id}</text>`).join('')
-      + `<text x="${X(plan.exam).toFixed(1)}" y="${H - 8}" text-anchor="end" font-size="10" class="fill-emerald-600" font-weight="700">Thi</text>`;
+    let lastX = -99; const roomy = cps.filter(c => { const x = X(c.cp.date); if (x - lastX < 34) return false; lastX = x; return true; });
+    const labels = roomy.map(c => `<text x="${X(c.cp.date).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="14" class="fill-slate-500">${c.cp.id}</text>`).join('')
+      + `<text x="${X(window.Progress.exam() > to ? to : window.Progress.exam()).toFixed(1)}" y="${H - 8}" text-anchor="end" font-size="14" class="fill-emerald-600" font-weight="700">Thi</text>`;
     return `<svg viewBox="0 0 ${W} ${H}" class="w-full h-auto" role="img" aria-label="Biểu đồ tổng điểm mock so với mốc">${grid}${targets}${line}${dots}${labels}</svg>
       <div class="flex flex-wrap gap-4 text-[11px] text-slate-500 dark:text-slate-400 mt-1"><span><span class="inline-block w-3 h-0.5 bg-emerald-500 align-middle"></span> Tổng điểm mock</span><span><span class="inline-block w-3 h-1 bg-amber-500 align-middle rounded"></span> Mức tối thiểu của mốc</span></div>`;
   }
@@ -303,9 +247,9 @@
     });
     cps.forEach(c => { c.target = cpTarget(c.cp, byCp); });
 
-    const defMock = (plan.mocks || []).find(m => m.date === today) || (plan.mocks || []).slice().reverse().find(m => m.date <= today) || (plan.mocks || [])[0];
+    const defMock = null; // lịch mock cũ không còn dùng: mặc định ghi ngoài lịch, hôm nay
     const sources = Array.from(new Set((plan.mocks || []).flatMap(m => [m.source, m.backup]).filter(Boolean)));
-    const inCls = 'w-full px-2.5 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs';
+    const inCls = 'w-full px-2.5 min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs';
     const partInputs = Object.keys(PART_MAX).map(k => `
       <label class="block"><span class="text-[10px] font-bold text-slate-500">P${k.slice(1)} /${PART_MAX[k]}</span>
         <input name="${k}" type="number" inputmode="numeric" min="0" max="${PART_MAX[k]}" class="${inCls} font-mono"></label>`).join('');
@@ -332,17 +276,14 @@
         <td class="py-2 pr-2 font-mono text-right">${m.r}</td>
         <td class="py-2 pr-2 font-mono text-right font-bold">${m.total}</td>
         <td class="py-2 pr-2 font-mono text-[10px] whitespace-nowrap hidden sm:table-cell">${parts}</td>
-        <td class="py-2 text-right"><button data-del-mock="${esc(m.id)}" class="px-1.5 py-0.5 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" title="Xóa dòng này" aria-label="Xóa">✕</button></td>
+        <td class="py-2 text-right"><button data-del-mock="${esc(m.id)}" class="w-11 h-11 rounded text-red-500 hover:bg-red-50 dark:hover:bg-red-950/40" title="Xóa dòng này" aria-label="Xóa">✕</button></td>
       </tr>`;
     }).join('');
 
     return `
-      <div id="plan-mocks" class="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-5">
-        <div>
-          <h3 class="text-sm font-black uppercase tracking-wide text-slate-800 dark:text-slate-100">Sổ điểm mock</h3>
-          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">Ghi điểm sau mỗi mock (CN chữa bài). Đề không phải ETS: điểm chỉ là ước lượng.</p>
-        </div>
-
+      <div id="plan-mocks" class="card-x p-4 space-y-4">
+        ${mocks.length ? renderGoalGap(mocks, cps) : '<p class="text-[15px] font-semibold text-slate-700 dark:text-slate-200">Chưa có điểm nào. Ghi điểm sau mỗi lần thi thử.</p>'}
+        <details ${mocks.length ? '' : 'open'}><summary class="btn-main w-full sm:w-auto cursor-pointer list-none">Ghi điểm</summary><div class="pt-3">
         <form id="plan-mock-form" class="space-y-3" autocomplete="off">
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <label class="block"><span class="text-[11px] font-semibold text-slate-600 dark:text-slate-300">Ngày</span>
@@ -361,19 +302,17 @@
             <summary class="text-[11px] font-semibold text-slate-600 dark:text-slate-300 cursor-pointer">Số câu đúng từng Part (không bắt buộc)</summary>
             <div class="grid grid-cols-4 sm:grid-cols-7 gap-2 mt-3">${partInputs}</div>
           </details>
-          <div class="flex justify-end"><button type="submit" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-sm transition">Lưu điểm</button></div>
-        </form>
+          <div class="flex justify-end"><button type="submit" class="btn-main">Lưu điểm</button></div>
+        </form></div></details>
 
-        ${renderGoalGap(mocks, cps)}
+        ${mocks.length ? `<div>${renderChart(plan, mocks, cps)}</div>` : ''}
 
-        <div>${renderChart(plan, mocks, cps)}</div>
-
-        <div class="overflow-x-auto">
+        <details><summary class="inline-flex items-center min-h-11 cursor-pointer text-sm font-semibold">Các mốc điểm</summary><div class="overflow-x-auto">
           <table class="w-full text-xs text-slate-700 dark:text-slate-200">
             <thead><tr class="text-left text-[10px] uppercase tracking-wider text-slate-400"><th class="pb-1 pr-2">Mốc</th><th class="pb-1 pr-2">Cần</th><th class="pb-1 pr-2">Đạt được</th><th class="pb-1 text-center">KQ</th></tr></thead>
             <tbody>${cpRows}</tbody>
           </table>
-        </div>
+        </div></details>
 
         ${mocks.length ? `
         <div class="overflow-x-auto">
@@ -381,12 +320,7 @@
             <thead><tr class="text-left text-[10px] uppercase tracking-wider text-slate-400"><th class="pb-1 pr-2">Ngày</th><th class="pb-1 pr-2">Đề</th><th class="pb-1 pr-2 text-right">L</th><th class="pb-1 pr-2 text-right">R</th><th class="pb-1 pr-2 text-right">Tổng</th><th class="pb-1 pr-2 hidden sm:table-cell">P1…P7</th><th></th></tr></thead>
             <tbody>${logRows}</tbody>
           </table>
-        </div>` : '<p class="text-xs text-slate-500 text-center py-2">Chưa có điểm mock nào.</p>'}
-
-        <details class="text-[11px] text-slate-500 dark:text-slate-400">
-          <summary class="cursor-pointer font-semibold">7 mock theo lịch</summary>
-          <ul class="mt-2 space-y-1.5">${(plan.mocks || []).map(m => `<li><b>#${m.n}${m.cp ? ' = ' + esc(m.cp) : ''}</b> · ${fmtDay(m.date)}: ${esc(m.source)}${m.backup ? ` <span class="text-slate-400">(dự phòng: ${esc(m.backup)})</span>` : ''}${m.note ? ` · ${esc(m.note)}` : ''}</li>`).join('')}</ul>
-        </details>
+        </div>` : ''}
       </div>`;
   }
 
@@ -408,7 +342,8 @@
     const today = todayStr();
     const openWeeks = Array.from(root.querySelectorAll('details.plan-week[open]')).map(d => d.dataset.week);
     const keepOpen = root.dataset.rendered === '1';
-    root.innerHTML = renderTop(plan, today) + renderToday(plan, today) + renderWeeks(plan, today) + renderMocks(plan, today);
+    const oldOpen = !!root.querySelector('#plan-old[open]');
+    root.innerHTML = renderMocks(plan, today) + `<details class="set-card set-group" id="plan-old" ${oldOpen ? 'open' : ''}><summary>Lịch 10 tuần cũ (để xem lại)</summary>${renderWeeks(plan, today)}</details>`;
     if (keepOpen) {
       root.querySelectorAll('details.plan-week').forEach(d => { d.open = openWeeks.includes(d.dataset.week); });
     }

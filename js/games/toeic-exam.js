@@ -260,36 +260,36 @@
       const part = it.part || this.o.part || ((it.speakers || []).length >= 2 ? 3 : 4);
       this.part = part;
       const nq = it.questions.length;
-      const realTxt = Object.values(this.vmap).some(v => v && !v.real) ? 'giọng máy đổi cao độ' : 'mỗi người một giọng';
 
       this.c.innerHTML = `
-        <div class="max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-4">
+        <div class="w-full mx-auto p-3 sm:p-5 space-y-3">
           <div class="flex items-center justify-between gap-2 flex-wrap">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-violet-100 dark:bg-violet-950/60 text-violet-700 dark:text-violet-300 font-mono">PART ${part} · ${part === 3 ? 'HỘI THOẠI' : 'BÀI NÓI'}${this.exam ? ' · THI THẬT' : ''}</span>
             <span class="text-xs font-mono font-bold text-slate-500">Bộ ${this.i + 1}/${this.items.length}</span>
           </div>
-          <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${esc(this.prompt)}</p>
+          <p class="hidden sm:block text-sm font-bold text-slate-800 dark:text-slate-100">${esc(this.prompt)}</p>
           <div class="p34-status p-3 rounded-2xl border border-violet-200 dark:border-violet-900 bg-violet-50 dark:bg-violet-950/40 text-sm text-violet-900 dark:text-violet-100 space-y-2">
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <span class="p34-st-txt font-semibold">👀 Đọc trước câu hỏi…</span>
               <span class="flex gap-2">
-                <button class="p34-start px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-xs shadow">▶ Nghe ngay</button>
-                <button class="p34-replay hidden px-3 py-1.5 rounded-xl border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 font-semibold text-xs">🔁 Nghe lại <span class="font-mono opacity-60">R</span></button>
+                <button class="p34-start px-4 min-h-11 rounded-xl bg-violet-600 hover:bg-violet-500 text-white font-bold text-sm">Nghe ngay</button>
+                <button class="p34-replay hidden px-4 min-h-11 rounded-xl border border-violet-300 dark:border-violet-700 text-violet-700 dark:text-violet-300 font-semibold text-sm">Nghe lại</button>
               </span>
             </div>
             <div class="h-1.5 rounded-full bg-violet-200/70 dark:bg-violet-900/60 overflow-hidden"><div class="p34-bar h-full bg-violet-500 transition-[width] duration-200" style="width:100%"></div></div>
-            <div class="text-[11px] opacity-70">🎧 ${(it.speakers || []).length} người nói · ${realTxt}. ${this.exam ? 'Chế độ thi: chỉ nghe 1 lần, hết giờ tự nộp.' : 'Luyện tập: được nghe lại (thi thật chỉ nghe 1 lần).'}</div>
+            ${this.exam ? '<div class="text-sm">Chỉ nghe 1 lần, hết giờ tự nộp.</div>' : ''}
           </div>
           ${it.graphic_md ? `
             <div class="p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm text-slate-800 dark:text-slate-200 space-y-2">
               <div class="text-[11px] font-bold uppercase tracking-wide text-slate-500">📊 Look at the graphic</div>
               ${renderMd(it.graphic_md)}
             </div>` : ''}
-          <div class="space-y-3">
+          <div class="p34-nav flex gap-2 lg:hidden">${it.questions.map((q, qi) => `<button type="button" data-tab="${qi}" class="btn-sub flex-1">Câu ${qi + 1}</button>`).join('')}</div>
+          <div class="grid gap-3 lg:grid-cols-3">
             ${it.questions.map((q, qi) => `
               <div data-q="${qi}" class="p34-qbox p-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 space-y-2 transition">
                 <div class="text-sm font-bold text-slate-900 dark:text-white"><span class="font-mono text-violet-600 dark:text-violet-400 mr-1">${qi + 1}.</span>${esc(q.q)}</div>
-                <div class="grid sm:grid-cols-2 gap-2">
+                <div class="grid gap-2">
                   ${q.options.map((op, k) => `
                     <button data-q="${qi}" data-k="${k}" class="p34-opt w-full p-2.5 rounded-xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-left text-[13px] font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2.5 transition hover:border-violet-400">
                       <span class="p34-letter w-6 h-6 shrink-0 rounded-lg bg-slate-100 dark:bg-slate-800 font-mono text-[11px] flex items-center justify-center">${LETTERS[k]}</span>
@@ -299,16 +299,14 @@
                 <div class="p34-qfb"></div>
               </div>`).join('')}
           </div>
-          <div class="flex items-center justify-between gap-2 flex-wrap">
-            <span class="text-[11px] text-slate-500">Phím: <b class="font-mono">1–4</b> chọn cho câu đang sáng · <b class="font-mono">R</b> nghe lại · <b class="font-mono">Enter</b> nộp</span>
-            <button class="p34-submit px-5 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-sm shadow-md" disabled>Nộp ${nq} câu</button>
-          </div>
+          <div class="step-foot"><button type="button" class="p34-submit btn-main w-full" disabled>Nộp ${nq} câu</button></div>
           <div class="p34-fb"></div>
         </div>`;
 
       this.root = this.c.firstElementChild;
       const $ = (s) => this.c.querySelector(s);
       this.c.querySelectorAll('.p34-opt').forEach(b => { b.onclick = () => this.pick(+b.dataset.q, +b.dataset.k); });
+      this.c.querySelectorAll('[data-tab]').forEach(b => { b.onclick = () => { this.active = +b.dataset.tab; this.highlightActive(); }; });
       $('.p34-start').onclick = () => this.play();
       $('.p34-replay').onclick = () => this.replay();
       $('.p34-submit').onclick = () => this.submit();
@@ -398,6 +396,14 @@
         const on = +b.dataset.q === this.active && !this.submitted;
         b.classList.toggle('border-violet-400', on);
         b.classList.toggle('dark:border-violet-600', on);
+        // Điện thoại: chỉ hiện câu đang chọn
+        b.classList.toggle('max-lg:hidden', +b.dataset.q !== this.active);
+      });
+      this.c.querySelectorAll('[data-tab]').forEach(b => {
+        const i = +b.dataset.tab;
+        b.setAttribute('aria-pressed', String(i === this.active));
+        const r = this.submitted ? (this.picks[i] === ansOf(this.it.questions[i]) ? ' ✓' : ' ✗') : this.picks[i] >= 0 ? ' •' : '';
+        b.textContent = `Câu ${i + 1}${r}`;
       });
     }
 
@@ -464,8 +470,10 @@
         }
       });
       this.score += right; this.total += it.questions.length;
+      const bad = it.questions.findIndex((q, k) => this.picks[k] !== ansOf(q));
+      this.active = bad >= 0 ? bad : 0;
       this.highlightActive();
-      $('.p34-submit').classList.add('hidden');
+      $('.p34-submit').parentElement.classList.add('hidden');
       $('.p34-replay').classList.add('hidden');
       $('.p34-start').classList.add('hidden');
       $('.p34-st-txt').textContent = timeout ? '⏰ Hết giờ — đã tự nộp.' : '✅ Đã nộp.';
@@ -476,16 +484,16 @@
         <div class="flex gap-2 items-start">
           <span class="shrink-0 w-7 h-6 rounded-lg ${(it.speakers.find(s => s.id === l.sp) || {}).voice === 'female' ? 'bg-pink-100 dark:bg-pink-950/60 text-pink-700 dark:text-pink-300' : 'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300'} font-mono text-[11px] font-bold flex items-center justify-center">${esc(l.sp)}</span>
           <span class="flex-1 leading-relaxed">${inline(l.text, quotes)}</span>
-          <button data-li="${li}" class="p34-line text-xs px-1.5 py-0.5 rounded-md border border-slate-200 dark:border-slate-700" title="Nghe lại câu này">🔈</button>
+          <button data-li="${li}" class="p34-line w-11 h-11 shrink-0 rounded-md border border-slate-200 dark:border-slate-700" title="Nghe lại câu này">🔈</button>
         </div>`).join('');
       const fb = $('.p34-fb');
       fb.innerHTML = feedbackBox(right === it.questions.length, `
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <b>${right}/${it.questions.length} câu đúng${this.replays ? ` · nghe lại ${this.replays} lần` : ''}</b>
-          <button class="p34-again text-xs px-2 py-1 rounded-lg bg-white/80 dark:bg-slate-800 font-semibold">🔊 Nghe lại cả bài</button>
+          <button class="p34-again btn-sub">Nghe lại cả bài</button>
         </div>
-        <details class="p34-tr" open>
-          <summary class="cursor-pointer text-xs font-bold opacity-80">📜 Transcript (câu chốt tô vàng)</summary>
+        <details class="p34-tr">
+          <summary class="inline-flex items-center min-h-11 cursor-pointer text-sm font-bold">Lời thoại, câu chốt tô vàng</summary>
           <div class="mt-2 space-y-1.5 text-[13px] text-slate-800 dark:text-slate-200">${transcript}</div>
         </details>`);
       fb.querySelector('.p34-again').onclick = (e) => {
@@ -562,24 +570,30 @@
       const label = np >= 3 ? 'BA ĐOẠN' : (np === 2 ? 'ĐOẠN KÉP' : 'ĐOẠN ĐƠN');
 
       this.c.innerHTML = `
-        <div class="w-full mx-auto p-3 sm:p-5 space-y-3">
-          <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="p7-root w-full mx-auto p-3 sm:p-5" data-pane="pass">
+          <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 font-mono">PART 7 · ${label}</span>
-            <span class="text-xs text-slate-500 hidden sm:inline">${esc(this.prompt)}</span>
             <span class="text-xs font-mono font-bold text-slate-500">Bộ ${this.i + 1}/${this.items.length}</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="p7-clock text-xs font-mono font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap">⏱ 0:00 / ${mmss(this.target)}</span>
             <div class="flex-1 h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="p7-bar h-full bg-amber-500 transition-[width] duration-300" style="width:0%"></div></div>
           </div>
-          <div class="lg:grid lg:grid-cols-2 lg:gap-4 space-y-3 lg:space-y-0">
-            <div class="p7-pass space-y-3 lg:max-h-[68vh] lg:overflow-y-auto lg:pr-1">${this.passagesHtml([])}</div>
-            <div class="p7-qpanel sticky bottom-0 z-10 lg:static lg:self-start max-h-[52vh] lg:max-h-[68vh] overflow-y-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white/95 dark:bg-slate-900/95 backdrop-blur p-3 sm:p-4 shadow-[0_-6px_16px_-8px_rgba(0,0,0,0.25)] lg:shadow-none space-y-3"></div>
+          <div class="flex gap-2 lg:hidden" role="radiogroup" aria-label="Phần đang xem"><button type="button" role="radio" data-pane-btn="pass" aria-checked="true" class="btn-sub flex-1">Bài đọc</button><button type="button" role="radio" data-pane-btn="q" aria-checked="false" class="btn-sub flex-1">Câu hỏi</button></div>
+          <div class="p7-panes">
+            <div class="p7-pass space-y-3">${this.passagesHtml([])}</div>
+            <div class="p7-qpanel rounded-2xl border border-slate-200 dark:border-slate-800 p-3 sm:p-4 space-y-3"></div>
           </div>
         </div>`;
       this.root = this.c.firstElementChild;
+      this.root.querySelectorAll('[data-pane-btn]').forEach(b => { b.onclick = () => this.pane(b.dataset.paneBtn); });
       this.renderQ();
       this.tick = setInterval(() => this.updateClock(), 500);
+    }
+
+    pane(p) {
+      this.root.dataset.pane = p;
+      this.root.querySelectorAll('[data-pane-btn]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.paneBtn === p)));
     }
 
     passagesHtml(hl, goodMarks) {
@@ -619,7 +633,7 @@
         if (this.submitted) cls = this.picks[k] === ansOf(q) ? 'border-emerald-500 bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-200' : 'border-red-500 bg-red-100 dark:bg-red-900/50 text-red-800 dark:text-red-200';
         else if (this.picks[k] >= 0) cls = 'border-amber-500 bg-amber-100 dark:bg-amber-900/50 text-amber-900 dark:text-amber-100';
         const cur = k === this.qi ? ' ring-2 ring-offset-1 ring-slate-900 dark:ring-white dark:ring-offset-slate-900' : '';
-        return `<button data-go="${k}" class="p7-go relative w-8 h-8 rounded-lg border-2 font-mono text-xs font-bold ${cls}${cur}">${k + 1}${this.marks[k] ? '<span class="absolute -top-1.5 -right-1.5 text-[10px]">🚩</span>' : ''}</button>`;
+        return `<button data-go="${k}" class="p7-go relative w-11 h-11 rounded-lg border-2 font-mono text-xs font-bold ${cls}${cur}">${k + 1}${this.marks[k] ? '<span class="absolute -top-1.5 -right-1.5 text-[10px]">🚩</span>' : ''}</button>`;
       }).join('')}</div>`;
     }
 
@@ -642,7 +656,7 @@
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <span class="text-xs font-bold text-slate-500">Câu ${this.qi + 1}/${n} · đã chọn ${answered}/${n}</span>
-          ${this.submitted ? '' : `<button class="p7-mark text-xs px-2 py-1 rounded-lg border ${this.marks[this.qi] ? 'border-red-400 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'} font-semibold">🚩 Mark for review <span class="font-mono opacity-60">M</span></button>`}
+          ${this.submitted ? '' : `<button class="p7-mark text-sm px-3 min-h-11 rounded-lg border ${this.marks[this.qi] ? 'border-red-400 text-red-600 dark:text-red-400 bg-red-50 dark:bg-red-950/40' : 'border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300'} font-semibold">${this.marks[this.qi] ? 'Bỏ đánh dấu' : 'Đánh dấu'}</button>`}
         </div>
         ${this.navHtml()}
         <div class="text-sm sm:text-[15px] font-bold text-slate-900 dark:text-white leading-relaxed">${inline(q.q, [])}</div>
@@ -659,14 +673,14 @@
           }).join('')}
         </div>
         <div class="p7-fb">${fb}</div>
-        <div class="flex items-center justify-between gap-2 pt-1">
-          <button class="p7-back px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-30" ${this.qi === 0 ? 'disabled' : ''}>← Back</button>
+        <div class="step-foot flex items-center justify-between gap-2">
+          <button class="p7-back btn-sub" ${this.qi === 0 ? 'disabled' : ''}>Trước</button>
           ${this.submitted
             ? `<span class="text-[11px] text-slate-500">${this.score}/${this.total} đúng tới giờ</span>`
-            : `<button class="p7-submit px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow">Nộp bộ này</button>`}
-          <button class="p7-next px-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-200 disabled:opacity-30" ${this.qi === n - 1 ? 'disabled' : ''}>Next →</button>
+            : `<button class="p7-submit btn-main !min-h-11 flex-1 !px-2 !text-sm">Nộp bài</button>`}
+          <button class="p7-next btn-sub" ${this.qi === n - 1 ? 'disabled' : ''}>Sau</button>
         </div>
-        ${this.submitted ? '<div class="p7-done"></div>' : '<div class="text-[11px] text-slate-500">Phím: <b class="font-mono">1–4</b> chọn · <b class="font-mono">B / N</b> lùi / tới · <b class="font-mono">M</b> đánh dấu</div>'}`;
+        ${this.submitted ? '<div class="p7-done"></div>' : ''}`;
 
       panel.querySelectorAll('.p7-opt').forEach(b => { b.onclick = () => this.pick(+b.dataset.k); });
       panel.querySelectorAll('.p7-go').forEach(b => { b.onclick = () => this.go(+b.dataset.go); });
@@ -741,6 +755,7 @@
           correctAns: `${LETTERS[a]}. ${q.options[a]}${q.evidence ? ' — "' + short(q.evidence, 90) + '"' : ''}`
         });
       });
+      this.pane('q');
       this.setRight = right;
       this.score += right; this.total += it.questions.length;
       const firstWrong = this.picks.findIndex((p, k) => p !== ansOf(it.questions[k]));

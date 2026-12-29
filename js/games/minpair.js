@@ -68,9 +68,9 @@
           
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-teal-100 dark:bg-teal-950/60 text-teal-700 dark:text-teal-300 font-mono">
-              MINIMAL PAIRS
+              Cặp dễ nhầm
             </span>
-            <span id="minpair-progress-text" class="text-xs font-mono font-bold text-slate-500">1/${this.preparedList.length}</span>
+            <span id="minpair-progress-text" class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums"></span>
           </div>
 
           <div class="text-center space-y-3">
@@ -106,7 +106,7 @@
 
       const q = this.preparedList[index];
       const prog = document.getElementById('minpair-progress-text');
-      if (prog) prog.innerText = `${index + 1}/${this.preparedList.length}`;
+      if (prog) prog.innerText = `Còn ${this.preparedList.length - index} câu`;
 
       const btnAudio = document.getElementById('minpair-btn-audio');
       if (btnAudio) {

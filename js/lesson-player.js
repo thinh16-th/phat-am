@@ -14,9 +14,13 @@
     }
 
     async fetchLesson(lessonId) {
-      const res = await fetch(`./content/lessons/${lessonId}.json`);
-      if (!res.ok) throw new Error(`HTTP ${res.status}: Không tìm thấy bài học`);
-      return res.json();
+      // Nhớ chữ của file trong phiên (nhiều màn cần cả 63 bài); mỗi lần trả về bản mới vì startLesson sửa steps
+      const cache = this._files || (this._files = {});
+      cache[lessonId] = cache[lessonId] || fetch(`./content/lessons/${lessonId}.json`).then(res => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}: Không tìm thấy bài học`);
+        return res.text();
+      }).catch(e => { delete cache[lessonId]; throw e; });
+      return JSON.parse(await cache[lessonId]);
     }
 
     // Icon minh hoạ từ (bộ dùng chung Visualize/G03-word-icons, app chỉ chép những từ bài học dùng).
@@ -106,7 +110,18 @@
       }
       // Lộ trình không còn bước flashcard (2026-12-29): lật thẻ dễ bấm nhầm. Thẻ vẫn học ở mục Ôn tập (startStudy).
       data.steps = (data.steps || []).filter(st => st.type !== 'cards');
+      if (typeof initialStep === 'number') initialStep = Math.max(0, Math.min(initialStep, data.steps.length - 1));
       this.beginLesson(data, initialStep);
+    }
+
+    /** Shadowing lẻ (#go=shadow): trộn câu từ các bài có bước shadow, mặc định 5 câu hoặc đúng số câu lộ trình còn thiếu. */
+    async startShadow() {
+      const lessons = await this.loadLessonsWithContent(null);
+      const items = lessons.flatMap(l => (l.steps || []).filter(st => st.engine === 'shadow').flatMap(st => (st.items || []).map(it => Object.assign({}, it, { rule: '' }))));
+      if (!items.length) { if (window.App) window.App.showToast('Chưa có câu shadowing nào.', 'info'); return; }
+      const n = Math.min(items.length, window.Progress ? window.Progress.roundSize('shadow', 5) : 5);
+      this.beginLesson({ id: 'SHADOW', synthetic: 'shadow', title: 'Shadowing', layer: '', cards: [],
+        steps: [{ type: 'game', engine: 'shadow', prompt: 'Nghe mẫu rồi nói theo', items: this.shuffle(items).slice(0, n) }] }, 0);
     }
 
     // Danh sách bài (đã có nội dung) của một chương, hoặc của cả khóa nếu unitId == null
@@ -153,12 +168,12 @@
       this.beginLesson({
         id: reviewId,
         synthetic: 'review',
-        title: `Ôn chương ${unitId} — ${lessons.length} bài, ${picked.length} câu`,
+        title: `Ôn chương ${unitId}`,
         layer: unit.layer || '',
         prompt: lessons[0].prompt,
         cards: [],
         extraTheories,
-        steps: [{ type: 'quiz', n: picked.length, pass: 0.8, prompt: `Ôn tập tổng hợp ${unit.title || ''} (đạt ≥ 80%)`, items: picked }]
+        steps: [{ type: 'quiz', n: picked.length, pass: 0.8, prompt: `Ôn chương ${unitId}`, items: picked }]
       }, 0);
     }
 
@@ -188,7 +203,7 @@
       this.beginLesson({
         id: 'STUDY',
         synthetic: 'study',
-        title: limit ? `Ôn thêm: ${cards.length} thẻ` : `Ôn tập: ${due.length} thẻ đến hạn · ${fresh.length} thẻ mới`,
+        title: `Ôn ${cards.length} thẻ`,
         layer: 'Hũ nhớ',
         prompt: '',
         cards,
@@ -203,6 +218,7 @@
       this.currentCardIndex = 0;
       this.isCardFlipped = false;
       this.lessonMistakes = [];
+      this.known = 0; this.rated = 0; // phiên ôn thẻ: % đã thuộc
       this.th = null; // trạng thái slide lý thuyết
       if (window.AdvanceGate) window.AdvanceGate.cancel();
       this.prefetchAudio(data);
@@ -244,21 +260,37 @@
 
     renderPlayerHeader() {
       const titleEl = document.getElementById('player-lesson-title');
-      const badgeEl = document.getElementById('player-lesson-badge');
       const progressEl = document.getElementById('player-step-progress');
       const barEl = document.getElementById('player-step-bar');
 
       if (titleEl) titleEl.innerText = this.lessonData.title;
-      if (badgeEl) badgeEl.innerText = `${this.lessonData.id} · ${this.lessonData.layer}`;
 
       const totalSteps = this.lessonData.steps.length;
-      const current = Math.min(this.currentStepIndex + 1, totalSteps);
-      const pct = Math.round((current / totalSteps) * 100);
-
-      if (progressEl) progressEl.innerText = `Bước ${current}/${totalSteps}`;
-      if (barEl) barEl.style.width = `${pct}%`;
+      const done = this.currentStepIndex >= totalSteps;
+      const left = totalSteps - this.currentStepIndex;
+      const cards = this.lessonData.synthetic === 'study' ? (this.lessonData.cards || []).length : 0;
+      // Một bước duy nhất (ôn thẻ, ôn chương, shadowing): số câu nằm trong trò, thanh tiến độ của thẻ tính theo thẻ
+      if (progressEl) progressEl.innerText = done ? 'Xong' : cards ? `Còn ${Math.max(0, cards - this.currentCardIndex)} thẻ` : totalSteps > 1 ? (left === 1 ? 'Bước cuối' : `Còn ${left} bước`) : '';
+      if (barEl) barEl.style.width = `${done ? 100 : Math.round((cards ? this.currentCardIndex / cards : this.currentStepIndex / totalSteps) * 100)}%`;
       if (window.LessonFx) window.LessonFx.progress(this.currentStepIndex, totalSteps);
+    }
 
+    /** Rời màn học: dừng trò đang chạy (đồng hồ, giọng đọc, micro) và gỡ khỏi trang để phím bấm không còn tác dụng. */
+    leave() {
+      const g = this.game; this.game = null;
+      if (g) { g.dead = true; try { if (g.stopRec) g.stopRec(); if (g.clearTimers) g.clearTimers(); if (g.cancel) g.cancel(); clearInterval(g.tick); } catch (e) { /* noop */ } }
+      const c = document.getElementById('player-step-content'); if (c) c.innerHTML = '';
+    }
+
+    /** Nhớ bước đang học (chỉ bài thật) để lần sau "Học tiếp" vào đúng chỗ. */
+    saveResume() {
+      const d = this.lessonData;
+      if (!d || d.synthetic || !window.AppStorage) return;
+      const n = d.steps.length, i = this.currentStepIndex;
+      const cur = window.AppStorage.getState().resume;
+      if (i > 0 && i < n) window.AppStorage.setResume({ id: d.id, step: i, total: n });
+      else if (i >= n && this.quizResult && !this.quizResult.passed && n > 1 && !window.AppStorage.isLessonCompleted(d.id)) window.AppStorage.setResume({ id: d.id, step: n - 1, total: n });
+      else if (i >= n && cur && cur.id === d.id) window.AppStorage.setResume(null);
     }
 
     renderCurrentStep() {
@@ -266,6 +298,8 @@
       if (!container) return;
 
       this.renderPlayerHeader();
+      container.scrollTop = 0;
+      this.saveResume();
 
       if (this.currentStepIndex >= this.lessonData.steps.length) {
         this.renderResultScreen(container);
@@ -297,7 +331,7 @@
           part34: window.Part34Game, part7: window.Part7Game
         }[step.engine];
         if (!Cls) { this.nextStep(); return; }
-        new Cls(container, Object.assign({}, step, {
+        this.game = new Cls(container, Object.assign({}, step, {
           onWrong: (mistake) => this.recordMistake(mistake),
           onComplete: () => this.nextStep()
         }));
@@ -347,18 +381,18 @@
 
     theoryExCard(ex) {
       return `
-        <div ${window.speakAttr(ex.tts || ex.w)} class="fx-ex p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
+        <div ${window.speakAttr(ex.tts || ex.w)} class="fx-ex p-2 sm:p-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 shadow-sm hover:border-emerald-300 transition cursor-default">
           ${this.wordIcon(ex.w) ? (this.wordConcept(ex.w)
             ? `<figure class="shrink-0 w-14 flex flex-col items-center gap-0.5" title="${this.wordConcept(ex.w)}"><img src="${this.wordIcon(ex.w)}" alt="" loading="lazy" draggable="false" class="w-9 h-9 select-none"><figcaption class="text-[10px] leading-tight text-center text-slate-500 dark:text-slate-400">${this.wordConcept(ex.w)}</figcaption></figure>`
             : this.wordIconHtml(ex.w, 'w-11 h-11 shrink-0 select-none')) : ''}
           <div class="min-w-0 flex-1 space-y-0.5">
             <div class="flex items-center gap-2 flex-wrap">
               <span class="text-base font-extrabold text-slate-900 dark:text-white font-mono">${ex.w}</span>
-              <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">${ex.ipa || ''}</span>
+              <span class="text-sm font-bold text-emerald-700 dark:text-emerald-300">${ex.ipa || ''}</span>
             </div>
-            <div class="text-[11px] text-slate-500">${ex.rule || ''}${ex.vi ? ` · <span class="italic text-slate-400">${ex.vi}</span>` : ''}</div>
+            <div class="text-xs text-slate-500 dark:text-slate-400">${ex.rule || ''}${ex.vi ? ` <span class="italic">${ex.vi}</span>` : ''}</div>
           </div>
-          <button onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="shrink-0 p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="Nghe phát âm" aria-label="Nghe ${ex.w}">
+          <button onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="shrink-0 grid place-items-center w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900 transition" title="Nghe phát âm" aria-label="Nghe ${ex.w}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
           </button>
         </div>`;
@@ -385,8 +419,6 @@
       if (k < last) th.seen.add(k);
       const paint = () => {
         this.renderTheoryDeck();
-        const top = th.container.getBoundingClientRect().top;
-        if (top < 0) window.scrollBy({ top: top - 72, behavior: 'smooth' });
       };
       if (window.LessonFx) window.LessonFx.theoryLeave(th.container, th.dir, paint); else paint();
     }
@@ -414,11 +446,11 @@
       const allSeen = seenPoints >= nPoints;
       const isSpeak = step.tag === 'speak';
       const tag = isSpeak
-        ? `<span title="Nên nói theo" class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">🗣️<span class="hidden sm:inline"> Nói theo</span></span>`
-        : `<span title="Chỉ cần nhận ra khi nghe" class="shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300">👂<span class="hidden sm:inline"> Nhận ra</span></span>`;
+        ? `<span title="Nên nói theo" class="hidden sm:inline shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300">Nói theo</span>`
+        : `<span title="Chỉ cần nhận ra khi nghe" class="hidden sm:inline shrink-0 text-[11px] font-bold px-2 py-1 rounded-lg bg-blue-100 dark:bg-blue-950/80 text-blue-800 dark:text-blue-300">Nhận ra</span>`;
 
       const summaryBtn = `
-        <button onclick="window.LessonPlayer.theoryGo(${last})" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${atSummary
+        <button onclick="window.LessonPlayer.theoryGo(${last})" class="shrink-0 min-h-11 px-3 rounded-xl text-sm font-bold transition flex items-center gap-1.5 ${atSummary
           ? 'bg-emerald-600 text-white'
           : 'border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:border-emerald-400 hover:text-emerald-700 dark:hover:text-emerald-300'}">
           <span>${allSeen ? '✓' : '☰'}</span><span>Tóm tắt</span>
@@ -426,8 +458,8 @@
         </button>`;
 
       const segs = slides.map((_, k) => `
-        <button onclick="window.LessonPlayer.theoryGo(${k})" aria-label="${k === 0 ? 'Mở đầu' : 'Ý ' + k}" class="flex-1 py-2 group">
-          <span class="block h-1.5 rounded-full transition-colors duration-300 ${k === i ? 'bg-emerald-500' : seen.has(k) ? 'bg-emerald-300 dark:bg-emerald-800' : 'bg-slate-200 dark:bg-slate-800 group-hover:bg-slate-300'}"></span>
+        <button onclick="window.LessonPlayer.theoryGo(${k})" aria-label="${k === 0 ? 'Mở đầu' : 'Ý ' + k}" class="flex-1 min-h-6 grid items-center group">
+          <span class="block w-full h-1.5 rounded-full transition-colors duration-300 ${k === i ? 'bg-emerald-500' : seen.has(k) ? 'bg-emerald-300 dark:bg-emerald-800' : 'bg-slate-200 dark:bg-slate-800 group-hover:bg-slate-300'}"></span>
         </button>`).join('');
 
       let stage = '';
@@ -435,33 +467,32 @@
         const body = (step.body_md || '').split('\n').filter(l => l.trim())
           .map(l => `<p class="fx-line leading-relaxed">${this.theoryFmt(l, true)}</p>`).join('');
         stage = `
-          <div class="space-y-5">
-            <div class="flex items-center gap-3 p-4 rounded-2xl border ${allSeen ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-900' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-800'}">
-              <span class="fx-check shrink-0 w-11 h-11 rounded-full grid place-items-center font-black ${allSeen ? 'bg-emerald-600 text-white text-xl' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm font-mono'}">${allSeen ? '✓' : `${seenPoints}/${nPoints}`}</span>
-              <div class="min-w-0">
-                <div class="font-black text-slate-900 dark:text-white">${allSeen ? 'Xong thẻ này!' : `Còn ${nPoints - seenPoints} ý chưa xem`}</div>
-                <div class="text-xs text-slate-500">${allSeen ? `Đã nắm ${nPoints} ý` : 'Bấm thanh tiến độ để xem tiếp'}</div>
-              </div>
+          <div class="space-y-3">
+            <div class="flex items-center gap-3">
+              <span class="fx-check shrink-0 w-10 h-10 rounded-full grid place-items-center font-black ${allSeen ? 'bg-emerald-600 text-white text-lg' : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-sm'}">${allSeen ? '✓' : `${seenPoints}/${nPoints}`}</span>
+              <div class="font-extrabold text-slate-900 dark:text-white">${allSeen ? `Đã xem ${nPoints} ý` : `Còn ${nPoints - seenPoints} ý chưa xem`}</div>
             </div>
-            <div class="text-sm text-slate-700 dark:text-slate-300 space-y-2.5 bg-slate-50 dark:bg-slate-900/40 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800">${body}</div>
-            ${(step.examples || []).length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${step.examples.map(ex => this.theoryExCard(ex)).join('')}</div>` : ''}
+            <ol class="sm:hidden bg-slate-50 dark:bg-slate-800/40 rounded-2xl px-1.5 py-1">${slides.slice(1).map((s, k) => `<li><button type="button" onclick="window.LessonPlayer.theoryGo(${k + 1})" class="w-full min-h-11 px-2 py-1 text-left text-sm leading-snug text-slate-700 dark:text-slate-200"><span class="line-clamp-2">${s.kind === 'trap' ? '<b class="text-amber-700 dark:text-amber-300">Bẫy TOEIC</b> ' : `<b>${s.num || k + 1}.</b> `}${this.theoryFmt(s.text)}</span></button></li>`).join('')}</ol>
+            <div class="max-sm:hidden text-sm text-slate-700 dark:text-slate-300 space-y-1 bg-slate-50 dark:bg-slate-800/40 p-4 rounded-2xl">${body}</div>
+            ${(step.examples || []).length ? `<div class="hidden sm:flex flex-wrap gap-2">${step.examples.slice(0, step.examples.some(e => String(e.w).length > 24) ? 2 : 8).map(ex => `<button type="button" ${window.speakAttr(ex.tts || ex.w)} onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="fx-ex inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-900 dark:text-white hover:border-emerald-400 text-left">${ex.w}<span class="font-normal text-emerald-700 dark:text-emerald-300">${ex.ipa || ''}</span></button>`).join('')}</div>` : ''}
           </div>`;
       } else {
         const s = slides[i];
-        const exGrid = s.ex.length ? `
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">${s.ex.map(ex => this.theoryExCard(ex)).join('')}</div>` : '';
+        const chip = ex => `<button type="button" ${window.speakAttr(ex.tts || ex.w)} onclick="FlashcardTTS.speak(${window.jsStr(ex.tts || ex.w)})" class="fx-ex inline-flex items-center gap-1.5 min-h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-[15px] font-semibold text-slate-900 dark:text-white text-left">${ex.w}<span class="font-normal text-emerald-700 dark:text-emerald-300">${ex.ipa || ''}</span></button>`;
+        const exGrid = s.ex.length > 3 || (s.ex.length > 1 && window.innerWidth < 640) ? `<div class="flex flex-wrap gap-2 sm:pl-14">${s.ex.map(chip).join('')}</div>`
+          : s.ex.length ? `<div class="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:gap-3">${s.ex.map(ex => this.theoryExCard(ex)).join('')}</div>` : '';
         if (s.kind === 'intro') {
           // Biểu tượng động (Noto Animated Emoji, CC BY 4.0) + hàng hình các từ ví dụ của thẻ: xem trước thẻ dạy gì (2026-12-03 [claude])
           const anim = isSpeak ? 'speak' : 'ear';
           const seenIc = new Set();
           const icons = (step.examples || []).filter(e => {
             const src = this.wordIcon(e.w);
-            if (!src || seenIc.has(src) || this.wordConcept(e.w)) return false; // hàng mở đầu chỉ hiện hình thật
+            if (!src || seenIc.has(src) || this.wordConcept(e.w) || String(e.w).split(' ').length > 3) return false; // hàng mở đầu chỉ hiện hình thật
             seenIc.add(src);
             return true;
           }).slice(0, 5);
           const iconRow = icons.length ? `
-              <div class="flex flex-wrap justify-center gap-3 sm:gap-5 pt-2">
+              <div class="flex flex-wrap justify-center gap-2 sm:gap-5 pt-1">
                 ${icons.map((e, k) => `
                 <button type="button" onclick="FlashcardTTS.speak(${window.jsStr(e.tts || e.w)})" title="Nghe ${e.w}" class="fx-ic flex flex-col items-center gap-1 rounded-2xl p-1.5 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition">
                   ${this.wordEntry(e.w).anim ? this.wordIconHtml(e.w, 'w-12 h-12 sm:w-16 sm:h-16 select-none') : `<img src="${this.wordIcon(e.w)}" alt="" draggable="false" class="ic-bob w-12 h-12 sm:w-16 sm:h-16 select-none" style="animation-delay:${(k * 0.4).toFixed(1)}s">`}
@@ -469,21 +500,21 @@
                 </button>`).join('')}
               </div>` : '';
           stage = `
-            <div class="text-center space-y-3 py-4 sm:py-8">
-              <div class="fx-choco flex justify-center">
+            <div class="text-center space-y-3 py-2 sm:py-6">
+              <div class="fx-pic flex justify-center">
                 <picture>
                   <source srcset="./vendor/flashcard/assets/anim/${anim}_still.png" media="(prefers-reduced-motion: reduce)">
-                  <img src="./vendor/flashcard/assets/anim/${anim}.webp" alt="${isSpeak ? 'Nói theo' : 'Nhận ra'}" draggable="false" class="w-20 h-20 sm:w-28 sm:h-28 select-none">
+                  <img src="./vendor/flashcard/assets/anim/${anim}.webp" alt="${isSpeak ? 'Nói theo' : 'Nhận ra'}" draggable="false" class="w-16 h-16 sm:w-28 sm:h-28 select-none">
                 </picture>
               </div>
               <h4 class="fx-a text-xl sm:text-3xl font-black text-slate-900 dark:text-white text-balance">${step.title}</h4>
               ${s.text ? `<p class="fx-b text-base sm:text-xl text-slate-600 dark:text-slate-300 text-balance">${this.theoryFmt(s.text, true)}</p>` : ''}
               ${iconRow}
-              <p class="fx-c text-xs text-slate-400">${isSpeak ? '🗣️ Nói theo' : '👂 Nhận ra'} · ${nPoints} ý</p>
+              <p class="fx-c text-sm text-slate-500 dark:text-slate-400">${isSpeak ? 'Nên nói theo' : 'Chỉ cần nhận ra khi nghe'}, ${nPoints} ý</p>
             </div>`;
         } else if (s.kind === 'trap') {
           stage = `
-            <div class="space-y-5">
+            <div class="space-y-4">
               <div class="fx-box rounded-2xl border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 p-5 space-y-2">
                 <div class="text-xs font-black uppercase tracking-wide text-amber-700 dark:text-amber-400">⚠️ Bẫy TOEIC</div>
                 <p class="text-base sm:text-xl leading-relaxed text-slate-800 dark:text-slate-100">${this.theoryFmt(s.text, true)}</p>
@@ -493,7 +524,7 @@
             </div>`;
         } else {
           stage = `
-            <div class="space-y-5">
+            <div class="space-y-4">
               <div class="flex items-start gap-3 sm:gap-4">
                 <span class="fx-num shrink-0 w-9 h-9 sm:w-11 sm:h-11 rounded-full bg-emerald-600 text-white font-black grid place-items-center sm:text-lg">${s.num || i}</span>
                 <p class="fx-text text-base sm:text-xl leading-relaxed text-slate-700 dark:text-slate-200 pt-1">${this.theoryFmt(s.text, true)}</p>
@@ -505,17 +536,17 @@
       }
 
       const nav = atSummary ? `
-        <div class="flex flex-col-reverse sm:flex-row sm:justify-between gap-3">
-          <button onclick="window.LessonPlayer.theoryGo(0)" class="px-5 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition">↺ Xem lại từng ý</button>
-          <button onclick="window.LessonPlayer.nextStep()" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">Đã hiểu, sang bước tiếp →</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.LessonPlayer.theoryGo(0)" class="btn-sub !min-h-12" aria-label="Xem lại từng ý">Xem lại</button>
+          <button type="button" onclick="window.LessonPlayer.nextStep()" class="btn-main flex-1">Bước tiếp</button>
         </div>` : `
-        <div class="flex items-center justify-between gap-3">
-          <button onclick="window.LessonPlayer.theoryGo(${i - 1})" class="${i === 0 ? 'invisible' : ''} px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:border-emerald-400 transition" aria-label="Slide trước">←<span class="hidden sm:inline"> Trước</span></button>
-          <button onclick="window.LessonPlayer.theoryGo(${i + 1})" class="flex-1 sm:flex-none px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md transition">${i === last - 1 ? 'Xem tóm tắt ✓' : 'Tiếp →'}</button>
+        <div class="flex gap-2">
+          <button type="button" onclick="window.LessonPlayer.theoryGo(${i - 1})" ${i === 0 ? 'disabled' : ''} class="btn-sub !min-h-12" aria-label="Ý trước">Trước</button>
+          <button type="button" onclick="window.LessonPlayer.theoryGo(${i + 1})" class="btn-main flex-1">${i === last - 1 ? 'Xem tóm tắt' : 'Tiếp'}</button>
         </div>`;
 
       container.innerHTML = `
-        <div class="theory-deck max-w-3xl w-full mx-auto p-4 sm:p-6 flex flex-col gap-4 min-h-[inherit]">
+        <div class="theory-deck max-w-3xl w-full mx-auto p-3 sm:p-6 flex flex-col gap-3">
           <div class="space-y-1">
             <div class="flex items-center gap-2">
               <h3 class="flex-1 min-w-0 text-sm sm:text-base font-black text-slate-900 dark:text-white truncate" title="${String(step.title).replace(/"/g, '&quot;')}">${atSummary || i > 0 ? step.title : ''}</h3>
@@ -561,7 +592,7 @@
       }
       const kind = th.slides[th.i].kind;
       if (kind === 'intro') {
-        F.animIn(one('.fx-choco'), { y: 30, s: 0.5 }, { preset: 'playful' });
+        F.animIn(one('.fx-pic'), { y: 30, s: 0.5 }, { preset: 'playful' });
         F.stagger(all('.fx-a, .fx-b, .fx-c'), { y: 14 }, { preset: 'base', delay: 0.1, dt: 0.08 });
         F.stagger(all('.fx-ic'), { y: 26, s: 0.3, r: -12 }, { preset: 'playful', delay: 0.3, dt: 0.09 });
       } else if (kind === 'trap') {
@@ -590,11 +621,8 @@
             <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center text-2xl font-bold">
               ✓
             </div>
-            <h3 class="text-base font-extrabold text-slate-900 dark:text-white">Đã học xong ${cards.length} thẻ phát âm!</h3>
-            <p class="text-xs text-slate-500">Các thẻ đã được cập nhật vào hũ nhớ theo chu kỳ ngắt quãng.</p>
-            <button onclick="window.LessonPlayer.nextStep()" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
-              Tiếp tục bài học →
-            </button>
+            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đã ôn xong ${cards.length} thẻ</h3>
+            <button type="button" onclick="window.LessonPlayer.nextStep()" class="btn-main w-full">Xem kết quả</button>
           </div>
         `;
         return;
@@ -605,17 +633,7 @@
 
       container.innerHTML = `
         <div class="cards-step-wrapper max-w-xl w-full mx-auto p-4 sm:p-6 space-y-5 animate-in fade-in duration-200">
-          <div class="flex items-center justify-between">
-            <div class="flex items-center gap-2">
-              <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono">
-                FLASHCARD
-              </span>
-              <span class="text-xs text-slate-500 font-mono font-bold">${this.currentCardIndex + 1}/${cards.length} thẻ</span>
-            </div>
-            <button onclick="FlashcardPicker.openPicker()" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hover:underline flex items-center gap-1">
-              <span>Hũ nhớ</span>
-            </button>
-          </div>
+          <div class="flex justify-end"><button type="button" onclick="FlashcardPicker.openPicker()" class="btn-sub">Hũ nhớ</button></div>
 
           ${cardHtml}
         </div>
@@ -642,6 +660,8 @@
         const res = window.MemCore.applyReview(curCardState, isKnown, 'card', today);
         window.AppStorage.saveCard(card.id, res.card);
       }
+      this.rated++; if (isKnown) this.known++;
+      if (window.Progress) window.Progress.record('cards', { n: 1 });
 
       const fxFrom = window.LessonFx ? window.LessonFx.cardRect() : null;
       this.isCardFlipped = false;
@@ -650,6 +670,7 @@
       const container = document.getElementById('player-step-content');
       if (container && step) {
         this.renderCardsStep(container, step);
+        this.renderPlayerHeader();
         if (window.LessonFx) window.LessonFx.cardRated(container, isKnown, fxFrom);
       }
     }
@@ -768,6 +789,8 @@
         onWrong: (mistake) => this.recordMistake(mistake),
         onComplete: (res) => {
           this.quizResult = res;
+          // Bằng chứng học thật: chỉ ghi khi làm xong phần kiểm tra
+          if (window.Progress && /^U\d+(L\d+|R)$/.test(this.lessonData.id)) window.Progress.record('lesson:' + this.lessonData.id, { n: res.total, pct: res.pct });
           this.nextStep();
         }
       });
@@ -804,23 +827,34 @@
       const score = this.quizResult ? this.quizResult.score : 10;
       const total = this.quizResult ? this.quizResult.total : 10;
 
+      const back = window.App.lastScreen ? window.App.lastScreen() : 'scr-home';
+      const M = (pose, cls) => (window.Mascot ? window.Mascot.html(pose, cls) : '');
+      if (this.lessonData.synthetic === 'shadow') {
+        if (window.AppStorage) window.AppStorage.addCoins(10);
+        container.innerHTML = `
+          <div class="p-6 max-w-md w-full mx-auto text-center space-y-4">${M('mai', 'w-28 h-28 mx-auto')}
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Xong lượt shadowing</h3>
+            <div class="flex gap-2"><button type="button" onclick="LessonPlayer.startShadow()" class="btn-sub flex-1 !min-h-12">Thêm lượt nữa</button>
+              <button type="button" onclick="App.showScreen('${back}')" class="btn-main flex-1">Xong</button></div>
+          </div>`;
+        return;
+      }
       if (this.lessonData.synthetic === 'study') {
         const n = (this.lessonData.cards || []).length;
         if (window.AppStorage) window.AppStorage.addCoins(10);
+        if (window.Progress && this.rated) window.Progress.record('cards', { pct: this.known / this.rated * 100 });
         const E = window.Engage;
         const after = window.AppStorage ? window.AppStorage.getJarsSummary() : {};
         const before = this.jarsBefore || after;
         container.innerHTML = `
-          <div class="p-8 max-w-md mx-auto text-center space-y-4 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center text-3xl">📦</div>
-            ${window.Shop ? window.Shop.chocoHtml(true) : ''}
-            <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Đã ôn xong ${n} thẻ!</h3>
-            <p class="text-xs text-slate-500">Điểm nhớ đã cập nhật vào các hũ. +10 xu.</p>
+          <div class="p-4 sm:p-6 max-w-md w-full mx-auto text-center space-y-3">
+            ${M('happy', 'w-20 h-20 mx-auto')}
+            <h3 class="text-xl font-extrabold text-slate-900 dark:text-white">Đã ôn xong ${n} thẻ</h3>
             ${E ? E.shelfHtml(before, after) : ''}
             ${E ? E.tomorrowHtml() : ''}
-            <div id="study-more" class="min-h-[2.5rem]"></div>
             <div id="album-new"></div>
-            <button onclick="App.showScreen('scr-home')" class="w-full py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">← Quay lại Lộ trình</button>
+            <div id="study-more" class="min-h-11"></div>
+            <button type="button" onclick="App.showScreen('${back}')" class="btn-main w-full">Xong</button>
           </div>`;
         if (E) {
           if (window.Album) window.Album.onStudyResult(document.getElementById('album-new'));
@@ -831,103 +865,41 @@
         return;
       }
 
-      // Đánh dấu hoàn thành nếu pass
+      // Đánh dấu hoàn thành nếu đạt (giữ điểm cao nhất khi học lại)
       if (passed && window.AppStorage) {
-        window.AppStorage.completeLesson(this.lessonData.id, pct);
+        const old = window.AppStorage.getState().lessons[this.lessonData.id];
+        window.AppStorage.completeLesson(this.lessonData.id, Math.max(pct, (old && old.score) || 0));
         window.AppStorage.addCoins(50);
       }
 
+      const wrong = this.lessonMistakes;
       container.innerHTML = `
-        <div id="lesson-result-view" class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-6 animate-in fade-in zoom-in-95 duration-200 select-none">
-          
-          <!-- Result Card Header -->
-          <div class="p-6 sm:p-8 rounded-3xl ${passed ? 'bg-gradient-to-b from-emerald-500/20 to-emerald-500/5 border-2 border-emerald-500/30' : 'bg-gradient-to-b from-amber-500/20 to-amber-500/5 border-2 border-amber-500/30'} text-center space-y-3 shadow-lg">
-            <div id="result-badge" class="w-16 h-16 rounded-2xl ${passed ? 'bg-emerald-500 text-white' : 'bg-amber-500 text-white'} mx-auto flex items-center justify-center text-3xl font-extrabold shadow-md">${passed ? '🎉' : '⚠️'}</div>
-            ${window.Shop ? window.Shop.chocoHtml(passed, 'w-12 h-14 mx-auto -mt-1') : ''}
-            
-            <div>
-              <h2 class="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
-                ${passed ? 'CHÚC MỪNG BẠN ĐÃ ĐẠT!' : 'CHƯA ĐẠT YÊU CẦU (CẦN ≥ 80%)'}
-              </h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                Bài ${this.lessonData.id} · ${this.lessonData.title}
-              </p>
-            </div>
-
-            <div class="flex items-center justify-center gap-6 pt-2 font-mono">
-              <div class="text-center">
-                <div class="text-2xl sm:text-3xl font-black ${passed ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}"><span id="result-pct">${pct}%</span></div>
-                <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Điểm số Quiz</div>
-              </div>
-              <div class="w-px h-8 bg-slate-200 dark:bg-slate-700"></div>
-              <div class="text-center">
-                <div class="text-2xl sm:text-3xl font-black text-slate-800 dark:text-slate-200">${score}/${total}</div>
-                <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Câu chính xác</div>
-              </div>
-              <div class="w-px h-8 bg-slate-200 dark:bg-slate-700"></div>
-              <div class="text-center">
-                <div class="text-2xl sm:text-3xl font-black text-amber-500">+50</div>
-                <div class="text-[10px] text-slate-400 font-sans uppercase font-bold">Xu thưởng</div>
-              </div>
+        <div id="lesson-result-view" class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-4 select-none">
+          <div class="text-center space-y-2">
+            <div id="result-badge">${M(passed ? 'happy' : 'sad', 'w-24 h-24 sm:w-28 sm:h-28 mx-auto')}</div>
+            <h2 class="text-2xl font-black text-slate-900 dark:text-white">${passed ? 'Đạt rồi!' : 'Chưa đạt, cần từ 80%'}</h2>
+            <div class="flex items-center justify-center gap-8 tabular-nums">
+              <div><div class="text-3xl font-black ${passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}"><span id="result-pct">${pct}%</span></div><div class="text-sm text-slate-500 dark:text-slate-400">kiểm tra</div></div>
+              <div><div class="text-3xl font-black text-slate-800 dark:text-slate-100">${score}/${total}</div><div class="text-sm text-slate-500 dark:text-slate-400">câu đúng</div></div>
+              ${passed ? '<div><div class="text-3xl font-black text-amber-600 dark:text-amber-400">+50</div><div class="text-sm text-slate-500 dark:text-slate-400">xu</div></div>' : ''}
             </div>
           </div>
-
-          <!-- Mistakes Review List trỏ về đúng thẻ lý thuyết -->
-          ${this.lessonMistakes.length > 0 ? `
-            <div class="space-y-3">
-              <div class="flex items-center justify-between">
-                <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <span>🚨</span>
-                  <span>CÁC CÂU LỖI CẦN ÔN LẠI (${this.lessonMistakes.length})</span>
-                </h4>
-                <span class="text-[11px] text-slate-400">Đã tự động lưu vào Sổ lỗi</span>
-              </div>
-
-              <div class="space-y-2.5">
-                ${this.lessonMistakes.map((m, idx) => `
-                  <div class="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                    <div class="space-y-1">
-                      <div class="flex items-center gap-2">
-                        <span class="text-sm font-bold text-slate-900 dark:text-white">${m.word}</span>
-                        ${m.ipa ? `<span class="text-xs font-mono font-bold text-emerald-600">${m.ipa}</span>` : ''}
-                      </div>
-                      <div class="text-xs text-slate-500">
-                        Quy tắc: <span class="font-semibold text-slate-700 dark:text-slate-300">${m.rule}</span>
-                      </div>
-                      <div class="text-[11px] text-slate-400">
-                        Bạn chọn: <span class="text-red-500 line-through">${m.userAns}</span> · Đúng: <span class="text-emerald-600 font-bold">${m.correctAns}</span>
-                      </div>
-                    </div>
-
-                    ${m.ruleId && this.findTheory(m.ruleId) ? `
-                      <button onclick="window.LessonPlayer.openTheoryModal('${m.ruleId}')" class="px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-bold text-xs transition flex items-center gap-1.5 self-start sm:self-center">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
-                        <span>Xem thẻ lý thuyết ${m.ruleId.toUpperCase()}</span>
-                      </button>
-                    ` : ''}
-                  </div>
-                `).join('')}
-              </div>
-            </div>
-          ` : `
-            <div class="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-center text-xs text-emerald-800 dark:text-emerald-300 font-bold">
-              🌟 Tuyệt đối chính xác! Bạn không mắc câu sai nào trong bài này!
-            </div>
-          `}
-
-          <!-- Actions Footer -->
-          <div class="flex flex-col sm:flex-row items-center gap-3 pt-3">
-            <button onclick="window.LessonPlayer.startLesson('${this.lessonData.id}')" class="w-full sm:w-1/2 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-xs transition">
-              🔄 Học lại bài này
-            </button>
-            <button onclick="App.showScreen('scr-home')" class="w-full sm:w-1/2 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md transition">
-              ← Quay lại Lộ trình
-            </button>
+          ${wrong.length ? `
+            <details class="set-card set-group"><summary>${wrong.length} câu sai, đã lưu vào Sổ lỗi</summary>
+              <ul class="max-h-64 overflow-y-auto">${wrong.map(m => `
+                <li class="todo flex items-center gap-3 px-4 py-2">
+                  <div class="flex-1 min-w-0 text-sm"><b class="text-slate-900 dark:text-white">${m.word}</b> ${m.ipa || ''}
+                    <div><span class="text-red-600 dark:text-red-400 line-through">${m.userAns}</span> <span class="font-semibold text-emerald-700 dark:text-emerald-300">${m.correctAns}</span></div></div>
+                  ${m.ruleId && this.findTheory(m.ruleId) ? `<button type="button" onclick="window.LessonPlayer.openTheoryModal('${m.ruleId}')" class="btn-sub shrink-0">Xem lý thuyết</button>` : ''}
+                </li>`).join('')}</ul>
+            </details>` : ''}
+          <div class="flex gap-2">
+            <button type="button" onclick="window.LessonPlayer.startLesson('${this.lessonData.id}'${passed ? '' : `, ${Math.max(0, this.lessonData.steps.length - 1)}`})" class="${passed ? 'btn-sub !min-h-12' : 'btn-main'} flex-1">${passed ? 'Học lại' : 'Kiểm tra lại'}</button>
+            <button type="button" onclick="App.showScreen('${back}')" class="${passed ? 'btn-main' : 'btn-sub !min-h-12'} flex-1">Xong</button>
           </div>
         </div>
       `;
 
-      // Huy hiệu bật lên, điểm chạy từ 0; đạt thì bắn sao (js/motion-fx.js)
       const F = window.MotionFx;
       if (F) {
         const badge = document.getElementById('result-badge');
@@ -957,6 +929,12 @@
         dlg.className = 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4';
         document.body.appendChild(dlg);
       }
+      const from = document.activeElement;
+      const close = () => { dlg.remove(); document.removeEventListener('keydown', onEsc); if (from && from.isConnected) from.focus(); };
+      const onEsc = e => { if (e.key === 'Escape') close(); };
+      document.addEventListener('keydown', onEsc);
+      dlg.setAttribute('role', 'dialog'); dlg.setAttribute('aria-modal', 'true'); dlg.setAttribute('aria-label', step.title);
+      dlg.onclick = e => { if (e.target === dlg || e.target.closest('[data-close]')) close(); };
 
       const formattedBody = (step.body_md || '')
         .replace(/\*\*(.*?)\*\*/g, '<b class="text-slate-900 dark:text-white">$1</b>')
@@ -976,7 +954,7 @@
               </span>
               <h3 class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white">${step.title}</h3>
             </div>
-            <button onclick="document.getElementById('dlg-review-theory').remove()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">
+            <button type="button" data-close class="grid place-items-center w-11 h-11 shrink-0 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
               <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
             </button>
           </div>
@@ -986,12 +964,13 @@
           </div>
 
           <div class="pt-3 flex justify-end">
-            <button onclick="document.getElementById('dlg-review-theory').remove()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold text-xs shadow">
+            <button type="button" data-close class="btn-main">
               Đã hiểu
             </button>
           </div>
         </div>
       `;
+      dlg.querySelector('.btn-main').focus();
     }
   }
 

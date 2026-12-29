@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = 'f613621d7a3b';
+const VERSION = '45a60e791381';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
@@ -40,6 +40,7 @@ const PRECACHE = [
   "./assets/daily/ice_cube.svg",
   "./assets/daily/jar_frame_star.svg",
   "./assets/daily/jar_frame_wood.svg",
+  "./assets/daily/layout.css",
   "./assets/daily/lesson-fx.css",
   "./assets/daily/level_ring.svg",
   "./assets/daily/pb_ribbon.svg",
@@ -74,15 +75,20 @@ const PRECACHE = [
   "./js/games/stress-tap.js",
   "./js/games/toeic-exam.js",
   "./js/games/toeic-games.js",
+  "./js/ipa-view.js",
   "./js/lesson-fx.js",
   "./js/lesson-player.js",
+  "./js/mistake-drill.js",
   "./js/motion-fx.js",
   "./js/mouth-rig.js",
   "./js/plan-view.js",
+  "./js/progress.js",
   "./js/random-lesson.js",
   "./js/shop.js",
   "./js/speech-fx.js",
   "./js/storage.js",
+  "./js/today.js",
+  "./js/tone-view.js",
   "./js/ux-helpers.js",
   "./js/web-gate.js",
   "./manifest.webmanifest",
@@ -91,10 +97,6 @@ const PRECACHE = [
   "./vendor/flashcard/assets/anim/ear_still.png",
   "./vendor/flashcard/assets/anim/speak.webp",
   "./vendor/flashcard/assets/anim/speak_still.png",
-  "./vendor/flashcard/assets/choco_happy.svg",
-  "./vendor/flashcard/assets/choco_idle.svg",
-  "./vendor/flashcard/assets/choco_sad.svg",
-  "./vendor/flashcard/assets/choco_surprised.svg",
   "./vendor/flashcard/assets/hu/hu_1.svg",
   "./vendor/flashcard/assets/hu/hu_2.svg",
   "./vendor/flashcard/assets/hu/hu_3.svg",
@@ -104,6 +106,8 @@ const PRECACHE = [
   "./vendor/flashcard/assets/hu/hu_vang.svg",
   "./vendor/flashcard/assets/hu/sparkle.svg",
   "./vendor/flashcard/assets/hu/word_card.svg",
+  "./vendor/flashcard/assets/p04/an.svg",
+  "./vendor/flashcard/assets/p04/be_cau.svg",
   "./vendor/flashcard/assets/p04/be_cau_angry.svg",
   "./vendor/flashcard/assets/p04/be_cau_burnt.svg",
   "./vendor/flashcard/assets/p04/be_cau_cry.svg",
@@ -126,6 +130,7 @@ const PRECACHE = [
   "./vendor/flashcard/assets/p04/heo/shuttle_mono_sky.svg",
   "./vendor/flashcard/assets/p04/heo/shuttle_rainbow.svg",
   "./vendor/flashcard/assets/p04/heo/shuttle_yexno.svg",
+  "./vendor/flashcard/assets/p04/mai.svg",
   "./vendor/flashcard/assets/p04/shuttle_bad.svg",
   "./vendor/flashcard/assets/p04/shuttle_good.svg",
   "./vendor/flashcard/assets/p04/shuttle_lv1.svg",
@@ -651,6 +656,7 @@ const PRECACHE = [
   "./vendor/flashcard/ipa-mouth.js",
   "./vendor/flashcard/mem-core.js",
   "./vendor/flashcard/picker.js",
+  "./vendor/flashcard/tone-core.js",
   "./vendor/flashcard/tts.js",
   "./vendor/tailwind-browser.js"
 ];

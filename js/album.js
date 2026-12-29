@@ -38,11 +38,6 @@
     { id: 'c', label: 'Phụ âm', keys: ['p', 'b', 't', 'd', 'k', 'ɡ', 'f', 'v', 'θ', 'ð', 's', 'z', 'ʃ', 'ʒ', 'tʃ', 'dʒ', 'h', 'm', 'n', 'ŋ', 'l', 'r', 'w', 'j'] }
   ];
   const LABEL = { i: 'iː', u: 'uː', ɑ: 'ɑː', ɔ: 'ɔː', ɛ: 'e', ɝ: 'ɜːr', ɚ: 'ər' };
-  const KW_FALLBACK = { i: 'see', 'ɪ': 'sit', 'ʊ': 'book', u: 'food', 'ɛ': 'bed', 'ə': 'about', 'ɚ': 'teacher', 'ɝ': 'bird', 'æ': 'cat', 'ʌ': 'cup', 'ɑ': 'father', 'ɔ': 'law',
-    'eɪ': 'say', 'aɪ': 'my', 'ɔɪ': 'boy', 'aʊ': 'now', 'oʊ': 'go', p: 'pen', b: 'bad', t: 'tea', d: 'do', 'tʃ': 'chair', 'dʒ': 'job', k: 'key', 'ɡ': 'get',
-    f: 'fan', v: 'van', 'θ': 'think', 'ð': 'this', s: 'sun', z: 'zoo', 'ʃ': 'she', 'ʒ': 'vision', m: 'man', n: 'no', 'ŋ': 'sing', h: 'hat', l: 'leg', r: 'red', w: 'we', j: 'yes' };
-  const kw = k => ((window.IPAMouth && window.IPAMouth.KW) || KW_FALLBACK)[k] || KW_FALLBACK[k] || '';
-
   // Tách chuỗi IPA của thẻ thành tập âm (khớp dài nhất trước). Ký hiệu kiểu sách VN + kiểu CMU đều nhận.
   const VOWEL_CH = new Set('iɪeɛæaɑɒɔoʊuʌəɜɝɚ'.split(''));
   const MULTI = [
@@ -166,7 +161,6 @@
 
   // ---------- Giao diện ----------
   let curTheme = null;
-  let detailKey = null;
 
   function ensureStyle() {
     if (document.getElementById('album-style')) return;
@@ -177,7 +171,6 @@
 .alb-fly { animation: alb-fly 500ms cubic-bezier(.2,.9,.3,1.2) backwards; }
 .alb-sil { filter: brightness(0); opacity: .15; }
 .dark .alb-sil { filter: brightness(0) invert(1); opacity: .12; }
-.alb-slot { background: url(${ART}album_slot.svg) center/contain no-repeat; }
 @media (prefers-reduced-motion: reduce) { .alb-fly { animation: none; } }`;
     document.head.appendChild(st);
   }
@@ -195,7 +188,7 @@
     return el;
   }
 
-  const CARD = 'bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-3';
+  const CARD = 'card-x p-3 sm:p-4 space-y-3';
 
   function cellCls(v) {
     if (!v.total) return 'bg-slate-50 dark:bg-slate-900 text-slate-300 dark:text-slate-700 border-slate-100 dark:border-slate-800';
@@ -205,63 +198,6 @@
     if (v.avg >= 3) return 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-900';
     if (v.avg >= 2) return 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border-amber-200 dark:border-amber-900';
     return 'bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-900';
-  }
-
-  function tip(k, v) {
-    const head = `/${LABEL[k] || k}/ · ${kw(k)}`;
-    if (!v.total) return `${head} — chưa có thẻ`;
-    if (!v.learned) return `${head} — ${v.total} thẻ, chưa học`;
-    return `${head} — đã học ${v.learned}/${v.total} thẻ · hũ TB ${v.avg.toFixed(1)}${v.gold ? ` · ${v.gold} Vàng` : ''}${v.mastered ? ' · thành thạo' : ''}`;
-  }
-
-  function ipaHtml(stats) {
-    const mastered = [...stats.values()].filter(v => v.mastered).length;
-    const groups = GROUPS.map(g => `
-      <div class="space-y-1">
-        <div class="text-[10px] font-bold uppercase text-slate-400">${g.label}</div>
-        <div class="grid grid-cols-6 sm:grid-cols-8 md:grid-cols-12 gap-1.5">
-          ${g.keys.map(k => {
-            const v = stats.get(k);
-            return `<button type="button" data-ipa="${esc(k)}" title="${esc(tip(k, v))}" aria-label="${esc(tip(k, v))}"
-              class="h-10 rounded-lg border font-mono font-bold text-sm transition motion-safe:hover:scale-105 focus:outline-none focus:ring-2 focus:ring-emerald-400 ${cellCls(v)}${detailKey === k ? ' ring-2 ring-emerald-500' : ''}">${esc(LABEL[k] || k)}</button>`;
-          }).join('')}
-        </div>
-      </div>`).join('');
-    return `
-      <section id="alb-ipa" class="${CARD}">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">Bảng 41 âm</h3>
-          <span class="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 cursor-help"
-            title="Màu = hũ trung bình của thẻ đã học chứa âm đó. Thành thạo: ≥ ${MIN_LEARNED} thẻ đã học, hũ TB ≥ 4. Bấm ô để nghe từ mẫu và xem khẩu hình.">${mastered}/41 thành thạo ⓘ</span>
-        </div>
-        ${groups}
-        <div id="alb-ipa-detail"></div>
-      </section>`;
-  }
-
-  // silent: vẽ lại khi quay về Ôn tập → không tự phát tiếng (chỉ phát khi người dùng bấm ô âm)
-  function showDetail(k, stats, silent) {
-    const pane = document.getElementById('alb-ipa-detail');
-    if (!pane) return;
-    detailKey = k;
-    document.querySelectorAll('#alb-ipa [data-ipa]').forEach(b => b.classList.toggle('ring-2', b.dataset.ipa === k));
-    document.querySelectorAll('#alb-ipa [data-ipa]').forEach(b => b.classList.toggle('ring-emerald-500', b.dataset.ipa === k));
-    const v = stats.get(k);
-    const R = window.MouthRig;
-    const rig = R && window.IPAMouth && window.IPAMouth.PHON && window.IPAMouth.PHON[k] ? R.html([{ key: k, syms: [LABEL[k] || k] }], { small: true }) : '';
-    pane.innerHTML = `
-      <div class="flex flex-wrap items-center gap-4 p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-        ${rig || `<button type="button" data-say="${esc(kw(k))}" class="px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 font-mono font-bold">/${esc(LABEL[k] || k)}/ · ${esc(kw(k))} 🔊</button>`}
-        <div class="text-xs text-slate-600 dark:text-slate-300 space-y-0.5">
-          <div class="font-mono font-bold text-base text-slate-900 dark:text-white">/${esc(LABEL[k] || k)}/</div>
-          <div>${v.learned ? `${v.learned}/${v.total} thẻ · hũ TB ${v.avg.toFixed(1)}` : (v.total ? `${v.total} thẻ, chưa học` : 'Chưa có thẻ')}</div>
-        </div>
-      </div>`;
-    const sayBtn = pane.querySelector('[data-say]');
-    if (sayBtn) sayBtn.addEventListener('click', () => speak(sayBtn.dataset.say));
-    if (rig && R.activate) R.activate(pane, { delay: 0 });
-    if (!silent) speak(kw(k));
-    if (!silent && window.MotionFx && pane.firstElementChild) window.MotionFx.animIn(pane.firstElementChild, { y: 8 }, { preset: 'snappy' });
   }
 
   function iconImg(w, cls, sil) {
@@ -278,24 +214,21 @@
       const withGot = idx.themes.find(t => t.keys.some(k => got[k]));
       curTheme = (withGot || idx.themes[0]).id;
     }
-    const tabs = idx.themes.map(t => {
+    const opts = idx.themes.map(t => {
       const n = t.keys.filter(k => got[k]).length;
-      const on = t.id === curTheme;
-      const done = n === t.keys.length;
-      return `<button type="button" data-theme="${esc(t.id)}" aria-pressed="${on}" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-semibold transition ${on
-        ? 'bg-emerald-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'}">${esc(THEME_VI[t.id] || t.id)} <span class="font-mono opacity-80">${done ? '★' : `${n}/${t.keys.length}`}</span></button>`;
+      return `<option value="${esc(t.id)}" ${t.id === curTheme ? 'selected' : ''}>${esc(THEME_VI[t.id] || t.id)} ${n}/${t.keys.length}</option>`;
     }).join('');
     const theme = idx.themes.find(t => t.id === curTheme);
     const slots = theme.keys.map(k => {
       const w = idx.words.get(k);
       const owned = !!got[k];
       const drop = owned && !w.cards.some(id => box(id) === 6);
-      return `<button type="button" ${owned ? `data-word="${esc(w.word)}"` : 'disabled'} title="${owned ? esc(w.word) + (drop ? ' · cần ôn' : '') : 'Chưa có: đưa thẻ lên hũ Vàng'}"
-        class="alb-slot relative aspect-square rounded-xl border p-1.5 flex flex-col items-center justify-center gap-0.5 transition ${owned
+      return `<button type="button" data-slot ${owned ? `data-word="${esc(w.word)}"` : 'disabled'} title="${owned ? esc(w.word) + (drop ? ' · cần ôn' : '') : 'Chưa có: đưa thẻ lên hũ Vàng'}"
+        class="relative aspect-square min-h-11 rounded-xl border p-1 sm:p-1.5 flex flex-col items-center justify-center gap-0.5 transition ${owned
           ? 'border-yellow-300 dark:border-yellow-700 bg-yellow-50/60 dark:bg-yellow-950/20 motion-safe:hover:scale-105'
-          : 'border-dashed border-slate-200 dark:border-slate-700 cursor-default'}">
+          : 'border-dashed border-slate-300 dark:border-slate-700 cursor-default'}">
         ${iconImg(w, 'w-3/5 h-3/5 object-contain', !owned)}
-        <span class="text-[10px] leading-tight truncate max-w-full ${owned ? 'text-slate-700 dark:text-slate-200 font-semibold' : 'text-slate-300 dark:text-slate-600'}">${owned ? esc(w.word) : '?'}</span>
+        ${owned ? `<span class="max-sm:hidden text-xs leading-tight truncate max-w-full text-slate-700 dark:text-slate-200 font-semibold">${esc(w.word)}</span>` : ''}
         ${drop ? '<span class="absolute top-1 right-1 w-2 h-2 rounded-full bg-amber-500" aria-label="Cần ôn"></span>' : ''}
       </button>`;
     }).join('');
@@ -307,23 +240,22 @@
           <span class="text-xs font-mono font-bold text-yellow-600 dark:text-yellow-400 cursor-help"
             title="Mỗi từ có hình được 1 sticker khi thẻ của nó lên hũ Vàng. Thẻ rớt hũ vẫn giữ sticker, chỉ hiện chấm cam “cần ôn”.">${have}/${total} ⓘ</span>
         </div>
-        <div class="flex gap-1.5 overflow-x-auto pb-1">${tabs}</div>
-        <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">${slots}</div>
+        <select id="alb-theme" aria-label="Chủ đề" class="w-full sm:w-64 min-h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold">${opts}</select>
+        <div class="grid grid-cols-6 md:grid-cols-8 gap-1.5 sm:gap-2">${slots}</div>
       </section>`;
   }
 
   function bind(el, idx, stats) {
-    el.querySelectorAll('[data-ipa]').forEach(b => b.addEventListener('click', () => showDetail(b.dataset.ipa, stats)));
-    el.querySelectorAll('[data-theme]').forEach(b => b.addEventListener('click', () => {
-      curTheme = b.dataset.theme;
+    const sel = el.querySelector('#alb-theme');
+    if (sel) sel.addEventListener('change', () => {
+      curTheme = sel.value;
       const sec = document.getElementById('alb-album');
       if (!sec) return;
       sec.outerHTML = albumHtml(idx);
       bind(document.getElementById('alb-album'), idx, stats);
-      const tab = document.querySelector(`#alb-album [data-theme="${window.CSS && CSS.escape ? CSS.escape(curTheme) : curTheme}"]`);
-      if (tab) tab.focus({ preventScroll: true }); // outerHTML thay cả mục → giữ tiêu điểm ở tab vừa chọn
-      if (window.MotionFx && !reduce()) window.MotionFx.stagger([...document.querySelectorAll('#alb-album .alb-slot')].slice(0, 24), { y: 8, s: 0.9 }, { preset: 'snappy', dt: 0.015 });
-    }));
+      document.getElementById('alb-theme').focus({ preventScroll: true }); // outerHTML thay cả mục → giữ tiêu điểm
+      if (window.MotionFx && !reduce()) window.MotionFx.stagger([...document.querySelectorAll('#alb-album [data-slot]')].slice(0, 24), { y: 8, s: 0.9 }, { preset: 'snappy', dt: 0.015 });
+    });
     el.querySelectorAll('[data-word]').forEach(b => b.addEventListener('click', () => speak(b.dataset.word)));
   }
 
@@ -333,15 +265,14 @@
     if (!el || !window.AppStorage) return;
     ensureStyle();
     const seq = ++renderSeq;
-    if (!el.innerHTML) el.innerHTML = `<p class="text-xs text-slate-400 text-center">Đang tải bảng âm và album…</p>`;
+    if (!el.innerHTML) el.innerHTML = `<p class="text-xs text-slate-400 text-center">Đang tải album…</p>`;
     let idx;
     try { idx = await buildIndex(); } catch (e) { console.warn('[ALBUM] Không dựng được chỉ mục:', e); el.innerHTML = ''; return; }
     if (seq !== renderSeq) return;
     syncGold(idx.words);
     const stats = soundStats(idx);
-    el.innerHTML = ipaHtml(stats) + albumHtml(idx);
+    el.innerHTML = albumHtml(idx);
     bind(el, idx, stats);
-    if (detailKey) showDetail(detailKey, stats, true);
     checkIpaAwards(stats);
     checkAlbumAwards(idx);
   }
@@ -375,5 +306,11 @@
     checkIpaAwards(soundStats(idx));
   }
 
-  window.Album = { render, onStudyResult, _ipaSounds: ipaSounds };
+  /** Cho bảng IPA (js/ipa-view.js): nhóm âm, nhãn, mức thành thạo theo thẻ đã học. */
+  async function soundTable() {
+    const stats = soundStats(await buildIndex());
+    checkIpaAwards(stats);
+    return stats;
+  }
+  window.Album = { render, onStudyResult, soundTable, GROUPS, LABEL, cellCls, _ipaSounds: ipaSounds };
 })();

@@ -346,7 +346,6 @@
     return true;
   }
   function celebrateBadge(id, withSound) {
-    try { if (W.App) W.App.showToast(`Huy hiệu mới: ${badgeLabel(id)}`, 'success'); } catch (e) { /* phụ */ }
     if (withSound) { try { if (W.Engage) W.Engage.play('gold'); } catch (e) { /* phụ */ } }
     stampBadge(id);
   }
@@ -367,11 +366,11 @@
       let t = 0;
       if (done) {
         try { if (W.Engage) W.Engage.play('done'); } catch (e) { /* phụ */ }
-        try { if (W.App) W.App.showToast(chestState().available ? 'Hôm nay xong. Có rương ở trang chủ.' : 'Hôm nay xong mục tiêu.', 'success'); } catch (e) { /* phụ */ }
+        try { if (W.App) W.App.showToast(chestState().available ? 'Đạt mục tiêu ngày, có rương ở Hôm nay' : 'Đạt mục tiêu ngày', 'success'); } catch (e) { /* phụ */ }
         t = badges.length ? 700 : 0;
       }
       // Mỗi dấu cách nhau 2,1 s (dấu sống 2 s) → không chồng lên nhau; tiếng gold chỉ 1 lần mỗi đợt
-      badges.forEach((id, i) => setTimeout(() => celebrateBadge(id, i === 0), t + i * 2100));
+      badges.forEach((id, i) => setTimeout(() => celebrateBadge(id, i === 0), t + i * 2400));
     };
     if (delay > 0) flushTimer = setTimeout(run, delay); else run();
   }
@@ -504,7 +503,7 @@
   }
   /** <img> asset kèm dự phòng: lỗi tải → thay bằng SVG nội tuyến. */
   function art(name, cls, alt) {
-    return `<span class="dl-art inline-flex items-center justify-center ${cls || ''}"${name.startsWith('flame_') ? ' data-flame' : ''}><img src="${ASSET}${name}.svg" alt="${esc(alt || '')}" class="w-full h-full object-contain" onerror="Daily._fb(this,'${name}')"></span>`;
+    return `<span class="dl-art inline-flex items-center justify-center shrink-0 ${cls || ''}"${name.startsWith('flame_') ? ' data-flame' : ''}><img src="${ASSET}${name}.svg" alt="${esc(alt || '')}" class="w-full h-full object-contain" onerror="Daily._fb(this,'${name}')"></span>`;
   }
   function _fb(img, name) {
     try { const sp = img.parentNode; if (!sp) return; sp.innerHTML = fallbackSvg(name); } catch (e) { /* phụ */ }
@@ -543,10 +542,11 @@
     return Object.keys(D).some(k => k >= from && (D[k].fc || 0) > 0);
   }
   function flameName(s) {
-    if (!s.todayActive) return 'flame_rest';
+    if (!s.todayActive) return 'flame_' + (s.tier === 't1' ? 't3' : s.tier); // vẫn là ngọn lửa thật, chỉ nhạt màu: flame_rest vẽ như giọt nước, dễ tưởng mất icon
     if (!s.todayClosed && usesFlashcard()) return 'flame_half';
     return 'flame_' + s.tier;
   }
+  const flameArt = (s, cls) => art(flameName(s), `${cls} ${s.todayActive ? '' : 'saturate-[.7] opacity-90'}`, 'Lửa chuỗi');
   function streakTitle(s) {
     const parts = [`Chuỗi ${s.days} ngày`, `Kỷ lục ${s.best}`];
     if (s.freezes) parts.push(`${s.freezes} băng giữ chuỗi`);
@@ -563,7 +563,7 @@
     const start = prevPaPct == null || reduce() ? pPct : prevPaPct;
     const done = st.paDone;
     return `
-      <div class="relative w-[84px] h-[84px] shrink-0" title="Phát âm: ${st.pa}/${st.goal.pa} lượt${showFc ? ` · Từ vựng: ${st.fc}/${st.goal.fc}` : ''}">
+      <div class="relative w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] shrink-0" title="Phát âm: ${st.pa}/${st.goal.pa} lượt${showFc ? ` · Từ vựng: ${st.fc}/${st.goal.fc}` : ''}">
         <svg viewBox="0 0 84 84" class="w-full h-full -rotate-90" aria-hidden="true">
           ${showFc ? `<circle cx="42" cy="42" r="38" fill="none" stroke-width="2.5" class="stroke-slate-100 dark:stroke-slate-800"/>
           <circle cx="42" cy="42" r="38" fill="none" stroke-width="2.5" stroke-linecap="round" class="stroke-sky-400 dark:stroke-sky-500" stroke-dasharray="${C_OUT.toFixed(1)}" stroke-dashoffset="${(C_OUT * (1 - fPct)).toFixed(1)}"/>` : ''}
@@ -575,7 +575,7 @@
         <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
           ${done
             ? `<svg class="w-6 h-6 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`
-            : `<span class="text-base font-black font-mono text-slate-800 dark:text-slate-100">${st.pa}</span><span class="text-[10px] text-slate-400 font-mono">/${st.goal.pa}</span>`}
+            : `<span class="text-lg font-black tabular-nums text-slate-800 dark:text-slate-100">${st.pa}/${st.goal.pa}</span>`}
         </div>
       </div>`;
   }
@@ -603,22 +603,18 @@
     if (it.type === 'cosmetic') return `<span class="inline-flex items-center gap-1 font-bold text-violet-700 dark:text-violet-300">Đồ trang trí mới</span>`;
     return '';
   }
-  const oddsHtml = () => `<details class="text-[10px] text-slate-400"><summary class="cursor-pointer select-none list-none" title="Tỉ lệ rương">Tỉ lệ</summary><p class="mt-1 max-w-full sm:max-w-[12rem] leading-snug">${ODDS_TEXT}. Mỗi ngày 1 rương khi đạt mục tiêu.</p></details>`;
-  function chestHtml(st) {
+  const oddsHtml = () => `<details class="text-sm text-slate-600 dark:text-slate-300"><summary class="inline-flex items-center min-h-11 cursor-pointer select-none list-none underline decoration-dotted underline-offset-4">Tỉ lệ rương</summary><p class="pb-2 leading-snug">${ODDS_TEXT}. Mỗi ngày 1 rương khi đạt mục tiêu.</p></details>`;
+  function chestHtml() {
     const cs = chestState();
     if (cs.opened) {
-      return `<div class="flex flex-col items-center gap-1 text-[11px] basis-full sm:basis-auto outline-none" data-dl-chest tabindex="-1">
-        ${art('chest_open', 'w-10 h-9', 'Rương đã mở')}
-        <div class="text-center" role="status" aria-live="polite"><span class="sr-only">Rương hôm nay: </span>${cs.chest.items.map(itemHtml).join('<br>')}</div>${oddsHtml()}</div>`;
+      return `<div class="flex items-center gap-2 text-sm outline-none" data-dl-chest tabindex="-1">
+        ${art('chest_open', 'w-12 h-12', 'Rương đã mở')}<div role="status" aria-live="polite"><span class="sr-only">Rương hôm nay: </span>${cs.chest.items.map(itemHtml).join('<br>')}</div></div>`;
     }
     if (cs.available) {
-      return `<div class="flex flex-col items-center gap-1 basis-full sm:basis-auto" data-dl-chest>
-        <button type="button" onclick="Daily.openChest(this)" class="flex flex-col items-center gap-0.5 px-2 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition" title="Mở rương hôm nay">
-          ${art('chest_closed', 'w-10 h-9 dl-chest-img', 'Rương')}<span class="text-[11px] font-bold text-amber-800 dark:text-amber-300">Mở rương</span>
-        </button>${oddsHtml()}</div>`;
+      return `<div data-dl-chest class="w-full"><button type="button" onclick="Daily.openChest(this)" class="btn-sub w-full !min-h-14 !px-3 !border-amber-400" title="Mở rương hôm nay">
+          ${art('chest_closed', 'w-10 h-10 dl-chest-img', 'Rương')}<span>Mở rương</span></button></div>`;
     }
-    return `<div class="flex flex-col items-center gap-1 opacity-60 basis-full sm:basis-auto" data-dl-chest title="Đạt mục tiêu hôm nay để mở rương">
-      ${art('chest_closed', 'w-10 h-9 grayscale', 'Rương')}<span class="sr-only">Đạt mục tiêu hôm nay để mở rương</span>${oddsHtml()}</div>`;
+    return `<div data-dl-chest title="Đạt mục tiêu hôm nay để mở rương">${art('chest_closed', 'w-12 h-12 grayscale opacity-60', 'Rương, đạt mục tiêu hôm nay để mở')}</div>`;
   }
   function openChest(btn) {
     const res = openChestData();
@@ -645,61 +641,60 @@
   function stampBadge(id) {
     if (!HAS_DOM || !document.body) return;
     const el = document.createElement('div');
-    el.className = 'fixed left-1/2 top-20 -translate-x-1/2 z-50 pointer-events-none flex flex-col items-center gap-1';
-    const name = /^lvl_/.test(id) ? 'level_ring' : 'badge_' + id;
-    el.innerHTML = `<div class="${reduce() ? '' : 'dl-stamp'} w-16 h-16 relative">${art(name, 'w-16 h-16')}${/^lvl_/.test(id) ? `<span class="absolute inset-0 flex items-center justify-center font-black text-amber-800 text-lg">${id.slice(4)}</span>` : ''}</div>
-      <span class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/90 dark:bg-slate-900/90 text-slate-800 dark:text-slate-100 shadow">${esc(badgeLabel(id))}</span>`;
+    // Thẻ nhỏ đè lên thanh trên 2 giây: không che bài học và nút chính
+    el.className = 'card-x fixed left-1/2 -translate-x-1/2 z-50 pointer-events-none flex items-center gap-3 pl-2 pr-5 py-2 shadow-lg whitespace-nowrap';
+    el.style.top = 'calc(6px + env(safe-area-inset-top))';
+    el.setAttribute('role', 'status');
+    const lvl = /^lvl_/.test(id);
+    el.innerHTML = `<span class="${reduce() ? '' : 'dl-stamp'} relative grid place-items-center w-14 h-14">${art(lvl ? 'level_ring' : 'badge_' + id, 'w-14 h-14')}${lvl ? `<span class="absolute inset-0 grid place-items-center font-black text-violet-900 text-lg">${id.slice(4)}</span>` : ''}</span>
+      <span class="text-[15px] font-bold text-slate-900 dark:text-white">${lvl ? 'Lên cấp ' + id.slice(4) : 'Huy hiệu mới: ' + esc(badgeLabel(id))}</span>`;
     document.body.appendChild(el);
     setTimeout(() => {
       if (el.animate && !reduce()) el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300 }).onfinish = () => el.remove();
       else el.remove();
-    }, 1700);
+    }, 2000);
   }
 
   // --- Thẻ "Hôm nay" (Home) ---
   function greetingHtml(st) {
     const today = dayKey();
     if (!isReturnDay(today) || local().greetHidden === today) return '';
-    return `<div class="flex items-center gap-3 px-3 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-900 text-xs text-emerald-800 dark:text-emerald-200 dl-rise">
-      <img src="./vendor/flashcard/assets/choco_happy.svg" alt="" class="w-9 h-9 object-contain shrink-0" onerror="this.remove()">
-      <span class="flex-1">Chào mừng quay lại!${st.goal.lowered ? ` Hôm nay mục tiêu nhẹ hơn: <b>${st.goal.pa}</b> lượt.` : ''}</span>
-      <button type="button" onclick="Daily.hideGreeting()" class="px-1.5 text-emerald-700/70 dark:text-emerald-300/70 hover:text-emerald-900" title="Ẩn" aria-label="Ẩn">×</button>
+    return `<div class="card-x flex items-center gap-3 p-3 text-sm font-semibold text-slate-800 dark:text-slate-100 dl-rise">
+      ${W.Mascot ? W.Mascot.html('an', 'w-12 h-12 shrink-0') : ''}
+      <span class="flex-1">Chào mừng quay lại!${st.goal.lowered ? ` Hôm nay chỉ cần <b>${st.goal.pa}</b> lượt.` : ''}</span>
+      <button type="button" onclick="Daily.hideGreeting()" class="grid place-items-center w-11 h-11 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-lg" aria-label="Ẩn">×</button>
     </div>`;
   }
-  function levelChip(lv) {
-    return `<span class="relative inline-flex items-center justify-center w-7 h-7" title="Cấp ${lv.level} · tổng điểm nhớ ${lv.total}${lv.current === lv.level ? ` · cấp sau ở ${lv.next}` : ''}">
-      ${art('level_ring', 'absolute inset-0 w-7 h-7', '')}<span class="relative text-[11px] font-black font-mono text-amber-800 dark:text-amber-200">${lv.level}</span></span>`;
+  function levelChip(lv, size) {
+    size = size || 'w-9 h-9 text-sm';
+    return `<span class="relative inline-flex items-center justify-center shrink-0 ${size}" role="img" aria-label="Cấp ${lv.level}" title="Cấp ${lv.level}, tổng điểm nhớ ${lv.total}${lv.current === lv.level ? `, cấp sau ở ${lv.next}` : ''}">
+      ${art('level_ring', 'absolute inset-0 w-full h-full', '')}<span class="relative font-black tabular-nums text-violet-900" data-level>${lv.level}</span></span>`;
   }
   function homeHtml() {
     const today = dayKey();
     const st = dayState(today);
     const s = streak();
     const lv = level();
-    const fl = flameName(s);
     const showFc = usesFlashcard();
     const rest = s.rest && today >= s.rest.from && today <= s.rest.to;
+    const cp = W.App && W.App.courseProgress ? W.App.courseProgress() : { done: 0, total: 0 };
     return `${greetingHtml(st)}
-      <div class="bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap sm:flex-nowrap items-center gap-4">
+      <section class="card-x p-3 sm:p-4 grid grid-cols-[auto_1fr_auto] lg:grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3" aria-label="Tiến độ của tôi">
         ${ringHtml(st, showFc)}
-        <div class="flex-1 min-w-0 space-y-1.5">
-          <div class="flex items-center gap-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">${st.paDone ? 'Hôm nay xong' : 'Hôm nay'}</span>
-            ${rest ? `<span class="inline-flex items-center gap-1 text-[10px] px-1.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300" title="Chế độ nghỉ đến ${fmtDM(s.rest.to)}">${art('rest_moon', 'w-3 h-3')}Nghỉ</span>` : ''}
-          </div>
-          <div class="flex flex-wrap items-center gap-2" title="${esc(streakTitle(s))}">
-            ${art(fl, 'w-8 h-8 ' + (s.todayActive ? 'dl-flicker' : ''), 'Lửa chuỗi')}
-            <span class="text-2xl font-black font-mono text-slate-900 dark:text-white">${s.days}</span>
-            <span class="text-xs text-slate-500 dark:text-slate-400">ngày</span>
-            ${levelChip(lv)}
-          </div>
-          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500 dark:text-slate-400">
-            <span class="inline-flex items-center gap-1" title="Kỷ lục chuỗi">${art('trophy_best', 'w-3.5 h-3.5')}${s.best}</span>
-            <span class="inline-flex items-center gap-1" title="Băng giữ chuỗi: tự dùng khi vắng 1 ngày; +1 mỗi 7 ngày chuỗi, tối đa 2">${art('ice_cube', 'w-3.5 h-3.5')}${s.freezes}/${FREEZE_MAX}</span>
-            ${showFc ? `<span class="inline-flex items-center gap-1" title="Từ vựng (vòng ngoài)"><span class="w-2 h-2 rounded-full bg-sky-400"></span>${st.fc}/${st.goal.fc}</span>` : ''}
+        <div class="min-w-0">
+          <div class="text-sm text-slate-600 dark:text-slate-300">${st.paDone ? 'Đạt mục tiêu ngày' : `Còn ${st.goal.pa - st.pa} lượt`}${rest ? `, đang nghỉ đến ${fmtDM(s.rest.to)}` : ''}</div>
+          <div class="flex items-center gap-1.5 mt-1" title="${esc(streakTitle(s))}">
+            ${flameArt(s, 'w-10 h-10 ' + (s.todayActive ? 'dl-flicker' : ''))}
+            <span class="text-2xl font-black tabular-nums text-slate-900 dark:text-white">${s.days}</span><span class="text-sm text-slate-500 dark:text-slate-400 mr-1.5">ngày</span>
+            ${levelChip(lv, 'w-10 h-10 text-sm')}
           </div>
         </div>
-        ${chestHtml(st)}
-      </div>`;
+        <div class="${chestState().available ? 'col-span-full order-1' : ''} lg:col-span-2 lg:flex lg:justify-center lg:border-t lg:border-slate-100 lg:dark:border-slate-800 lg:pt-3">${chestHtml()}</div>
+        <button type="button" onclick="App.showScreen('scr-lessons')" class="col-span-full order-2 min-h-11 text-left" aria-label="Tiến độ khoá học ${cp.done} trên ${cp.total} bài">
+          <span class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-300">Khoá học</span><span class="font-bold tabular-nums text-slate-900 dark:text-white">${cp.done}/${cp.total} bài</span></span>
+          <span class="block mt-1.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${cp.total ? cp.done / cp.total * 100 : 0}%"></span></span>
+        </button>
+      </section>`;
   }
 
   // --- Header ---
@@ -709,7 +704,7 @@
     if (!el) return;
     const s = streak();
     el.title = streakTitle(s);
-    el.innerHTML = `${art(flameName(s), 'w-4 h-4')}<span class="font-bold font-mono">${s.days}</span><span class="sr-only"> ngày chuỗi</span>`;
+    el.innerHTML = `<span class="flex items-center gap-0.5">${flameArt(s, 'w-8 h-8')}<span class="font-extrabold tabular-nums text-slate-900 dark:text-white">${s.days}</span><span class="sr-only"> ngày chuỗi</span></span>${levelChip(level(), 'w-8 h-8 text-xs')}`;
   }
 
   // --- Heatmap 12 tuần + tóm tắt tuần (C10) ---
@@ -751,12 +746,12 @@
     const thisW = sumRange(monThis, today);
     const lastW = sumRange(addDays(monThis, -7), addDays(monThis, -1));
     const sk = streak();
-    const tile = (label, val, sub) => `<div class="flex-1 min-w-[6rem] p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
-      <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${label}</div>
+    const tile = (label, val, sub) => `<div class="flex-1 min-w-0 p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800">
+      <div class="text-xs font-semibold text-slate-600 dark:text-slate-300">${label}</div>
       <div class="text-lg font-black font-mono text-slate-900 dark:text-white">${val}</div>
-      <div class="text-[10px] text-slate-500 dark:text-slate-400">${sub}</div></div>`;
+      <div class="text-xs text-slate-500 dark:text-slate-400">${sub}</div></div>`;
     const dayLbl = ['T2', '', 'T4', '', 'T6', '', 'CN'];
-    return `<div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4">
+    return `<div class="card-x p-4 space-y-3">
       <div class="flex items-center justify-between gap-2">
         <h3 class="text-sm font-extrabold text-slate-900 dark:text-white">12 tuần gần đây</h3>
         <div class="flex items-center gap-1 text-[10px] text-slate-400" title="Đậm hơn = học nhiều hơn. Xanh băng = ngày dùng băng giữ chuỗi. Tím nhạt = ngày nghỉ.">
@@ -767,11 +762,12 @@
         <div class="grid grid-rows-7 gap-1 pr-1 text-[9px] leading-4 text-slate-400">${dayLbl.map(l => `<div class="h-4">${l}</div>`).join('')}</div>
         ${cols.join('')}
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex gap-2">
         ${tile('Tuần này', thisW.u, `Tuần trước: ${lastW.u}`)}
         ${tile('Ngày học', `${thisW.act}<span class="text-xs text-slate-400">/${dow + 1}</span>`, `Tuần trước: ${lastW.act}/7`)}
-        ${tile('Kỷ lục chuỗi', sk.best, `Hiện tại: ${sk.days}`)}
+        ${tile('Kỷ lục chuỗi', sk.best, `Băng giữ chuỗi: ${sk.freezes}/${FREEZE_MAX}`)}
       </div>
+      ${oddsHtml()}
     </div>`;
   }
 
@@ -784,8 +780,8 @@
     const btn = (p) => `<button type="button" role="radio" aria-checked="${g.preset === p}" onclick="Daily.setGoal('${p}')"
         class="flex-1 px-3 py-2 rounded-xl border text-xs font-semibold transition ${g.preset === p ? 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200' : 'border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800'}"
         title="Phát âm ${PRESETS[p].pa} lượt · Từ vựng ${PRESETS[p].fc} thẻ mỗi ngày">${PRESET_NAME[p]}<span class="block text-[10px] font-mono opacity-70">${PRESETS[p].pa} lượt</span></button>`;
-    return `<div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-      <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400" title="1 lượt = 1 câu đã trả lời hoặc 1 thẻ đã ôn. Dùng chung với app từ vựng.">Mục tiêu mỗi ngày</h3>
+    return `<div class="space-y-3">
+      <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200" title="1 lượt = 1 câu đã trả lời hoặc 1 thẻ đã ôn. Dùng chung với app từ vựng.">Mục tiêu mỗi ngày</h3>
       <div role="radiogroup" aria-label="Mục tiêu mỗi ngày" class="flex gap-2 max-w-sm">${['nhe', 'vua', 'cham'].map(btn).join('')}</div>
       <div class="flex flex-wrap items-center gap-2 text-xs">
         <span class="font-semibold text-slate-700 dark:text-slate-300" title="Ngày nghỉ không làm gãy chuỗi. Tối đa ${REST_MAX} ngày.">Chế độ nghỉ</span>

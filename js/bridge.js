@@ -144,13 +144,13 @@
     sheet.setAttribute('aria-modal', 'true');
     sheet.setAttribute('aria-label', 'Cách đọc: ' + word);
     sheet.innerHTML = `
-      <div class="br-card w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 space-y-4">
+      <div class="br-card w-full sm:max-w-md bg-white dark:bg-slate-900 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 dark:border-slate-800 p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] space-y-4">
         <div class="flex items-start justify-between gap-3">
           <div>
             <div class="text-2xl font-extrabold text-slate-900 dark:text-white break-all">${esc(word)}</div>
             <div class="br-ipa text-base font-mono text-emerald-700 dark:text-emerald-300 min-h-[1.5rem]">…</div>
           </div>
-          <button type="button" class="br-x w-9 h-9 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-lg" aria-label="Đóng" title="Đóng (Esc)">✕</button>
+          <button type="button" class="br-x w-11 h-11 rounded-full text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-lg" aria-label="Đóng" title="Đóng (Esc)">✕</button>
         </div>
         <div class="br-mouth hidden flex items-center justify-center gap-2" title="Khẩu hình: nhìn thẳng · mặt cắt lưỡi">
           <span class="br-front block w-24 h-[5.5rem]"></span><span class="br-side block w-24 h-[5.5rem]"></span>
@@ -190,7 +190,7 @@
         if (rig) {
           const box = $('.br-phones');
           box.classList.remove('hidden');
-          box.innerHTML = phones.map((p, i) => `<button type="button" data-i="${i}" class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-mono text-sm hover:bg-emerald-100 dark:hover:bg-emerald-900/50" title="${esc((IM.KW && IM.KW[p]) ? 'Âm /' + p + '/ · như ' + IM.KW[p] : 'Âm /' + p + '/')}">${esc(p)}</button>`).join('');
+          box.innerHTML = phones.map((p, i) => `<button type="button" data-i="${i}" class="min-w-11 min-h-11 px-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-200 font-mono text-sm hover:bg-emerald-100 dark:hover:bg-emerald-900/50" title="${esc((IM.KW && IM.KW[p]) ? 'Âm /' + p + '/ · như ' + IM.KW[p] : 'Âm /' + p + '/')}">${esc(p)}</button>`).join('');
           box.querySelectorAll('button').forEach(b => {
             b.onclick = () => { mouthSeq++; const p = phones[+b.dataset.i]; reduce() ? rig.set(IM.PHON[IM.GLIDE[p] ? IM.GLIDE[p][1] : p]) : rig.say(p, 260); practiced(); };
           });
@@ -232,9 +232,9 @@
     const w = cleanWord(word);
     if (!isWord(w)) return '';
     const enc = encodeURIComponent(w.toLowerCase());
-    return `<span class="inline-flex items-center gap-1">
-      <a href="#say?w=${enc}" class="text-[11px] px-1.5 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100" title="Nghe · IPA · khẩu hình" aria-label="Nghe cách đọc ${esc(w)}">🔊</a>
-      <a href="${FC_URL}${enc}" target="_blank" rel="noopener" class="text-[11px] px-1.5 py-0.5 rounded-lg bg-sky-50 dark:bg-sky-950/40 text-sky-700 dark:text-sky-300 hover:bg-sky-100" title="Mở nghĩa bên Flashcard">Mở nghĩa ↗</a>
+    return `<span class="inline-flex items-center shrink-0">
+      <a href="#say?w=${enc}" class="grid place-items-center w-11 h-11 rounded-xl text-emerald-700 dark:text-emerald-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Nghe, IPA, khẩu hình" aria-label="Nghe cách đọc ${esc(w)}"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.540 8.460a5 5 0 0 1 0 7.070"/></svg></a>
+      <a href="${FC_URL}${enc}" target="_blank" rel="noopener" class="grid place-items-center h-11 px-2 rounded-xl text-sm font-semibold text-sky-700 dark:text-sky-300 hover:bg-slate-100 dark:hover:bg-slate-800" title="Mở nghĩa bên Flashcard" aria-label="Nghĩa của ${esc(w)} bên Flashcard">Nghĩa</a>
     </span>`;
   }
 
@@ -293,7 +293,7 @@
     wrap.className = 'br-mirror space-y-2 pt-1';
     wrap.innerHTML = `
       <div class="flex items-center gap-2">
-        <button type="button" class="br-mbtn px-3 py-1.5 rounded-xl border border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-bold motion-safe:active:scale-95" aria-pressed="false"
+        <button type="button" class="br-mbtn px-3 min-h-11 rounded-xl border border-sky-300 dark:border-sky-800 text-sky-700 dark:text-sky-300 text-xs font-bold motion-safe:active:scale-95" aria-pressed="false"
           title="Xem sóng và cao độ giọng bạn trong 15 giây. Âm thanh chỉ xử lý trên máy, không ghi, không gửi đi.">〰 Soi giọng</button>
         <span class="br-mstatus text-xs text-slate-500" aria-live="polite"></span>
       </div>

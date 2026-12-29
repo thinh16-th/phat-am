@@ -25,16 +25,16 @@
           
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono">
-              AUDIO DICTATION
+              Nghe và gõ
             </span>
-            <span id="dictation-progress-text" class="text-xs font-mono font-bold text-slate-500">1/${this.items.length}</span>
+            <span id="dictation-progress-text" class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums"></span>
           </div>
 
           <div class="text-center space-y-4">
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${this.prompt}</h3>
             
             <div class="flex justify-center items-center gap-3">
-              <button id="dictation-btn-audio" class="p-4 rounded-3xl bg-amber-500 hover:bg-amber-400 active:scale-95 text-white shadow-lg shadow-amber-500/30 transition flex items-center gap-2">
+              <button id="dictation-btn-audio" class="p-4 rounded-3xl bg-amber-700 hover:bg-amber-800 active:scale-95 text-white shadow-lg shadow-amber-500/30 transition flex items-center gap-2">
                 <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 <span class="text-xs font-bold pr-1">Nghe phát âm</span>
               </button>
@@ -47,7 +47,7 @@
             
             <form id="dictation-form" onsubmit="event.preventDefault(); window.ActiveDictationGame.evaluateAnswer();" class="flex gap-2 max-w-md mx-auto">
               <input type="text" id="dictation-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Nhập từ nghe được..." class="flex-1 px-4 py-3 rounded-2xl border-2 border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-mono text-base focus:border-amber-500 focus:outline-none transition shadow-sm" />
-              <button type="submit" id="dictation-submit-btn" class="px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white font-bold text-xs shadow-md transition active:scale-95">
+              <button type="submit" id="dictation-submit-btn" class="px-5 min-h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white font-bold text-xs shadow-md transition active:scale-95">
                 Kiểm tra
               </button>
             </form>
@@ -71,7 +71,7 @@
       const q = this.items[index];
 
       const prog = document.getElementById('dictation-progress-text');
-      if (prog) prog.innerText = `${index + 1}/${this.items.length}`;
+      if (prog) prog.innerText = `Còn ${this.items.length - index} câu`;
 
       const contextEl = document.getElementById('dictation-sentence-context');
       if (contextEl) {
@@ -102,7 +102,7 @@
       const submitBtn = document.getElementById('dictation-submit-btn');
       if (submitBtn) {
         submitBtn.innerText = 'Kiểm tra';
-        submitBtn.className = 'px-5 py-3 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white font-bold text-xs shadow-md transition active:scale-95';
+        submitBtn.className = 'px-5 min-h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:text-slate-900 text-white font-bold text-xs shadow-md transition active:scale-95';
         submitBtn.onclick = (e) => {
           if (this.isEvaluated) {
             e.preventDefault();

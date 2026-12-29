@@ -87,17 +87,6 @@
     [data-ans="wrong"]   { border-color: var(--color-red-500, #ef4444);     background-color: color-mix(in oklab, var(--color-red-500, #ef4444) 14%, transparent); }
     [data-ans="other"]   { opacity: .5; }
 
-    /* Điện thoại (< 640px): menu chuyển xuống thanh tab đáy; chừa chỗ cho thanh tab + vùng home indicator iPhone.
-       Đang học bài (scr-player) thì ẩn thanh tab để không bấm nhầm thoát bài. (2026-11-19 [claude]) */
-    #mobile-tabbar { padding-bottom: env(safe-area-inset-bottom); }
-    #mobile-tabbar .nav-btn.font-bold .tab-ico { transform: translateY(-1px) scale(1.12); }
-    @media (max-width: 639px) {
-      body { padding-bottom: calc(4.1rem + env(safe-area-inset-bottom)); }
-      body.in-player { padding-bottom: env(safe-area-inset-bottom); }
-      body.in-player #mobile-tabbar { display: none; }
-      #toast-container { bottom: calc(4.8rem + env(safe-area-inset-bottom)); right: 12px; left: 12px; }
-    }
-
     /* Thẻ lý thuyết dạng slide (2026-12-03 [claude]): mỗi ý một slide, trượt theo hướng đi; tóm tắt có dấu ✓ bật lên. */
     .theory-stage { touch-action: pan-y; }
     /* Hình từ ví dụ ở slide mở đầu: nhún nhẹ, lệch pha bằng animation-delay */
@@ -112,71 +101,35 @@
     }
   </style>
   <link rel="stylesheet" href="./assets/daily/lesson-fx.css">
+  <link rel="stylesheet" href="./assets/daily/layout.css">
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
-  <!-- Main Top Header -->
-  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 lg:px-8 py-3">
-    <div class="max-w-7xl mx-auto flex items-center justify-between gap-4">
-      
-      <!-- Brand & Title -->
-      <div class="flex items-center gap-3 cursor-pointer" onclick="App.showScreen('scr-home')">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-600 to-teal-400 flex items-center justify-center text-white shadow-md shadow-emerald-500/20 font-black text-lg font-mono">
-          VP
-        </div>
-        <div>
-          <div class="flex items-center gap-2">
-            <h1 class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white">Phát âm &amp; TOEIC</h1>
-            <span id="app-badge" class="hidden sm:inline text-[10px] px-2 py-0.5 rounded-full font-bold bg-emerald-100 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800">Web v2.0</span>
-          </div>
-                  </div>
-      </div>
-
-      <!-- Navigation & Actions -->
-      <div class="flex items-center gap-2 sm:gap-3">
-        
-        <!-- Jars Quick Bar -->
-        <div class="hidden lg:flex items-center gap-1.5 p-1 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80" id="header-jars">
-          <!-- Rendered by JS -->
-        </div>
-
-        <!-- Lửa chuỗi (daily.js) -->
-        <div id="header-daily" class="hidden lg:flex items-center gap-1 text-[11px] px-2 py-1 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-900 text-orange-800 dark:text-orange-300" title="Chuỗi ngày"></div>
-
-        <!-- Số xu (engage.js) -->
-        <div id="header-coins" class="hidden lg:flex items-center gap-1 text-[11px] px-2 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-900 text-amber-800 dark:text-amber-300 font-bold font-mono" title="Xu">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F5B82E" stroke="#B7791F" stroke-width="1.2"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#B7791F" stroke-width="1"/></svg>
+  <!-- Thanh trên: tên, chuỗi, cấp, xu, 5 mục. Đang học bài thì ẩn (layout.css) -->
+  <header id="app-header" class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 px-3 sm:px-6 h-14 sm:h-16">
+      <button type="button" class="flex items-center gap-2.5 min-h-11 min-w-0" onclick="App.showScreen('scr-home')" aria-label="Về Hôm nay">
+        <img src="./vendor/flashcard/assets/p04/be_cau.svg" alt="" class="w-9 h-9 shrink-0">
+        <span class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">Phát âm</span>
+        <span id="app-badge" class="hidden lg:inline text-[11px] px-2 py-0.5 rounded-full font-semibold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Web v3.0</span>
+      </button>
+      <div class="flex items-center gap-1 sm:gap-2">
+        <nav class="hidden md:flex items-center gap-0.5 mr-2" aria-label="Mục chính">
+          <button data-target="scr-home" class="nav-btn whitespace-nowrap px-3.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Hôm nay</button>
+          <button data-target="scr-lessons" class="nav-btn whitespace-nowrap px-3.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Bài học</button>
+          <button data-target="scr-practice" class="nav-btn whitespace-nowrap px-3.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Luyện âm</button>
+          <button data-target="scr-study" class="nav-btn whitespace-nowrap px-3.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Ôn tập</button>
+          <button data-target="scr-settings" class="nav-btn whitespace-nowrap px-3.5 min-h-11 rounded-xl text-sm font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition">Cài đặt</button>
+        </nav>
+        <button type="button" id="header-daily" onclick="App.showScreen('scr-badges')" class="flex items-center gap-2 min-h-11 px-1.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800"></button>
+        <div id="header-coins" class="hidden sm:flex items-center gap-1 text-sm px-2 min-h-11 rounded-xl text-amber-800 dark:text-amber-300 font-bold hover:bg-slate-100 dark:hover:bg-slate-800" title="Xu">
+          <svg class="w-5 h-5" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F5B82E" stroke="#B7791F" stroke-width="1.2"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#B7791F" stroke-width="1"/></svg>
           <span data-n>0</span><span class="sr-only"> xu</span>
         </div>
-
-        <!-- Nav Buttons (màn ≥ 640px; điện thoại dùng thanh tab dưới đáy #mobile-tabbar) -->
-        <nav class="hidden sm:flex items-center gap-1">
-          <button data-target="scr-home" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-emerald-600 dark:text-emerald-400 font-bold hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Bài học
-          </button>
-          <button data-target="scr-plan" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Lộ trình
-          </button>
-          <button data-target="scr-study" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Ôn tập
-          </button>
-          <button data-target="scr-confuse" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Âm dễ nhầm
-          </button>
-          <button data-target="scr-mistakes" class="nav-btn whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition">
-            Sổ lỗi
-          </button>
-          <button data-target="scr-settings" class="nav-btn p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Cài đặt">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
-          </button>
-        </nav>
-
-        <!-- Dark Mode Toggle Button -->
-        <button id="btn-theme-toggle" class="p-2 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Đổi sáng/tối">
-          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
-          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        <button id="btn-theme-toggle" class="grid place-items-center w-11 h-11 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Đổi sáng/tối" aria-label="Đổi sáng/tối">
+          <svg class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
         </button>
-
       </div>
     </div>
   </header>
@@ -184,109 +137,89 @@
   <!-- Toast Container -->
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-  <!-- Screen 1: Home (Lộ trình 8 chương / 32 bài) -->
-  <main id="scr-home" class="app-screen max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6 flex-1">
-    
-    <!-- Top Progress Summary -->
-    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div class="space-y-1">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Lộ Trình Phát Âm &amp; TOEIC</h2>
-        <p id="home-course-meta" class="text-xs text-slate-500 dark:text-slate-400">Đang tải khóa học…</p>
-      </div>
-      <div class="w-full md:w-64 space-y-1.5">
-        <div class="flex justify-between text-xs">
-          <span class="font-semibold text-slate-600 dark:text-slate-400">Tiến độ khóa học:</span>
-          <span id="home-progress-text" class="font-bold text-emerald-600 dark:text-emerald-400">Đang tải…</span>
-        </div>
-        <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-          <div id="home-progress-bar" class="bg-emerald-500 h-full w-0 transition-[width] duration-300"></div>
-        </div>
-        <div id="home-tomorrow" class="pt-0.5"></div>
-      </div>
+  <!-- 1. Hôm nay (js/today.js) -->
+  <main id="scr-home" class="app-screen max-w-5xl w-full mx-auto p-3 sm:p-6">
+    <div class="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] items-start">
+      <div id="today-root" class="space-y-3 sm:space-y-4 min-w-0"></div>
+      <aside id="daily-home" class="space-y-3"></aside>
     </div>
-
-    <!-- Hôm nay: vòng mục tiêu, chuỗi, rương, cấp (daily.js) -->
-    <div id="daily-home" class="space-y-3"></div>
-
-    <!-- Choco + kệ huy hiệu + nút cửa hàng (js/shop.js) -->
-    <div id="shop-home"></div>
-
-    <!-- Smart Next Recommendation Banner -->
-    <div id="smart-next-banner">
-      <!-- Rendered by JS -->
-    </div>
-
-    <!-- Units Accordion List -->
-    <div class="space-y-4" id="course-units-container">
-      <!-- Rendered by JS -->
-    </div>
-
   </main>
 
-  <!-- Screen 1b: Lộ trình 10 tuần — việc hôm nay, lịch tuần, sổ điểm mock (js/plan-view.js) -->
-  <section id="scr-plan" class="app-screen hidden max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-5 flex-1">
+  <!-- 2. Bài học: nhóm -> chương -> bài (js/app.js) -->
+  <section id="scr-lessons" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-5xl">
+    <div id="lessons-root" class="space-y-3"></div>
+  </section>
+
+  <!-- 3. Luyện âm: cửa vào 4 kiểu luyện -->
+  <section id="scr-practice" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Luyện âm</h2>
+    <div id="practice-root" class="grid gap-3 sm:grid-cols-2"></div>
+  </section>
+  <section id="scr-confuse" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl">
+    <div id="confuse-root"></div>
+  </section>
+  <section id="scr-tone" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-4xl space-y-3">
+    <div class="flex items-center gap-1 min-h-11">
+      <button type="button" onclick="App.showScreen('scr-practice')" class="grid place-items-center w-11 h-11 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Quay lại"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+      <h2 class="flex-1 text-lg font-extrabold text-slate-900 dark:text-white">Ngữ điệu &amp; Nối âm</h2><span id="tone-count" class="text-sm font-semibold text-slate-500 tabular-nums"></span>
+    </div>
+    <div id="tone-root"></div>
+  </section>
+  <section id="scr-ipa" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-5xl space-y-3">
+    <div class="flex items-center gap-1 min-h-11">
+      <button type="button" onclick="App.showScreen('scr-practice')" class="grid place-items-center w-11 h-11 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Quay lại"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+      <h2 class="flex-1 text-lg font-extrabold text-slate-900 dark:text-white">Bảng khẩu hình IPA</h2><span id="ipa-count" class="text-sm font-semibold text-slate-500 tabular-nums"></span>
+    </div>
+    <div id="ipa-root"></div>
+  </section>
+
+  <!-- 4. Ôn tập: hũ nhớ + Sổ lỗi -->
+  <section id="scr-study" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Ôn tập</h2>
+    <div id="study-panel" class="space-y-3"></div>
+  </section>
+  <section id="scr-mistakes" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+    <div class="flex items-center gap-1 min-h-11">
+      <button type="button" onclick="App.showScreen('scr-study')" class="grid place-items-center w-11 h-11 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Quay lại"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+      <h2 class="flex-1 text-lg font-extrabold text-slate-900 dark:text-white">Sổ lỗi</h2><span id="mistakes-count-badge" class="text-sm font-semibold text-slate-500 tabular-nums"></span>
+    </div>
+    <div id="mistakes-list"></div>
+  </section>
+  <section id="scr-album" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-4xl space-y-3">
+    <div class="flex items-center gap-1 min-h-11">
+      <button type="button" onclick="App.showScreen('scr-study')" class="grid place-items-center w-11 h-11 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Quay lại"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+      <h2 class="flex-1 text-lg font-extrabold text-slate-900 dark:text-white">Album sticker</h2>
+    </div>
+    <div id="study-extras"></div>
+  </section>
+
+  <!-- Mục con của Cài đặt -->
+  <section id="scr-badges" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+    <div class="flex items-center gap-1 min-h-11">
+      <button type="button" onclick="App.showScreen('scr-settings')" class="grid place-items-center w-11 h-11 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Quay lại"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+      <h2 class="flex-1 text-lg font-extrabold text-slate-900 dark:text-white">Thành tích</h2>
+    </div>
+    <div id="shop-home" class="space-y-3"></div>
     <div id="plan-daily"></div>
-    <div id="plan-root" class="space-y-5"><p class="text-xs text-slate-500">Đang tải lộ trình…</p></div>
   </section>
-
-  <!-- Screen 2: Ôn Tập Toàn App -->
-  <section id="scr-study" class="app-screen hidden max-w-4xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
-    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-4 text-center">
-      <div class="w-16 h-16 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-600 mx-auto flex items-center justify-center font-bold text-2xl">
-        📦
-      </div>
-      <h2 class="text-lg font-bold text-slate-900 dark:text-white">Ôn tập theo hũ nhớ</h2>
-      <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-        Rút các thẻ đã học đến hạn hôm nay, cộng thêm một ít thẻ mới (số thẻ mới/ngày chỉnh trong Cài đặt).
-      </p>
-      <div id="study-panel" class="text-sm text-slate-600 dark:text-slate-300">Đang đếm thẻ…</div>
-      <div class="pt-4">
-        <button data-target="scr-home" class="px-5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-200 dark:hover:bg-slate-700 transition">
-          ← Quay lại Bài học
-        </button>
-      </div>
+  <section id="scr-plan" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+    <div class="flex items-center gap-1 min-h-11">
+      <button type="button" onclick="App.showScreen('scr-settings')" class="grid place-items-center w-11 h-11 -ml-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Quay lại"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7-7-7 7 7 7"/></svg></button>
+      <h2 class="flex-1 text-lg font-extrabold text-slate-900 dark:text-white">Điểm thi thử</h2>
     </div>
-    <div id="study-extras" class="space-y-6"></div>
+    <div id="plan-root" class="space-y-3"></div>
   </section>
 
-  <!-- Screen 2b: Âm dễ nhầm — quiz lặp (js/confusion-mode.js) -->
-  <section id="scr-confuse" class="app-screen hidden max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5 flex-1">
-    <div id="confuse-root" class="space-y-5"></div>
-  </section>
-
-  <!-- Screen 3: Sổ Lỗi Của Tôi -->
-  <section id="scr-mistakes" class="app-screen hidden max-w-5xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
-    <div class="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-      <div>
-        <div class="flex items-center gap-2">
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Sổ Lỗi Của Tôi</h2>
-          <span id="mistakes-count-badge" class="text-xs font-bold px-2 py-0.5 rounded-full bg-red-100 dark:bg-red-950 text-red-700 dark:text-red-300">0 lỗi</span>
-        </div>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tự động bắt mọi từ và quy tắc bạn trả lời sai trong Game & Quiz để ôn lại.</p>
-      </div>
-
-      <button id="btn-export-mistakes-csv" class="px-4 py-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900 transition flex items-center gap-2">
-        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-        <span>Xuất CSV (để dán vào Excel)</span>
-      </button>
+  <!-- 5. Cài đặt: nhóm thu gọn, mỗi lần mở một nhóm -->
+  <section id="scr-settings" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-2xl space-y-3">
+    <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Cài đặt</h2>
+    <div class="set-card">
+      <button type="button" data-target="scr-badges" class="set-link"><span>Thành tích</span><span class="text-slate-400" aria-hidden="true">›</span></button>
+      <button type="button" onclick="Shop.open()" class="set-link"><span>Cửa hàng</span><span class="text-slate-400" aria-hidden="true">›</span></button>
+      <button type="button" data-target="scr-plan" class="set-link"><span>Điểm thi thử</span><span class="text-slate-400" aria-hidden="true">›</span></button>
     </div>
-
-    <div class="space-y-3" id="mistakes-list">
-      <!-- Rendered by JS -->
-    </div>
-  </section>
-
-  <!-- Screen 4: Cài Đặt & Sao Lưu -->
-  <section id="scr-settings" class="app-screen hidden max-w-3xl w-full mx-auto p-4 sm:p-6 space-y-6 flex-1">
-    <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm space-y-6">
-      <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
-        <h2 class="text-base sm:text-lg font-extrabold text-slate-900 dark:text-white">Cài Đặt & Dữ Liệu</h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Tùy chỉnh giọng đọc, tốc độ và sao lưu an toàn tiến độ học trên máy.</p>
-      </div>
-
-      <!-- Âm thanh & TTS -->
-      <div class="space-y-4">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Giọng đọc & Phát âm</h3>
+    <div class="set-card">
+      <details name="settings" class="set-group"><summary>Giọng đọc</summary><div class="p-4 pt-1 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2">
             <label for="setting-rate" class="text-xs font-semibold block text-slate-700 dark:text-slate-300">Tốc độ phát âm:</label>
@@ -294,17 +227,17 @@
               <input type="range" id="setting-rate" aria-describedby="setting-rate-val" min="0.6" max="1.3" step="0.05" value="0.9" class="w-full accent-emerald-600">
               <span id="setting-rate-val" class="text-xs font-mono font-bold w-12 text-right">0.9x</span>
             </div>
-            <p class="text-[11px] text-slate-400">Tốc độ 0.8x - 0.9x giúp nghe rõ các điểm nối âm và âm chặn.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Tốc độ 0.8x - 0.9x giúp nghe rõ các điểm nối âm và âm chặn.</p>
           </div>
 
           <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 flex flex-col justify-between gap-3">
             <div class="space-y-1.5">
               <label for="setting-voice" class="text-xs font-semibold block text-slate-700 dark:text-slate-300">Giọng máy (en-US):</label>
-              <select id="setting-voice" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"></select>
-              <p class="text-[11px] text-slate-400">Nên chọn giọng có chữ <b>Natural/Online</b> hoặc <b>Google</b>. Tránh David/Zira (đọc từ đơn sai, vd town, tale).</p>
+              <select id="setting-voice" class="w-full px-2 min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs"></select>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Nên chọn giọng có chữ <b>Natural/Online</b> hoặc <b>Google</b>. Tránh David/Zira (đọc từ đơn sai, vd town, tale).</p>
             </div>
             <div class="flex gap-2">
-              <button id="btn-test-voice" class="flex-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition">
+              <button id="btn-test-voice" class="flex-1 px-3 min-h-11 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs shadow-sm transition">
                 🔊 Thử: town · tale
               </button>
             </div>
@@ -312,11 +245,11 @@
 
           <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2">
             <label for="setting-audio-source" class="text-xs font-semibold block text-slate-700 dark:text-slate-300">Nguồn âm cho từ đơn:</label>
-            <select id="setting-audio-source" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
+            <select id="setting-audio-source" class="w-full px-2 min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs">
               <option value="human">Giọng người thật (từ điển, cần mạng) — khuyên dùng</option>
               <option value="machine">Chỉ giọng máy</option>
             </select>
-            <p class="text-[11px] text-slate-400">Từ đơn lấy file ghi âm giọng Mỹ (Google Dictionary/Oxford, dự phòng dictionaryapi.dev); không có hoặc mất mạng thì tự dùng giọng máy. Câu/cụm và từ đồng tự khác âm (live, read, record…) luôn dùng giọng máy.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Từ đơn lấy file ghi âm giọng Mỹ (Google Dictionary/Oxford, dự phòng dictionaryapi.dev); không có hoặc mất mạng thì tự dùng giọng máy. Câu/cụm và từ đồng tự khác âm (live, read, record…) luôn dùng giọng máy.</p>
           </div>
 
           <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2">
@@ -324,38 +257,35 @@
               <input type="checkbox" id="setting-hover-speak" class="accent-emerald-600" checked>
               Rê chuột vào thẻ là tự phát âm
             </label>
-            <p class="text-[11px] text-slate-400">Áp dụng cho thẻ ví dụ lý thuyết, flashcard, lựa chọn cặp tối thiểu và chế độ Âm dễ nhầm.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Áp dụng cho thẻ ví dụ lý thuyết, flashcard, lựa chọn cặp tối thiểu và chế độ Âm dễ nhầm.</p>
           </div>
         </div>
-      </div>
-
-      <!-- Thẻ mới mỗi ngày -->
+      
+      </div></details>
+      <details name="settings" class="set-group"><summary>Mục tiêu và nhắc học</summary><div class="p-4 pt-1 space-y-4">
+      <div id="daily-settings"></div>
       <div class="space-y-2">
         <label for="setting-cards-day" class="text-xs font-semibold block text-slate-700 dark:text-slate-300">Số thẻ từ mới tối đa mỗi ngày:</label>
         <input type="number" id="setting-cards-day" inputmode="numeric" min="5" max="50" value="15" class="w-32 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs font-semibold">
-        <p class="text-[11px] text-slate-400">Giới hạn để tránh quá tải cơ miệng và đảm bảo lặp lại hiệu quả.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Giới hạn để tránh quá tải cơ miệng và đảm bảo lặp lại hiệu quả.</p>
       </div>
 
-      <!-- Âm thanh + nhắc học (engage.js) -->
-      <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+      <div class="space-y-3">
         <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer">
           <input type="checkbox" id="setting-sfx" class="accent-emerald-600">
           Âm thanh hiệu ứng (đúng/sai, lên hũ, xu)
         </label>
         <div class="flex flex-wrap items-center gap-2">
           <label for="setting-remind-time" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Nhắc ôn mỗi ngày lúc</label>
-          <input type="time" id="setting-remind-time" value="20:00" class="px-2 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono">
-          <button id="btn-download-ics" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition">Tải lịch nhắc (.ics)</button>
+          <input type="time" id="setting-remind-time" value="20:00" class="px-2 min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-xs font-mono">
+          <button id="btn-download-ics" class="px-3 min-h-11 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-200 dark:border-slate-700 transition">Tải lịch nhắc (.ics)</button>
         </div>
-        <p class="text-[11px] text-slate-400">Mở file .ics để thêm lời nhắc lặp hằng ngày vào lịch của điện thoại/máy tính. Số thẻ đến hạn cũng hiện trên tiêu đề tab.</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Mở file .ics để thêm lời nhắc lặp hằng ngày vào lịch của điện thoại/máy tính. Số thẻ đến hạn cũng hiện trên tiêu đề tab.</p>
       </div>
 
-      <!-- Mục tiêu ngày + chế độ nghỉ (daily.js) -->
-      <div id="daily-settings"></div>
 
-      <!-- Sao lưu & Phục hồi -->
-      <div class="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Quản lý Tiến độ (LocalStorage: pa:thinh)</h3>
+      </div></details>
+      <details name="settings" class="set-group"><summary>Sao lưu</summary><div class="p-4 pt-1 space-y-4">
         <div class="flex flex-wrap gap-3">
           <button id="btn-export-json" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition border border-slate-200 dark:border-slate-700 flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -372,69 +302,44 @@
             Đặt lại từ đầu
           </button>
         </div>
-      </div>
-
-      <!-- Nguồn hình (giấy phép yêu cầu ghi công) -->
-      <p class="text-[11px] text-slate-400 border-t border-slate-100 dark:border-slate-800 pt-3">
+      
+      </div></details>
+      <details name="settings" class="set-group"><summary>Nguồn hình và âm</summary><div class="p-4 pt-1 space-y-4">
+      <p class="text-xs text-slate-500 dark:text-slate-400">
         Hình minh hoạ: bộ G03 tự vẽ · <a class="underline" href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> (Microsoft, MIT) ·
         <a class="underline" href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Noto Emoji</a> (Google, Apache-2.0) ·
         <a class="underline" href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (Google, CC BY 4.0).
       </p>
 
+      <p class="text-xs text-slate-500 dark:text-slate-400">Âm mẫu trong bảng IPA: <a class="underline" href="https://commons.wikimedia.org/wiki/Category:General_phonetics" target="_blank" rel="noopener">Wikimedia Commons</a> (CC BY-SA 3.0; Peter Isotalo, Erutuon, Denelson83 và cộng sự).</p>
+      </div></details>
     </div>
   </section>
 
-  <!-- Screen 5: Lesson Player (Trình phát bài học đa bước) -->
-  <section id="scr-player" class="app-screen hidden max-w-4xl w-full mx-auto p-3 sm:p-6 space-y-4 flex-1">
-    
-    <!-- Player Top Bar -->
-    <div class="bg-white dark:bg-slate-900 p-2.5 sm:p-4 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center justify-between gap-3">
-      <div class="flex items-center gap-2 sm:gap-3 min-w-0">
-        <button onclick="App.showScreen('scr-home')" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Thoát về lộ trình">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
-        </button>
-        <div class="min-w-0">
-          <div class="flex items-center gap-2 min-w-0">
-            <span id="player-lesson-badge" class="hidden sm:inline shrink-0 text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">U4L1</span>
-            <h2 id="player-lesson-title" class="text-sm sm:text-base font-extrabold text-slate-900 dark:text-white line-clamp-2">Đuôi -ed: /t/ /d/ /ɪd/</h2>
-          </div>
+  <!-- Màn học: thanh bước + một bước vừa một màn hình -->
+  <section id="scr-player" class="app-screen hidden w-full max-w-4xl mx-auto">
+    <div id="player-bar" class="flex items-center gap-2 px-2 sm:px-4">
+      <button type="button" onclick="App.leaveLesson()" class="grid place-items-center w-11 h-11 shrink-0 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" title="Thoát, lần sau học tiếp từ bước này" aria-label="Thoát bài">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-baseline justify-between gap-3">
+          <h2 id="player-lesson-title" class="text-sm font-bold text-slate-700 dark:text-slate-200 truncate"></h2>
+          <span id="player-step-progress" class="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums"></span>
         </div>
-      </div>
-
-      <div class="flex items-center gap-3">
-        <!-- Step Progress Bar -->
-        <div class="flex flex-col items-end gap-1 w-16 sm:w-32 shrink-0">
-          <span id="player-step-progress" class="text-[11px] font-bold text-slate-500 font-mono whitespace-nowrap">Bước 1/6</span>
-          <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-            <div id="player-step-bar" class="bg-emerald-500 h-full w-1/6 transition-[width] duration-300"></div>
-          </div>
-        </div>
-
+        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 mt-1 rounded-full overflow-hidden"><div id="player-step-bar" class="bg-emerald-500 h-full w-0 transition-[width] duration-300"></div></div>
       </div>
     </div>
-
-    <!-- Active Step Content Area -->
-    <div id="player-step-content" class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm min-h-[60dvh] sm:min-h-[460px] flex flex-col justify-center">
-      <!-- Rendered dynamically by LessonPlayer -->
-    </div>
-
+    <div id="player-step-content" class="bg-white dark:bg-slate-900 sm:rounded-2xl sm:border border-slate-200 dark:border-slate-800"></div>
   </section>
 
-  <!-- Footer -->
-  <footer class="hidden sm:block mt-auto py-5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-center text-xs text-slate-400">
-    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-2">
-      <p>App Phát Âm &amp; TOEIC · Khóa Vspeak + Ngữ pháp · Nghe · Shadowing</p>
-    </div>
-  </footer>
-
-  <!-- Thanh tab đáy cho điện thoại (ẩn từ 640px trở lên). Dùng chung class nav-btn + data-target với menu trên. -->
-  <nav id="mobile-tabbar" class="sm:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-6 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800">
-    <button data-target="scr-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🏠</span><span>Bài học</span></button>
-    <button data-target="scr-plan" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🗓️</span><span>Lộ trình</span></button>
-    <button data-target="scr-study" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">🔁</span><span>Ôn tập</span></button>
-    <button data-target="scr-confuse" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">👂</span><span class="whitespace-nowrap tracking-tight">Âm dễ nhầm</span></button>
-    <button data-target="scr-mistakes" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">📒</span><span>Sổ lỗi</span></button>
-    <button data-target="scr-settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 pt-2 pb-1.5 text-[11px] text-slate-500 dark:text-slate-400"><span class="tab-ico text-lg leading-none transition-transform">⚙️</span><span>Cài đặt</span></button>
+  <!-- Thanh tab đáy (< 768px), cùng nav-btn + data-target với menu trên -->
+  <nav id="mobile-tabbar" class="md:hidden fixed bottom-0 inset-x-0 z-40 grid grid-cols-5 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800" aria-label="Mục chính">
+    <button data-target="scr-home" class="nav-btn flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px]"><svg class="tab-ico w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5M5.5 10v9.5h13V10"/><path d="M9.5 15.5l2 2 3.5-4"/></svg><span>Hôm nay</span></button>
+    <button data-target="scr-lessons" class="nav-btn flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px]"><svg class="tab-ico w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-1.5H4zM20 5.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-1.5h6z"/></svg><span>Bài học</span></button>
+    <button data-target="scr-practice" class="nav-btn flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px]"><svg class="tab-ico w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg><span>Luyện âm</span></button>
+    <button data-target="scr-study" class="nav-btn flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px]"><svg class="tab-ico w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5"/></svg><span>Ôn tập</span></button>
+    <button data-target="scr-settings" class="nav-btn flex flex-col items-center justify-center gap-0.5 min-h-14 text-[11px]"><svg class="tab-ico w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg><span>Cài đặt</span></button>
   </nav>
 
   <!-- App Core Scripts -->
@@ -456,6 +361,7 @@
   <script src="./js/games/toeic-games.js"></script>
   <script src="./js/games/toeic-exam.js"></script>
   <script src="./vendor/flashcard/ipa-mouth.js"></script>
+  <script src="./vendor/flashcard/tone-core.js"></script>
   <script src="./js/mouth-rig.js"></script>
   <script src="./js/speech-fx.js"></script>
   <script src="./js/motion-fx.js"></script>
@@ -465,10 +371,15 @@
   <script src="./js/album.js"></script>
   <script src="./js/games/sprint.js"></script>
   <script src="./js/storage.js"></script>
+  <script src="./js/progress.js"></script>
   <script src="./js/plan-view.js"></script>
   <script src="./js/daily.js"></script>
   <script src="./js/shop.js"></script>
   <script src="./js/random-lesson.js"></script>
+  <script src="./js/today.js"></script>
+  <script src="./js/mistake-drill.js"></script>
+  <script src="./js/tone-view.js"></script>
+  <script src="./js/ipa-view.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/bridge.js"></script>
 </body>

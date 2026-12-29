@@ -2,10 +2,10 @@
 // C9  Ví xu + cửa hàng đồ trang trí: chủ đề màu nhấn, khung kệ hũ, kiểu lửa. Giá 100–400 xu. Chỉ đồ trang trí,
 //     không rương bán, không đếm ngược. Sở hữu/đang dùng ở localStorage `shared:owned` (đọc → gộp → ghi, chung với flashcard).
 //     Xu tiêu từ ví riêng của app này (AppStorage state.coins) qua getState + saveState.
-// C16 Kệ huy hiệu ở Home (`shared:badges`, ảnh G07 ./assets/daily/badge_<id>.svg, thiếu ảnh → vòng tròn tô màu hạng).
+// C16 Huy hiệu ở màn Thành tích (`shared:badges`, ảnh G07 ./assets/daily/badge_<id>.svg, thiếu ảnh → vòng tròn tô màu hạng).
 //     Tự xét + trao: first_day, streak_7/30/100, gold_10/50/100, return, chest_7, mock_pr. Các huy hiệu sprint_pb, ipa_*,
 //     album_* do module C/D trao qua Shared.award — ở đây chỉ hiển thị.
-//     Choco: Home (idle / happy khi hôm nay đã đạt mục tiêu) và màn kết quả (happy đạt / sad chưa đạt). Không bao giờ ở slide bài.
+//     Nhân vật: window.Mascot (ux-helpers.js, bộ cầu lông P04).
 // Không đổi luật chấm điểm, không đụng mem-core. Mọi truy cập localStorage bọc try/catch.
 (function () {
   'use strict';
@@ -31,7 +31,6 @@
     `<img src="${src}" alt="" class="${cls}" loading="lazy" onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display=''">` +
     `<span style="display:none" class="contents">${fb}</span>`;
   const DAILY = './assets/daily/';
-  const CHOCO = './vendor/flashcard/assets/';
 
   // ---------- CSS: chủ đề, khung hũ, lửa, animation (≤ 600 ms, tắt khi giảm chuyển động) ----------
   // Chủ đề: đổi biến --color-emerald-* của Tailwind v4 (+ --primary/--ring của basecoat) → mọi màu nhấn đổi theo, dark mode giữ nguyên.
@@ -51,13 +50,9 @@
   const CSS = `
 ${Object.keys(PAL).map(themeCss).join('\n')}
 html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-color:color-mix(in oklab,#10b981 14%,transparent)}
-/* Khung kệ hũ: viền vẽ bằng CSS (luôn có) + ảnh G04 nhỏ ở góc (thiếu ảnh thì thôi) */
-.pa-jf-wood #header-jars,.pa-jf-wood [data-engage-shelf],.pa-jf-wood[data-jar-frame]{position:relative;border:3px double #8b5e34 !important;border-radius:14px;box-shadow:inset 0 0 0 1px #c89b6d}
-.pa-jf-star #header-jars,.pa-jf-star [data-engage-shelf],.pa-jf-star[data-jar-frame]{position:relative;border:2px dashed #e0a526 !important;border-radius:14px;box-shadow:0 0 0 2px rgba(245,184,46,.25)}
-.pa-jf-wood #header-jars::before,.pa-jf-wood [data-engage-shelf]::before,.pa-jf-wood[data-jar-frame]::before,
-.pa-jf-star #header-jars::before,.pa-jf-star [data-engage-shelf]::before,.pa-jf-star[data-jar-frame]::before{content:"";position:absolute;top:-9px;left:-9px;width:16px;height:16px;background:center/contain no-repeat;pointer-events:none}
-.pa-jf-wood #header-jars::before,.pa-jf-wood [data-engage-shelf]::before,.pa-jf-wood[data-jar-frame]::before{background-image:url(${DAILY}jar_frame_wood.svg)}
-.pa-jf-star #header-jars::before,.pa-jf-star [data-engage-shelf]::before,.pa-jf-star[data-jar-frame]::before{background-image:url(${DAILY}jar_frame_star.svg)}
+/* Khung kệ hũ: chỉ viền CSS (ảnh khung 120×172 thu về 16px trông như ô vuông lỗi nên đã bỏ) */
+.pa-jf-wood [data-engage-shelf],.pa-jf-wood[data-jar-frame]{position:relative;border:3px double #8b5e34 !important;border-radius:14px;box-shadow:inset 0 0 0 1px #c89b6d}
+.pa-jf-star [data-engage-shelf],.pa-jf-star[data-jar-frame]{position:relative;border:2px dashed #e0a526 !important;border-radius:14px;box-shadow:0 0 0 2px rgba(245,184,46,.25)}
 /* Kiểu lửa: module A gắn data-flame lên ảnh lửa ở Home */
 .pa-fl-blue [data-flame]{filter:hue-rotate(185deg) saturate(1.3)}
 .pa-fl-violet [data-flame]{filter:hue-rotate(245deg) saturate(1.2)}
@@ -67,9 +62,7 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
 #shop-dialog{margin:auto;inset:0}
 #shop-dialog::backdrop{background:rgba(15,23,42,.55)}
 @media (prefers-reduced-motion: no-preference){
-  @keyframes shop-choco-up{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-  .shop-choco{animation:shop-choco-up 300ms ease-out both}
-  @keyframes shop-badge-stamp{0%{transform:scale(1.5);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
+  @keyframes shop-badge-stamp{0%{transform:scale(1.25);opacity:0}60%{transform:scale(.92);opacity:1}100%{transform:scale(1)}}
   .shop-stamp{animation:shop-badge-stamp 350ms ease-out both}
 }`;
   function injectCss() {
@@ -165,7 +158,7 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
     const trying = preview[it.slot] === it.id;
     const owned = have.includes(it.id);
     const short = Math.max(0, it.price - coins());
-    const base = 'px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition whitespace-nowrap';
+    const base = 'px-3 min-h-11 rounded-lg text-sm font-bold transition whitespace-nowrap';
     let act;
     if (owned) {
       act = using
@@ -179,7 +172,7 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
     return `
       <div class="flex items-center gap-3 p-2 rounded-xl border ${using ? 'border-emerald-400' : 'border-slate-200 dark:border-slate-800'}">
         <span class="w-14 h-9 flex items-center justify-center shrink-0">${itemArt(it)}</span>
-        <span class="flex-1 text-xs font-semibold text-slate-800 dark:text-slate-100">${esc(it.name)}</span>
+        <span class="flex-1 text-sm font-semibold text-slate-800 dark:text-slate-100">${esc(it.name)}</span>
         <button data-act="try" data-id="${it.id}" class="${base} ${trying ? 'bg-slate-200 dark:bg-slate-700' : 'text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800'}" title="Xem thử, đóng cửa hàng là trả lại">Thử</button>
         ${act}
       </div>`;
@@ -192,18 +185,18 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
         <span class="flex items-center gap-1 text-xs font-bold font-mono px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300" title="Xu kiếm từ bài học, ôn thẻ và rương ngày">
           ${coinSvg()}<span>${coins()}</span>
         </span>
-        <button data-act="close" class="ml-auto p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
+        <button data-act="close" class="ml-auto grid place-items-center w-11 h-11 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
       <div class="space-y-4 max-h-[65vh] overflow-y-auto pr-1">
         ${SLOTS.map(([slot, label]) => `
           <section class="space-y-1.5">
-            <h4 class="text-[11px] font-bold uppercase tracking-wider text-slate-400">${label}</h4>
+            <h4 class="text-sm font-semibold text-slate-600 dark:text-slate-300">${label}</h4>
             ${ITEMS.filter(i => i.slot === slot).map(i => itemRow(i, equipped, owned)).join('')}
           </section>`).join('')}
       </div>
-      <p class="mt-3 text-[10px] text-slate-400">Chỉ đồ trang trí, không ảnh hưởng điểm học.</p>`;
+      <p class="mt-3 text-sm text-slate-500 dark:text-slate-400">Chỉ đồ trang trí, không ảnh hưởng điểm học.</p>`;
   }
   const coinSvg = () => `<svg class="w-3.5 h-3.5" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#F5B82E" stroke="#B7791F" stroke-width="1.2"/><circle cx="8" cy="8" r="4.2" fill="none" stroke="#B7791F" stroke-width="1"/></svg>`;
 
@@ -349,7 +342,7 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
   }
   function mockIsPr() {
     try {
-      const mocks = (window.AppStorage.getPlanState().mocks || []).filter(m => m && m.total);
+      const mocks = (window.AppStorage.getPlanState().mocks || []).map(m => ({ total: (Number(m && m.l) || 0) + (Number(m && m.r) || 0) })).filter(m => m.total); // điểm lưu là l + r, không có total
       if (mocks.length < 2) return false;
       const last = mocks[mocks.length - 1];   // storage giữ mocks theo ngày tăng dần
       const best = Math.max(...mocks.map(m => m.total));
@@ -372,58 +365,36 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
   }
 
   function badgeHtml(b, earned, fresh) {
-    const tip = earned ? `${b.name} · ${earned}` : `${b.name}: ${b.how}`;
+    const tip = earned ? `${b.name}, đạt ngày ${earned}` : `${b.name}: ${b.how}`;
     const fb = `<span class="block w-full h-full rounded-full border-[3px] bg-white dark:bg-slate-800" style="border-color:${TIER_COLOR[b.tier]}"></span>`;
-    return `<span class="relative block shrink-0 w-9 h-9 ${earned ? '' : 'shop-badge-off'} ${fresh ? 'shop-stamp' : ''}" title="${esc(tip)}" role="img" aria-label="${esc(tip)}">
-      ${earned
-        ? imgFb(`${DAILY}badge_${b.id}.svg`, 'w-9 h-9 object-contain', fb)
-        : `<span class="block w-full h-full rounded-full border-2 border-dashed border-slate-400 dark:border-slate-500"></span>`}
-    </span>`;
+    return `<button type="button" data-badge="${b.id}" class="flex flex-col items-center gap-1 p-1 rounded-xl min-w-0 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="${esc(tip)}" title="${esc(tip)}">
+      <span class="block w-12 h-14 ${earned ? '' : 'shop-badge-off'} ${fresh ? 'shop-stamp' : ''}">${imgFb(`${DAILY}badge_${b.id}.svg`, 'w-12 h-14 object-contain', fb)}</span>
+      <span class="text-xs leading-tight text-center ${earned ? 'font-semibold text-slate-800 dark:text-slate-100' : 'text-slate-500 dark:text-slate-400'}">${esc(b.name)}</span></button>`;
   }
 
-  // ---------- Choco ----------
-  /** Choco nhỏ cho màn kết quả (bài / ôn thẻ). ok=true → vui, false → buồn; hoặc truyền tên tư thế
-   *  ('idle'|'happy'|'sad'|'surprised'). Không dùng trong slide bài. */
-  function chocoHtml(ok, cls) {
-    const pose = 'choco_' + (typeof ok === 'string' ? ok : ok ? 'happy' : 'sad');
-    return `<img src="${CHOCO}${pose}.svg" alt="" class="shop-choco ${cls || 'w-12 h-14 mx-auto'} object-contain pointer-events-none select-none" onerror="this.remove()">`;
-  }
-
-  // ---------- Home: Choco + kệ huy hiệu + nút cửa hàng ----------
-  function homeBox() {
-    let box = document.getElementById('shop-home');
-    if (box) return box;
-    const anchor = document.getElementById('smart-next-banner');
-    if (!anchor || !anchor.parentNode) return null;
-    box = document.createElement('div');
-    box.id = 'shop-home';
-    anchor.parentNode.insertBefore(box, anchor.nextSibling);
-    return box;
-  }
+  // ---------- Màn Thành tích (scr-badges): huy hiệu xuống dòng, không cuộn ngang nên không bị cắt ----------
   function renderHome() {
     injectCss();
     applyEquipped();
-    const box = homeBox();
-    if (!box) return;
     const fresh = checkAwards();
+    const box = document.getElementById('shop-home');
+    if (!box) return;
     const m = badgesMap();
     const n = BADGES.filter(b => m[b.id]).length;
-    const active = dayActive(dayKey());
     box.innerHTML = `
-      <div class="bg-white dark:bg-slate-900 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-3">
-        ${chocoHtml(active ? 'happy' : 'idle', 'w-12 h-14 shrink-0')}
-        <div class="flex-1 min-w-0 space-y-1.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-slate-700 dark:text-slate-200" title="Rê chuột lên huy hiệu để xem cách đạt">Huy hiệu <span class="font-mono text-slate-400">${n}/${BADGES.length}</span></span>
-            <button type="button" data-shop-open class="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 text-[11px] font-bold hover:bg-amber-100 dark:hover:bg-amber-900/60 transition" title="Cửa hàng đồ trang trí">
-              ${coinSvg()}<span data-shop-coins class="font-mono">${coins()}</span><span class="font-sans">· Cửa hàng</span>
-            </button>
-          </div>
-          <div class="flex gap-1.5 overflow-x-auto pb-0.5">${BADGES.map(b => badgeHtml(b, m[b.id], fresh.includes(b.id))).join('')}</div>
+      <section class="card-x p-3 sm:p-4 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="font-extrabold text-slate-900 dark:text-white">Huy hiệu <span class="font-semibold text-slate-500 dark:text-slate-400 tabular-nums">${n}/${BADGES.length}</span></h3>
+          <button type="button" data-shop-open class="btn-sub">${coinSvg()}<span data-shop-coins class="tabular-nums">${coins()}</span> Cửa hàng</button>
         </div>
-      </div>`;
-    const btn = box.querySelector('[data-shop-open]');
-    if (btn) btn.addEventListener('click', open);
+        <div class="grid grid-cols-5 gap-1" data-badges>${BADGES.map(b => badgeHtml(b, m[b.id], fresh.includes(b.id))).join('')}</div>
+        <p class="min-h-5 text-sm text-center text-slate-600 dark:text-slate-300" data-badge-tip aria-live="polite">Chạm huy hiệu để xem cách đạt</p>
+      </section>`;
+    box.querySelector('[data-shop-open]').addEventListener('click', open);
+    box.querySelector('[data-badges]').addEventListener('click', e => {
+      const b = e.target.closest('[data-badge]');
+      if (b) box.querySelector('[data-badge-tip]').textContent = b.title;
+    });
   }
   function refreshHomeCoins() {
     const el = document.querySelector('#shop-home [data-shop-coins]');
@@ -459,7 +430,7 @@ html[class*="pa-acc-"] [data-ans="correct"]{border-color:#10b981;background-colo
 
   window.Shop = {
     ITEMS, BADGES,
-    open, close, renderHome, chocoHtml, checkAwards,
+    open, close, renderHome, checkAwards,
     spendCoins, grant, notOwned, equip, applyEquipped,
     noteChest, award,
   };

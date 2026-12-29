@@ -31,7 +31,7 @@
           <div class="flex items-center justify-between px-2">
             <div class="flex items-center gap-2">
               <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 font-mono">
-                ARCADE 3-LANES
+                Lái tàu
               </span>
               <span id="ship-question-index" class="text-xs font-bold text-slate-500 font-mono">1/10</span>
             </div>
@@ -79,7 +79,7 @@
                 <span id="ship-target-word" class="text-2xl sm:text-3xl font-black text-white font-mono tracking-wide">
                   ---
                 </span>
-                <button id="ship-btn-tts" class="p-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition shadow" title="Nghe từ">
+                <button id="ship-btn-tts" class="grid place-items-center w-11 h-11 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white transition shadow" title="Nghe từ">
                   <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
                 </button>
               </div>
@@ -135,6 +135,7 @@
 
     bindControls() {
       this.keyHandler = (e) => {
+        if (!document.getElementById('ship-btn-tts')) { window.removeEventListener('keydown', this.keyHandler); return; } // đã rời trò
         if (this.isAnswering) return;
         if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') {
           this.moveLane(-1);
@@ -171,7 +172,7 @@
 
       const item = this.items[index];
       const qIdx = document.getElementById('ship-question-index');
-      if (qIdx) qIdx.innerText = `${index + 1}/${this.items.length}`;
+      if (qIdx) qIdx.innerText = `Còn ${this.items.length - index} từ`;
 
       const wordEl = document.getElementById('ship-target-word');
       if (wordEl) wordEl.innerText = item.w;

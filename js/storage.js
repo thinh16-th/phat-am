@@ -132,8 +132,15 @@
     state.lessons[lessonId] = {
       completed: true,
       score: score,
-      passedAt: new Date().toISOString().slice(0, 10)
+      passedAt: new Date().toLocaleDateString('sv-SE') // ngày địa phương, khớp shared:done
     };
+    saveState();
+  }
+
+  /** Bài đang học dở: { id, step, total } hoặc null khi đã xong. Chỉ lưu mã bài + số bước. */
+  function setResume(r) {
+    if (!state) loadState();
+    if (r) state.resume = { id: r.id, step: r.step, total: r.total }; else delete state.resume;
     saveState();
   }
 
@@ -158,18 +165,45 @@
     saveState();
   }
 
+  // Dữ liệu dùng chung với flashcard đi kèm file sao lưu; khi nhập chỉ GỘP, không đè phần đang có trên máy
+  const SHARED = ['shared:days', 'shared:goal', 'shared:streak', 'shared:chest', 'shared:chestLog', 'shared:badges', 'shared:owned', 'shared:done'];
+  const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+  function readLs(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  /** Gộp sâu: số lấy lớn hơn, khoá thiếu thì thêm, còn lại giữ bản đang có. */
+  function mergeKeep(cur, add) {
+    if (cur == null) return add;
+    if (typeof cur === 'number' && typeof add === 'number') return Math.max(cur, add);
+    if (isObj(cur) && isObj(add)) { const o = Object.assign({}, cur); Object.keys(add).forEach(k => { o[k] = mergeKeep(cur[k], add[k]); }); return o; }
+    return cur;
+  }
+
   function exportJSON() {
     if (!state) loadState();
-    return JSON.stringify(state, null, 2);
+    const shared = {};
+    SHARED.forEach(k => { const v = readLs(k); if (v != null) shared[k] = v; });
+    return JSON.stringify(Object.assign({}, state, { _shared: shared }), null, 2);
   }
 
   function importJSON(jsonStr) {
     try {
       const parsed = JSON.parse(jsonStr);
-      if (!parsed || typeof parsed !== 'object') throw new Error('Dữ liệu JSON không hợp lệ');
+      // Phải đúng là file sao lưu của app này, nếu không sẽ xoá sạch tiến độ
+      if (!isObj(parsed) || !isObj(parsed.lessons) || !(isObj(parsed.cards) || isObj(parsed.settings))) throw new Error('đây không phải file sao lưu của app Phát âm');
+      const shared = isObj(parsed._shared) ? parsed._shared : {};
+      delete parsed._shared;
+      if (!isObj(parsed.cards)) parsed.cards = {};
+      if (!Array.isArray(parsed.mistakes)) parsed.mistakes = [];
       state = Object.assign({}, DEFAULT_STATE, parsed);
+      state.settings = Object.assign({}, DEFAULT_STATE.settings, isObj(parsed.settings) ? parsed.settings : {});
       normalizePlan();
-      saveState();
+      if (!saveState()) throw new Error('máy hết chỗ lưu');
+      SHARED.forEach(k => {
+        if (!isObj(shared[k])) return;
+        const cur = readLs(k);
+        // Chuỗi, mục tiêu, rương là một khối: chỉ lấy khi máy chưa có
+        const v = isObj(cur) && ['shared:streak', 'shared:goal', 'shared:chest'].includes(k) ? cur : mergeKeep(cur, shared[k]);
+        try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* đầy bộ nhớ */ }
+      });
       return { success: true, countLessons: Object.keys(state.lessons).length };
     } catch (e) {
       return { success: false, error: e.message };
@@ -244,6 +278,7 @@
     markLessonComplete,
     completeLesson: markLessonComplete,
     isLessonCompleted,
+    setResume,
     addMistake,
     addCoins,
     saveCard,

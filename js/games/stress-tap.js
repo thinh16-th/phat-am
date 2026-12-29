@@ -36,8 +36,8 @@
       this.container.innerHTML = `
         <div class="stress-tap-wrapper max-w-xl w-full mx-auto p-4 sm:p-6 space-y-6 select-none animate-in fade-in duration-200">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 font-mono">STRESS TAP</span>
-            <span id="stress-progress" class="text-xs font-mono font-bold text-slate-500">1/${this.items.length}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 font-mono">Trọng âm</span>
+            <span id="stress-progress" class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums"></span>
           </div>
           <div class="text-center space-y-3">
             <h3 class="text-base font-extrabold text-slate-900 dark:text-white">${this.prompt}</h3>
@@ -73,7 +73,7 @@
       const multi = toSet(q.a).size > 1;
       const isSentence = (q.syl || []).length > 0 && (q.w || '').trim().split(/\s+/).length === (q.syl || []).length && (q.syl || []).length > 1 && /\s/.test(q.w || '');
 
-      document.getElementById('stress-progress').innerText = `${index + 1}/${this.items.length}`;
+      document.getElementById('stress-progress').innerText = `Còn ${this.items.length - index} từ`;
       const audioBtn = document.getElementById('stress-btn-audio');
       audioBtn.onclick = () => this.speak(q);
       setTimeout(() => this.speak(q), 150);

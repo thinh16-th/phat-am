@@ -169,11 +169,11 @@
   }
 
   function shellHtml() {
-    const chips = FILTERS.map(f => `<button type="button" class="rl-chip px-3 py-1.5 rounded-full border border-slate-300 dark:border-slate-700 text-xs font-semibold transition" data-act="filter" data-f="${f.id}" aria-pressed="${state.f === f.id}">${f.label}</button>`).join('');
+    const chips = FILTERS.map(f => `<button type="button" class="rl-chip px-4 min-h-11 rounded-full border border-slate-300 dark:border-slate-700 text-sm font-semibold transition" data-act="filter" data-f="${f.id}" aria-pressed="${state.f === f.id}">${f.label}</button>`).join('');
     return `
       <div class="flex items-center justify-between gap-2">
         <h2 id="rl-head" class="text-sm font-extrabold flex items-center gap-2 text-emerald-700 dark:text-emerald-300">${diceSvg('w-5 h-5')}<span>Bài ngẫu nhiên</span></h2>
-        <button type="button" data-act="close" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
+        <button type="button" data-act="close" class="grid place-items-center w-11 h-11 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" aria-label="Đóng">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path stroke-linecap="round" d="M6 6l12 12M18 6L6 18"/></svg>
         </button>
       </div>
@@ -181,8 +181,8 @@
       <div id="rl-stage" class="mt-3"><div class="rl-card"></div></div>
       <p id="rl-live" class="sr-only" aria-live="polite"></p>
       <div class="mt-4 flex flex-col-reverse sm:flex-row gap-2">
-        <button type="button" data-act="reroll" class="flex-1 px-4 py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-1.5">${diceSvg()}<span>Đổi bài khác</span></button>
-        <button type="button" data-act="go" class="flex-1 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md transition">Học bài này</button>
+        <button type="button" data-act="reroll" class="flex-1 min-h-11 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition flex items-center justify-center gap-1.5">${diceSvg()}<span>Đổi bài khác</span></button>
+        <button type="button" data-act="go" class="flex-1 min-h-11 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold shadow-md transition">Học bài này</button>
       </div>`;
   }
 
@@ -308,35 +308,13 @@
 
   // ---------------- nút vào ở Home ----------------
 
-  const entryBtn = (id, extra) => `<button type="button" id="${id}" class="rl-entry ${extra} rounded-xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 bg-white dark:bg-slate-900 hover:bg-emerald-50 dark:hover:bg-emerald-950 font-semibold text-xs transition inline-flex items-center justify-center gap-1.5" aria-haspopup="dialog">${diceSvg()}<span>Bài ngẫu nhiên</span></button>`;
-
-  /**
-   * Gắn 2 nút "Bài ngẫu nhiên" ở Home: (1) ngay dưới thẻ "Gợi ý bài tiếp theo", (2) ở đầu khung Lộ trình.
-   * Gọi lại sau mỗi lần renderHome (idempotent). Không có bài lẻ nào → gỡ nút.
-   */
+  /** Nút "Bài ngẫu nhiên" ở đầu màn Bài học (#rl-slot, app.js vẽ lại mỗi lần). Không có bài lẻ thì để trống. */
   function mount() {
     injectCss();
-    const has = getCands('all').length > 0;
-    const banner = document.getElementById('smart-next-banner');
-    const meta = document.getElementById('home-course-meta');
-    let slot = document.getElementById('rl-home-slot');
-    let head = document.getElementById('rl-head-btn');
-    if (!has) { if (slot) slot.remove(); if (head) head.parentElement.remove(); return; }
-    if (banner && !slot) {
-      slot = document.createElement('div');
-      slot.id = 'rl-home-slot';
-      slot.className = 'flex justify-end -mt-3';
-      slot.innerHTML = entryBtn('rl-home-btn', 'w-full sm:w-auto px-4 py-2');
-      banner.insertAdjacentElement('afterend', slot);
-      slot.firstElementChild.addEventListener('click', open);
-    }
-    if (meta && !head) {
-      const wrap = document.createElement('div');
-      wrap.className = 'pt-1';
-      wrap.innerHTML = entryBtn('rl-head-btn', 'px-3 py-1.5');
-      meta.insertAdjacentElement('afterend', wrap);
-      wrap.firstElementChild.addEventListener('click', open);
-    }
+    const slot = document.getElementById('rl-slot');
+    if (!slot || !getCands('all').length) return;
+    slot.innerHTML = `<button type="button" id="rl-head-btn" class="rl-entry btn-sub" aria-haspopup="dialog">${diceSvg()}<span>Ngẫu nhiên</span></button>`;
+    slot.firstElementChild.addEventListener('click', open);
   }
 
   window.RandomLesson = {

@@ -96,6 +96,12 @@
       </div>`).join('');
   }
 
+  /** Kệ 6 hũ ở màn Ôn tập (chỉ xem). */
+  function jarsHtml(jars) {
+    return `<div class="grid grid-cols-6 gap-1 items-end p-2" data-engage-shelf>` + JAR_IMG.map((_, i) => `
+      <div class="flex flex-col items-center" title="${JAR_NAME[i]}: ${jars[i + 1] || 0} thẻ"><img src="${jarSrc(i)}" alt="${JAR_NAME[i]}" class="w-9 h-12 object-contain"><span class="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">${jars[i + 1] || 0}</span></div>`).join('') + '</div>';
+  }
+
   /** Kệ hũ ở màn kết quả ôn: hũ có thẻ mới vào thì nảy lên + nhãn +n. */
   function shelfHtml(before, after) {
     return `<div class="grid grid-cols-6 gap-1.5 items-end" data-engage-shelf>` + JAR_IMG.map((_, i) => {
@@ -131,8 +137,8 @@
     const { due, nearGold } = tomorrow();
     const txt = due
       ? `Ngày mai: <b>${due}</b> thẻ đến hạn${nearGold ? ` · <b>${nearGold}</b> thẻ có thể vào hũ Vàng` : ''}`
-      : 'Ngày mai: chưa có thẻ đến hạn. Học bài mới để có thẻ ôn.';
-    return `<p class="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5"><img src="${jarSrc(nearGold ? 5 : 2)}" alt="" class="w-3 h-4 object-contain shrink-0"><span>${txt}</span></p>`;
+      : 'Ngày mai chưa có thẻ đến hạn';
+    return `<p class="text-sm text-slate-500 dark:text-slate-400 flex items-center justify-center gap-1.5"><img src="${jarSrc(nearGold ? 5 : 2)}" alt="" class="w-3 h-4 object-contain shrink-0"><span>${txt}</span></p>`;
   }
 
   // Số xu ở header; tăng thì nảy + tiếng xu
@@ -159,7 +165,7 @@
     if (extraLeft() <= 0) return `<p class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Đủ rồi, hẹn ngày mai nhé. Nghỉ cũng là một phần của việc nhớ.</p>`;
     let left = 0;
     try { const r = await window.LessonPlayer.collectStudyCards(); left = r.due.length + r.fresh.length; } catch (e) { left = 0; }
-    const btn = 'w-full py-2.5 rounded-2xl border border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 font-bold text-xs hover:bg-emerald-50 dark:hover:bg-emerald-950/40 transition';
+    const btn = 'btn-sub w-full';
     return left > 0
       ? `<button class="${btn}" onclick="Engage.more('study')">Ôn thêm ${Math.min(left, 5)} thẻ</button>`
       : `<button class="${btn}" onclick="Engage.more('confuse')">Luyện thêm Âm dễ nhầm</button>`;
@@ -248,12 +254,8 @@
 
   /** Gọi mỗi lần header cập nhật (App.updateHeaderStats). */
   function refresh() {
-    const hj = document.getElementById('header-jars');
-    if (hj && window.AppStorage) hj.innerHTML = headerJarsHtml(window.AppStorage.getJarsSummary());
     updateCoins();
     updateTitle();
-    const tm = document.getElementById('home-tomorrow');
-    if (tm) tm.innerHTML = tomorrowHtml();
   }
 
   // Tiêu đề tab/badge không cũ đi khi để app mở qua đêm
@@ -264,5 +266,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bindSettings);
   else bindSettings();
 
-  window.Engage = { syncSettings, play, feedback, headerJarsHtml, shelfHtml, animateShelf, tomorrow, tomorrowHtml, moreHtml, more, refresh, icsText, downloadIcs };
+  window.Engage = { syncSettings, play, feedback, jarsHtml, headerJarsHtml, shelfHtml, animateShelf, tomorrow, tomorrowHtml, moreHtml, more, refresh, icsText, downloadIcs };
 })();

@@ -99,6 +99,7 @@
       clearTimeout(timer);
       window.removeEventListener('keydown', onKey, true);
       if (btn && btn.parentNode) btn.parentNode.removeChild(btn);
+      document.body.classList.remove('has-gate');
     }
 
     // Đăng ký sau lượt sự kiện hiện tại để phím vừa dùng trả lời không bị tính là "Tiếp tục"
@@ -107,16 +108,15 @@
     if (o.isCorrect) {
       timer = setTimeout(go, o.delayOk || 1200);
     } else if (host) {
+      // Thanh cố định ở đáy: nút luôn thấy dù lời giải dài (2026-12-30)
       btn = document.createElement('div');
-      btn.className = 'pt-3 flex items-center justify-between gap-3 flex-wrap';
-      btn.innerHTML = `
-        <span class="text-[11px] opacity-70">Xem kỹ lời giải, rê chuột vào từ để nghe lại.</span>
-        <button type="button" class="adv-gate-btn px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-xs shadow-md hover:opacity-90 transition">
-          Tiếp tục → <span class="font-mono opacity-60 ml-1">Enter</span>
-        </button>`;
+      btn.className = 'adv-bar';
+      btn.innerHTML = '<div class="max-w-2xl mx-auto"><button type="button" class="btn-main adv-gate-btn w-full">Tiếp tục</button></div>';
       btn.querySelector('button').addEventListener('click', (e) => { e.stopPropagation(); go(); });
-      host.appendChild(btn);
+      document.body.appendChild(btn);
+      document.body.classList.add('has-gate');
       try { btn.querySelector('button').focus({ preventScroll: true }); } catch (e) { /* noop */ }
+      setTimeout(() => { if (!done && host.isConnected) host.scrollIntoView({ block: 'nearest' }); }, 0);
     } else {
       timer = setTimeout(go, 2500);
     }
@@ -125,4 +125,12 @@
   }
 
   window.AdvanceGate = { wait, cancel };
+
+  // ---------- Nhân vật cầu lông (bộ P04) ----------
+  // Chỉ dùng ở Hôm nay, lời chào và màn kết quả; không đặt trong slide lý thuyết hay câu hỏi.
+  const P04 = './vendor/flashcard/assets/p04/';
+  const POSE = { happy: 'be_cau', sad: 'be_cau_cry', an: 'an', mai: 'mai' };
+  window.Mascot = {
+    html: (pose, cls) => `<img src="${P04}${POSE[pose] || POSE.happy}.svg" alt="" class="${cls || 'w-20 h-20 mx-auto'} object-contain pointer-events-none select-none" onerror="this.remove()">`
+  };
 })();

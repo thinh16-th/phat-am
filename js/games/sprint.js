@@ -11,8 +11,6 @@
   const DURATION_MS = 60000;
   const ALL_ID = '__all__';
   const ART = './assets/daily/';
-  const CHOCO = './vendor/flashcard/assets/';
-  const DOT_STEPS = [5, 10, 15, 20, 25];
   const SINGLE_WORD = /^[A-Za-z]+(['-][A-Za-z]+)?$/;
 
   const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -42,12 +40,8 @@
     if (!S.sprint || typeof S.sprint !== 'object') S.sprint = {};
     return S.sprint;
   }
-  function rec(gid) { return records()[gid] || { best: 0, plays: 0 }; }
-  function dotsHtml(best) {
-    const n = DOT_STEPS.filter(x => best >= x).length;
-    return `<span class="inline-flex gap-0.5" title="Thành thạo ${n}/5 (mốc ${DOT_STEPS.join('·')})">${DOT_STEPS.map((_, i) =>
-      `<span class="w-1.5 h-1.5 rounded-full ${i < n ? 'bg-amber-500' : 'bg-slate-200 dark:bg-slate-700'}"></span>`).join('')}</span>`;
-  }
+  /** Kỷ lục trộn tất cả cặp (hiện ở nút Sprint của màn Âm dễ nhầm). */
+  const bestAll = () => (records()[ALL_ID] || {}).best || 0;
 
   class SprintGame {
     constructor() {
@@ -56,62 +50,6 @@
       this.timer = null;
       this.keyHandler = null;
       this.lastGid = null;
-    }
-
-    // ---------- Khu thẻ đấu cặp (gọi từ ConfusionMode.renderPicker qua hook) ----------
-    mountEntry(root, cm) {
-      this.cm = cm || window.ConfusionMode;
-      this.abort();
-      if (!root || !this.cm || !this.cm.groups) return;
-      const old = root.querySelector('#sprint-entry');
-      if (old) old.remove();
-      const groups = this.cm.groups.filter(g => g.pairs && g.pairs.length);
-      if (!groups.length) return;
-
-      const allN = new Set(groups.flatMap(g => g.pairs.map(p => pairKey(p.a, p.b)))).size;
-      const card = (gid, title, sub) => {
-        const r = rec(gid);
-        return `
-          <button type="button" data-sprint-gid="${esc(gid)}" class="sprint-card relative overflow-hidden text-left p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-amber-400 dark:hover:border-amber-500 transition space-y-1.5">
-            <img src="${ART}duel_frame.svg" alt="" class="absolute right-1 top-1 w-8 h-8 opacity-40 pointer-events-none" onerror="this.remove()">
-            <div class="text-sm font-extrabold text-slate-800 dark:text-slate-100 font-mono pr-8 truncate">${esc(title)}</div>
-            <div class="text-[11px] text-slate-500 truncate">${esc(sub)}</div>
-            <div class="flex items-center justify-between gap-2 text-[11px] font-mono font-bold">
-              <span class="${r.best ? 'text-amber-600 dark:text-amber-400' : 'text-slate-400'}" title="Kỷ lục · số lượt">KL ${r.best || '–'}${r.plays ? ` · ${r.plays} lượt` : ''}</span>
-              ${dotsHtml(r.best || 0)}
-            </div>
-          </button>`;
-      };
-      const sample = g => g.pairs.slice(0, 3).map(p => `${p.a.w}/${p.b.w}`).join(' · ');
-      const main = groups.filter(g => g.source !== 'lesson');
-      const lesson = groups.filter(g => g.source === 'lesson');
-
-      const sec = document.createElement('div');
-      sec.id = 'sprint-entry';
-      sec.className = 'space-y-2';
-      sec.innerHTML = `
-        <div class="flex items-center gap-2">
-          ${art('timer_ring', '<span class="block w-full h-full rounded-full border-2 border-amber-500"></span>', 'w-5 h-5')}
-          <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Sprint 60 giây</div>
-          <span class="text-[11px] text-slate-400 cursor-help" title="Nghe 1 từ, chọn từ đúng trong 2 từ. 60 giây, mỗi câu đúng +1 điểm. Phím 1/← · 2/→ chọn, Space nghe lại, Esc dừng.">ⓘ</span>
-        </div>
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2">
-          ${card(ALL_ID, 'Trộn tất cả', `${allN} cặp`)}
-          ${main.map(g => card(g.id, g.title, sample(g))).join('')}
-        </div>
-        ${lesson.length ? `
-          <details class="group">
-            <summary class="cursor-pointer text-[11px] font-semibold text-slate-500 hover:text-slate-700 dark:hover:text-slate-300">Cặp trong bài (${lesson.length} nhóm)</summary>
-            <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2 mt-2">
-              ${lesson.map(g => card(g.id, g.title, sample(g))).join('')}
-            </div>
-          </details>` : ''}`;
-      sec.addEventListener('click', (e) => {
-        const b = e.target.closest('[data-sprint-gid]');
-        if (b) this.start(b.getAttribute('data-sprint-gid'));
-      });
-      const head = root.firstElementChild;
-      if (head && head.nextSibling) root.insertBefore(sec, head.nextSibling); else root.appendChild(sec);
     }
 
     buildPool(gid) {
@@ -157,13 +95,13 @@
       const r = this.run;
       const C = 2 * Math.PI * 34;
       root.innerHTML = `
-        <div id="sprint-game" class="max-w-2xl w-full mx-auto space-y-5 select-none">
+        <div id="sprint-game" class="max-w-2xl w-full mx-auto space-y-4 select-none">
           <div class="flex items-center justify-between gap-3">
             <div class="flex items-center gap-2 min-w-0">
               <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono shrink-0">SPRINT</span>
               <span class="text-[11px] text-slate-500 truncate">${esc(r.title)}</span>
             </div>
-            <button data-sprint-act="stop" title="Dừng sớm (Esc) — không tính kỷ lục" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 text-[11px] font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800">■ Dừng</button>
+            <button data-sprint-act="stop" title="Dừng sớm (Esc) — không tính kỷ lục" class="btn-sub">Dừng</button>
           </div>
 
           <div class="flex items-center justify-center gap-6">
@@ -257,6 +195,7 @@
           window.AppStorage.saveCard(q.target.cardId, rev.card);
         } catch (e) { console.error('[SPRINT] applyReview:', e); }
       }
+      if (window.Progress) window.Progress.answer('confuse', ok, 20);
       try { if (window.Shared && window.Shared.tick) window.Shared.tick('pa', 1); } catch (e) { /* phụ */ }
 
       if (!ok) {
@@ -311,7 +250,8 @@
       const scr = document.getElementById('scr-confuse');
       if (!scr || scr.classList.contains('hidden') || !document.getElementById('sprint-game')) { this.abort(); return; }
       const now = performance.now();
-      if (!document.hidden) r.elapsed += now - r.lastTs;   // tab ẩn → tạm dừng giờ
+      if (!document.hidden) r.elapsed += Math.min(400, now - r.lastTs); // máy ngủ / tab bị đóng băng: không trừ cả quãng nghỉ
+        // tab ẩn → tạm dừng giờ
       r.lastTs = now;
       const left = Math.max(0, DURATION_MS - r.elapsed);
       const sec = document.getElementById('sprint-sec');
@@ -341,13 +281,13 @@
       }
       if (!root) return;
 
-      const wrong = Array.from(r.wrong.values()).sort((x, y) => y.n - x.n).slice(0, 10);
-      const pose = isPB || acc >= 80 ? 'happy' : 'idle';
-      const listen = o => `<button type="button" data-sprint-say="${esc(speakText(o))}" ${window.speakAttr ? window.speakAttr(speakText(o)) : ''} class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-100">${SPK}${esc(o.w)} <span class="text-emerald-600 dark:text-emerald-400 font-semibold">${esc(o.ipa || '')}</span></button>`;
+      const wrong = Array.from(r.wrong.values()).sort((x, y) => y.n - x.n).slice(0, 4);
+      const pose = isPB || acc >= 80 ? 'happy' : 'an';
+      const listen = o => `<button type="button" data-sprint-say="${esc(speakText(o))}" ${window.speakAttr ? window.speakAttr(speakText(o)) : ''} class="inline-flex items-center gap-1 px-2.5 min-h-11 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 font-mono text-xs font-bold text-slate-800 dark:text-slate-100">${SPK}${esc(o.w)} <span class="text-emerald-600 dark:text-emerald-400 font-semibold">${esc(o.ipa || '')}</span></button>`;
       root.innerHTML = `
-        <div id="sprint-end" class="max-w-xl w-full mx-auto p-6 space-y-5 bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 shadow-sm">
+        <div id="sprint-end" class="card-x max-w-xl w-full mx-auto p-4 sm:p-6 space-y-3">
           <div class="text-center space-y-2">
-            <img src="${CHOCO}choco_${pose}.svg" alt="" class="w-16 h-16 mx-auto" onerror="this.remove()">
+            ${window.Mascot ? window.Mascot.html(pose, 'w-20 h-20 mx-auto') : ''}
             ${isPB ? `<div id="sprint-ribbon" class="flex items-center justify-center gap-2">
                 ${art('pb_ribbon', RIBBON_SVG, 'w-14 h-9')}
                 <span class="text-sm font-extrabold text-amber-600 dark:text-amber-400">Kỷ lục mới!</span></div>` : ''}
@@ -369,8 +309,8 @@
                 </div>`).join('')}
             </div>` : (r.n ? '<div class="text-center text-xs font-bold text-emerald-600 dark:text-emerald-400">Không sai cặp nào.</div>' : '')}
           <div class="flex gap-3">
-            <button data-sprint-act="back" class="flex-1 py-3 rounded-2xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs hover:bg-slate-100 dark:hover:bg-slate-800">← Danh sách</button>
-            <button data-sprint-act="again" title="Enter" class="flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs shadow-md">Chơi lại</button>
+            <button data-sprint-act="back" class="btn-sub flex-1 !min-h-12">Xong</button>
+            <button data-sprint-act="again" title="Enter" class="btn-main flex-1">Chơi lại</button>
           </div>
         </div>`;
       const end = root.querySelector('#sprint-end');
@@ -447,4 +387,6 @@
   }
 
   window.SprintGame = new SprintGame();
+  window.SprintGame.best = bestAll;
+  window.SprintGame.ALL = ALL_ID;
 })();

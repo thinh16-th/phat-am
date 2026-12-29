@@ -27,10 +27,10 @@
           <!-- Top Status -->
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 font-mono">
-              SORT · PHÂN LOẠI VÀO RỔ
+              Xếp vào rổ
             </span>
             <div class="flex items-center gap-3">
-              <span id="sort-progress-text" class="text-xs font-mono font-bold text-slate-500">1/${this.items.length}</span>
+              <span id="sort-progress-text" class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums"></span>
               <span class="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">Điểm: <b id="sort-score-text" class="text-emerald-600">0</b></span>
             </div>
           </div>
@@ -44,7 +44,7 @@
           <div class="flex flex-col items-center justify-center py-4">
             <div id="sort-draggable-card" draggable="true" class="p-5 px-8 rounded-3xl bg-white dark:bg-slate-900 border-2 border-emerald-500 shadow-xl shadow-emerald-500/10 cursor-grab active:cursor-grabbing flex items-center gap-3 transition transform hover:scale-102">
               <span id="sort-word-text" class="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white font-mono">---</span>
-              <button id="sort-btn-tts" class="p-2.5 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition" title="Nghe phát âm">
+              <button id="sort-btn-tts" class="grid place-items-center w-11 h-11 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-200 transition" title="Nghe phát âm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
               </button>
             </div>
@@ -108,7 +108,7 @@
 
       const item = this.items[index];
       const prog = document.getElementById('sort-progress-text');
-      if (prog) prog.innerText = `${index + 1}/${this.items.length}`;
+      if (prog) prog.innerText = `Còn ${this.items.length - index} câu`;
 
       const wText = document.getElementById('sort-word-text');
       if (wText) wText.innerText = item.w;

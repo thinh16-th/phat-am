@@ -25,9 +25,9 @@
           
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono">
-              IPA RECOGNITION
+              Chọn phiên âm
             </span>
-            <span id="ipa-pick-progress-text" class="text-xs font-mono font-bold text-slate-500">1/${this.items.length}</span>
+            <span id="ipa-pick-progress-text" class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums"></span>
           </div>
 
           <div class="text-center space-y-3">
@@ -65,7 +65,7 @@
       const q = this.items[index];
 
       const prog = document.getElementById('ipa-pick-progress-text');
-      if (prog) prog.innerText = `${index + 1}/${this.items.length}`;
+      if (prog) prog.innerText = `Còn ${this.items.length - index} câu`;
 
       const wordDisplay = document.getElementById('ipa-pick-word-display');
       if (wordDisplay) {

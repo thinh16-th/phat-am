@@ -111,8 +111,8 @@
         <div class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-5 select-none">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-indigo-100 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 font-mono">${esc(this.label)} · ${this.seconds}s</span>
-            <span class="text-xs text-slate-500">${esc(this.prompt)}</span>
-            <span class="text-xs font-mono font-bold text-slate-500">${this.i + 1}/${this.items.length}${this.combo >= 2 ? ` · 🔥${this.combo}` : ''}</span>
+            <span class="hidden sm:block text-sm text-slate-500 dark:text-slate-400">${esc(this.prompt)}</span>
+            <span class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">Còn ${this.items.length - this.i} câu${this.combo >= 2 ? ` · 🔥${this.combo}` : ''}</span>
           </div>
           <div class="h-1.5 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><div class="p5-bar h-full bg-indigo-500 transition-[width] duration-200" style="width:100%"></div></div>
           <div class="p5-q whitespace-pre-line text-base sm:text-lg font-semibold leading-relaxed text-slate-900 dark:text-white">${qHtml}</div>
@@ -136,7 +136,7 @@
     }
 
     onKey(e) {
-      if (this.answered || !this.c.isConnected) return;
+      if (this.answered || this.dead || !this.c.isConnected) return;
       const k = '1234abcd'.indexOf(e.key.toLowerCase());
       if (k >= 0) { e.preventDefault(); this.answer(k % 4); }
     }
@@ -264,7 +264,7 @@
         <div class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-5 select-none">
           <div class="flex items-center justify-between gap-2">
             <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 font-mono">${badge}</span>
-            <span class="text-xs font-mono font-bold text-slate-500">${this.i + 1}/${this.items.length}</span>
+            <span class="text-sm font-bold text-slate-500 dark:text-slate-400 tabular-nums">Còn ${this.items.length - this.i} câu</span>
           </div>
           <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${esc(this.prompt)}</p>
           ${sceneHtml}
@@ -296,7 +296,7 @@
     }
 
     onKey(e) {
-      if (this.answered || !this.c.isConnected) return;
+      if (this.answered || this.dead || !this.c.isConnected) return;
       const key = e.key.toLowerCase();
       if (key === 'r') { e.preventDefault(); this.playAll(); return; }
       const k = '1234abcd'.indexOf(key) % 4;
@@ -420,34 +420,34 @@
       this.best = 0; this.tries = 0;
       const noSR = !SR;
       this.c.innerHTML = `
-        <div class="max-w-2xl w-full mx-auto p-4 sm:p-6 space-y-5">
+        <div class="max-w-2xl w-full mx-auto p-3 sm:p-6 space-y-3">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-mono">SHADOWING</span>
-            <span class="text-xs font-mono font-bold text-slate-500">${this.i + 1}/${this.items.length}</span>
+            <span class="text-xs font-bold px-2.5 py-1 rounded-xl bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-mono">Shadowing</span>
+            <span class="text-sm font-bold text-slate-500 tabular-nums">Còn ${this.items.length - this.i} câu</span>
           </div>
           <p class="text-sm font-bold text-slate-800 dark:text-slate-100">${esc(this.prompt)}</p>
-          <div class="sh-card p-5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+          <div class="sh-card p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
             <div class="sh-text text-lg sm:text-xl leading-relaxed text-slate-900 dark:text-white ${this.hideText ? 'blur-sm' : ''}">${this.renderTarget(it)}</div>
             ${it.vi ? `<div class="text-sm text-slate-500 italic">${esc(it.vi)}</div>` : ''}
             ${it.tip ? `<div class="text-xs text-amber-800 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 rounded-xl px-3 py-2">💡 ${md(it.tip)}</div>` : ''}
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button class="sh-play px-4 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-bold text-sm active:scale-95">▶ Nghe mẫu</button>
-            <select class="sh-rate px-2 py-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
+            <select class="sh-rate px-2 min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm">
               ${[[0.7, 'Chậm 0.7×'], [0.85, 'Vừa 0.85×'], [1, 'Thật 1.0×']].map(([v, l]) => `<option value="${v}" ${v === this.rate ? 'selected' : ''}>${l}</option>`).join('')}
             </select>
-            <label class="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-300 ml-auto"><input type="checkbox" class="sh-hide" ${this.hideText ? 'checked' : ''}> Che chữ (shadow mù)</label>
+            <label class="flex items-center gap-2 min-h-11 text-sm text-slate-600 dark:text-slate-300 ml-auto"><input type="checkbox" class="sh-hide" ${this.hideText ? 'checked' : ''}> Che chữ</label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <button class="sh-rec py-4 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-base shadow-md active:scale-95 ${noSR ? 'opacity-50' : ''}" ${noSR ? 'disabled' : ''}>🎙 Nói lại câu</button>
-            <button class="sh-dual py-4 rounded-2xl border-2 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-sm ${noSR ? 'opacity-50' : ''}" ${noSR ? 'disabled' : ''}>🎧 Nói đuổi cùng lúc (đeo tai nghe)</button>
+            <button class="sh-rec py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-base shadow-md active:scale-95 ${noSR ? 'opacity-50' : ''}" ${noSR ? 'disabled' : ''}>🎙 Nói lại câu</button>
+            <button class="sh-dual py-3 rounded-2xl border-2 border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-300 font-bold text-sm ${noSR ? 'opacity-50' : ''}" ${noSR ? 'disabled' : ''}>🎧 Nói đuổi cùng lúc (đeo tai nghe)</button>
           </div>
           ${noSR ? `<div class="text-xs text-slate-500">Trình duyệt này không có nhận giọng nói (dùng Safari/Chrome bản mới). Bạn vẫn luyện được: nghe mẫu → nói theo → tự chấm.</div>
             <div class="flex gap-2">${['😣 Chưa được', '🙂 Còn vấp', '😎 Trôi chảy'].map((l, k) => `<button data-s="${[0.3, 0.7, 1][k]}" class="sh-self flex-1 py-3 rounded-2xl border border-slate-200 dark:border-slate-700 text-sm font-semibold">${l}</button>`).join('')}</div>` : ''}
           <div class="sh-status text-sm text-slate-500 min-h-[1.25rem]"></div>
           <div class="sh-fb"></div>
           <div class="flex justify-between gap-2">
-            <button class="sh-skip px-4 py-2.5 rounded-xl text-xs text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Bỏ qua câu này</button>
+            <button class="sh-skip px-4 min-h-11 rounded-xl text-sm text-slate-500 hover:text-slate-800 dark:hover:text-slate-200">Bỏ qua câu này</button>
             <button class="sh-next hidden px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md">Câu tiếp →</button>
           </div>
         </div>`;
@@ -473,7 +473,7 @@
     }
 
     stopRec() {
-      if (this.rec) { try { this.rec.abort(); } catch (e) { /* noop */ } this.rec = null; }
+      if (this.rec) { this.rec.onend = this.rec.onresult = this.rec.onerror = null; try { this.rec.abort(); } catch (e) { /* noop */ } this.rec = null; }
     }
 
     record(dual) {
@@ -507,7 +507,7 @@
         }
       };
       rec.onend = () => {
-        if (ended) return; ended = true;
+        if (ended || this.dead) return; ended = true;
         clearTimeout(stopTimer);
         this.rec = null;
         const heard = (finalText + ' ' + interim).trim();
@@ -518,7 +518,7 @@
         status.innerHTML = dual ? '🎧 Đang phát mẫu — nói đuổi theo ngay…' : '🔴 Đang nghe bạn nói… (tự dừng khi xong)';
         this.c.querySelector('.sh-rec').textContent = '■ Dừng';
         this.c.querySelector('.sh-rec').onclick = () => { try { rec.stop(); } catch (e) { /* noop */ } };
-        if (dual) setTimeout(() => say(it.text, { rate: this.rate }), 250);
+        if (dual) setTimeout(() => { if (!this.dead) say(it.text, { rate: this.rate }); }, 250);
       } catch (e) {
         status.textContent = '⚠️ Không mở được micro: ' + e.message;
       }
@@ -540,6 +540,8 @@
         $('.sh-status').innerHTML = `Máy nghe được: <i>“${esc(heard)}”</i>`;
       } else score = selfScore;
       this.best = Math.max(this.best, score);
+      // Bằng chứng: mỗi câu tính 1 lần trong ngày, phải khớp từ 60%
+      if (window.Progress) window.Progress.sentence('shadow', it.text, Math.round(score * 100), heard == null);
       const pct = Math.round(score * 100);
       const ok = score >= this.pass;
       $('.sh-fb').innerHTML = feedbackBox(ok, heard != null
