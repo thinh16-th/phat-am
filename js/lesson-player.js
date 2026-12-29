@@ -1,5 +1,5 @@
 // app/js/lesson-player.js — Trình phát bài học đa bước (Lesson Player)
-// Quản lý chuỗi steps: theory -> game (sort/ship) -> cards -> minpair -> quiz -> màn kết quả
+// Quản lý chuỗi steps: theory -> game (sort/ship) -> minpair -> quiz -> màn kết quả
 (function () {
   'use strict';
 
@@ -104,6 +104,8 @@
         }
         return;
       }
+      // Lộ trình không còn bước flashcard (2026-12-29): lật thẻ dễ bấm nhầm. Thẻ vẫn học ở mục Ôn tập (startStudy).
+      data.steps = (data.steps || []).filter(st => st.type !== 'cards');
       this.beginLesson(data, initialStep);
     }
 
