@@ -1,5 +1,5 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = '45a60e791381';
+const VERSION = '56a24b5931ed';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
