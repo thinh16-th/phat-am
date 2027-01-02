@@ -97,16 +97,26 @@
     var mount = function () {
       var el = document.createElement('div');
       el.id = 'pa-gate';
-      el.setAttribute('style', 'position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;background:#0f172a;font-family:system-ui,-apple-system,sans-serif');
+      // Cổng hiện trước khi nạp xong CSS của app nên mang theo style riêng; sóng chỉ dùng transform, tắt khi giảm chuyển động
+      var H = [14, 22, 34, 26, 48, 62, 40, 72, 96, 70, 84, 56, 38, 60, 44, 28, 52, 36, 20, 30, 16];
+      var bars = H.map(function (h, i) { return '<i style="height:' + h + '%;animation-delay:-' + (i * 0.17).toFixed(2) + 's"' + (i > 6 && i < 11 ? ' class="y"' : '') + '></i>'; }).join('');
       el.innerHTML =
-        '<form style="width:100%;max-width:360px;background:#fff;border-radius:24px;padding:28px 22px;box-shadow:0 20px 60px rgba(0,0,0,.4);text-align:center">' +
-        '<div style="font-size:40px">🔒</div>' +
-        '<h1 style="font-size:18px;font-weight:800;margin:8px 0 4px;color:#0f172a">Phát âm & TOEIC</h1>' +
-        '<p style="font-size:13px;color:#64748b;margin:0 0 18px">Nội dung riêng tư. Nhập mật khẩu một lần, máy này sẽ nhớ.</p>' +
-        '<input id="pa-pass" type="password" autocomplete="current-password" placeholder="Mật khẩu" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px 14px;border:2px solid #e2e8f0;border-radius:14px;outline:none">' +
-        '<div id="pa-err" style="min-height:18px;font-size:12px;color:#dc2626;margin:8px 0">' + (msg || '') + '</div>' +
-        '<button id="pa-go" type="submit" style="width:100%;padding:13px;border:0;border-radius:14px;background:#059669;color:#fff;font-weight:800;font-size:15px">Mở khóa</button>' +
-        '</form>';
+        '<style>#pa-gate{position:fixed;inset:0;z-index:99999;display:grid;place-items:center;padding:16px;overflow:auto;background:#063D2D;color:#fff;font-family:"Plus Jakarta Sans","Segoe UI",Arial,sans-serif}' +
+        '#pa-gate form{width:100%;max-width:380px;text-align:center}#pa-gate .lg{display:block;margin:0 auto;width:88px;height:88px;border-radius:20px;border:3px solid #BFF3DC}' +
+        '#pa-gate h1{font-size:26px;line-height:1.2;font-weight:800;margin:14px 0 0}#pa-gate .wv{display:flex;align-items:center;justify-content:center;gap:6px;height:92px;margin:14px 0}' +
+        '#pa-gate .wv i{width:8px;border-radius:8px;background:#BFF3DC;animation:paw 2.6s ease-in-out infinite}#pa-gate .wv .y{background:#FFD34E}@keyframes paw{50%{transform:scaleY(.62)}}' +
+        '#pa-gate label{display:block;text-align:left;font-size:14px;font-weight:600;margin-bottom:6px;color:#BFF3DC}' +
+        '#pa-gate input{width:100%;box-sizing:border-box;height:52px;font:600 16px "Plus Jakarta Sans","Segoe UI",Arial,sans-serif;padding:0 16px;border:3px solid #BFF3DC;border-radius:14px;background:#fff;color:#063D2D;outline:none}#pa-gate input:focus{border-color:#FFD34E}' +
+        '#pa-err{min-height:22px;font-size:14px;font-weight:600;color:#FFC9BF;margin:8px 0}' +
+        '#pa-go{width:100%;height:54px;border:0;border-radius:14px;background:#FFD34E;color:#063D2D;font:800 17px "Plus Jakarta Sans","Segoe UI",Arial,sans-serif;box-shadow:0 4px 0 #C48F0C;cursor:pointer}#pa-go:active{transform:translateY(4px);box-shadow:none}#pa-go:focus-visible{outline:3px solid #fff;outline-offset:3px}#pa-go:disabled{opacity:.7}' +
+        '#pa-gate p{font-size:14px;color:#BFF3DC;margin:16px 0 0}@media(prefers-reduced-motion:reduce){#pa-gate .wv i{animation:none}}</style>' +
+        '<form>' +
+        '<svg class="lg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="15" fill="#0B6B4F"/><rect x="6.70" y="19" width="5.6" height="7" rx="2.8" fill="#BFF3DC"/><rect x="15.70" y="11" width="5.6" height="21" rx="2.8" fill="#BFF3DC"/><rect x="24.70" y="20" width="5.6" height="17.5" rx="2.8" fill="#BFF3DC"/><rect x="33.70" y="6" width="5.6" height="31.5" rx="2.8" fill="#FFD34E"/><rect x="42.70" y="14" width="5.6" height="18" rx="2.8" fill="#BFF3DC"/><rect x="51.70" y="18" width="5.6" height="8" rx="2.8" fill="#BFF3DC"/><path d="M22.500 46.500h19v2.500a9.500 9.500 0 0 1-19 0z" fill="#FFF3DC"/><rect x="21" y="42" width="22" height="5.600" rx="2.800" fill="#063D2D"/></svg>' +
+        '<h1>Phát âm &amp; TOEIC</h1><div class="wv" aria-hidden="true">' + bars + '</div>' +
+        '<label for="pa-pass">Mật khẩu</label><input id="pa-pass" type="password" autocomplete="current-password">' +
+        '<div id="pa-err" role="alert">' + (msg || '') + '</div>' +
+        '<button id="pa-go" type="submit">Mở khóa</button>' +
+        '<p>Nhập một lần, máy này sẽ nhớ.</p></form>';
       document.body.appendChild(el);
       var inp = el.querySelector('#pa-pass');
       inp.focus();

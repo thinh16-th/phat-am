@@ -206,9 +206,10 @@
       const ls = courseData.lessons.filter(l => l.unit === u.id), d = ls.filter(l => AppStorage.isLessonCompleted(l.id)).length;
       const on = u.id === curUnit, full = d === ls.length && ls.length > 0;
       return `<div><button type="button" class="unit-row" data-unit="${u.id}" aria-expanded="${on}">
-          <span class="grid place-items-center w-9 h-9 shrink-0 rounded-lg text-sm font-bold ${full ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200'}">${full ? '✓' : u.id}</span>
-          <span class="flex-1 min-w-0 text-[15px] font-semibold leading-tight text-slate-900 dark:text-white line-clamp-2">${shortTitle(u.title)}</span>
-          <span class="text-sm text-slate-500 dark:text-slate-400 tabular-nums">${d}/${ls.length}</span>
+          ${window.Look ? window.Look.art(u) : ''}
+          <span class="lk-unit-t"><span class="lk-unit-n ${full ? 'full' : ''}">${full ? '✓' : u.id}</span><span class="line-clamp-2">${shortTitle(u.title)}</span></span>
+          <span class="lk-unit-p" role="img" aria-label="${d} trên ${ls.length} bài">${ls.map(l => `<i class="${AppStorage.isLessonCompleted(l.id) ? 'on' : next && next.id === l.id ? 'now' : ''}"></i>`).join('')}</span>
+          <span class="lk-unit-c tabular-nums" aria-hidden="true">${d}/${ls.length}</span>
         </button>${on && !wide ? `<div class="pb-2">${lessonRows(u, next)}</div>` : ''}</div>`;
     };
     root.innerHTML = `
@@ -219,9 +220,9 @@
       <div class="grid grid-cols-3 sm:grid-cols-6 gap-2" role="radiogroup" aria-label="Nhóm bài">
         ${(courseData.tracks || []).map(t => `<button type="button" role="radio" aria-checked="${t.id === curTrack}" data-track="${t.id}" class="btn-sub !px-1" title="${t.title}">${TRACK[t.id] || t.title}</button>`).join('')}
       </div>
-      <div class="grid gap-3 lg:grid-cols-[21rem_minmax(0,1fr)] items-start">
-        <div class="card-x p-1.5">${list.map(unitRow).join('')}</div>
-        ${wide ? `<div class="card-x p-3">${lessonRows(list.find(u => u.id === curUnit), next, true)}</div>` : ''}
+      <div class="lk-lessons">
+        <div class="lk-units">${list.map(unitRow).join('')}</div>
+        ${wide ? `<div class="card-x lk-unit-open">${lessonRows(list.find(u => u.id === curUnit), next, true)}</div>` : ''}
       </div>`;
     if (window.RandomLesson) window.RandomLesson.mount();
   }
@@ -232,14 +233,14 @@
     const row = (id, code, title, sub, cta) => {
       const st = AppStorage.getState().lessons[id], done = !!(st && st.completed);
       const mid = R && R.id === id && R.step > 0, main = next && next.id === id, on = hasContent(id) || /R$/.test(id);
-      return `<li class="todo flex items-center gap-3 px-2.5 sm:px-3 py-1.5 min-h-14">
+      return `<li class="todo lk-lesson flex items-center gap-3 px-2.5 sm:px-3 py-1.5 min-h-14 ${main && !done ? 'is-next' : ''}">
           <span class="todo-tick ${done ? 'on' : ''}" role="img" aria-label="${done ? 'Đã đạt' : 'Chưa học'}"><span class="text-xs font-bold ${done ? '' : 'text-slate-500 dark:text-slate-400'}">${done ? '✓' : code}</span></span>
           <div class="flex-1 min-w-0"><div class="text-[15px] font-semibold leading-snug text-slate-900 dark:text-white line-clamp-2">${title}</div>
             <div class="text-[13px] text-slate-500 dark:text-slate-400">${mid ? `Đang ở bước ${R.step + 1}/${R.total}` : done ? `Đã đạt ${st.score}%` : sub}</div></div>
           <button type="button" class="${main && !done ? 'btn-main !min-h-11 !px-4 !text-sm' : 'btn-sub'} shrink-0" ${on ? '' : 'disabled'} data-lesson="${id}" aria-label="${mid ? 'Học tiếp' : done ? 'Học lại' : 'Học'}: ${title.replace(/"/g, '&quot;')}">${mid ? 'Tiếp' : done ? 'Lại' : cta || 'Học'}</button>
         </li>`;
     };
-    return `${head ? `<h3 class="px-2.5 pt-1 pb-2 font-extrabold text-slate-900 dark:text-white">${shortTitle(u.title)}</h3>` : ''}<ul>
+    return `${head ? `<div class="lk-unit-h">${window.Look ? window.Look.art(u) : ''}<h3>${shortTitle(u.title)}</h3></div>` : ''}<ul>
       ${ls.map((l, i) => { const miss = checkPrereq(l).missing; return row(l.id, i + 1, l.title, miss.length ? `Nên học trước: ${miss.join(', ')}` : `Khoảng ${l.minutes} phút`); }).join('')}
       ${u.review ? row(u.review, 'Ôn', 'Ôn cả chương', '20 câu, đạt từ 80%', 'Ôn') : ''}</ul>`;
   }
@@ -264,19 +265,22 @@
       const n = (U[unit] || {}).n;
       return n ? `Hôm nay ${n} ${name}` : '';
     };
-    const ico = d => `<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-    const tile = (go, title, sub, stat, d) => `
-      <button type="button" data-go="${go}" class="card-x flex items-center gap-4 p-4 sm:p-5 text-left min-h-24 hover:border-emerald-500 transition">
-        <span class="grid place-items-center w-14 h-14 shrink-0 rounded-2xl bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">${ico(d)}</span>
-        <span class="min-w-0"><span class="block text-base font-extrabold text-slate-900 dark:text-white">${title}</span>
-        <span class="block text-sm text-slate-500 dark:text-slate-400">${sub}</span>${stat ? `<span class="block text-sm font-semibold text-emerald-700 dark:text-emerald-300">${stat}</span>` : ''}</span>
+    const tile = (go, title, sub, stat, scene) => `
+      <button type="button" data-go="${go}" class="lk-tile" data-tone="${scene}">${window.Look ? window.Look.sceneHtml(scene) : ''}
+        <span class="lk-tile-t"><span class="min-w-0"><b>${title}</b><span>${sub}</span></span>${stat ? `<span class="lk-stat">${stat}</span>` : ''}</span>
       </button>`;
-    root.innerHTML = tile('#go=confuse', 'Âm dễ nhầm', 'Nghe rồi chọn 1 trong 2 từ', st('confuse', 'câu'), '<path d="M7 9a5 5 0 0 1 10 0c0 3.5-3 4-3 7a2.5 2.5 0 0 1-4.6 1.4M10 9.5a2 2 0 1 1 3 1.7"/>')
-      + tile('#tone', 'Ngữ điệu &amp; Nối âm', 'Lên xuống giọng, chỗ nối từ', st('tone', 'câu'), '<path d="M3 13c2.5 0 2.5-7 5-7s2.500 9 5 9 2.500-6 4-6 2 2 4 2M5 19q3 2.500 6 0M13 19q3 2.500 6 0"/>')
-      + tile('#ipa', 'Bảng khẩu hình IPA', '41 âm, xem môi và lưỡi', '', '<path d="M3.500 11.500c3-4 6-4.500 8.500-2.500 2.500-2 5.500-1.500 8.500 2.500-2.500 5-5.500 6.500-8.500 6.500s-6-1.500-8.500-6.500z"/><path d="M3.500 11.500c5 1.500 12 1.500 17 0"/>')
-      + tile('#go=shadow', 'Shadowing', 'Nghe mẫu rồi nói theo, 5 câu', st('shadow', 'câu'), '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21"/>');
+    root.innerHTML = tile('#go=confuse', 'Âm dễ nhầm', 'Nghe rồi chọn 1 trong 2 từ', st('confuse', 'câu'), 'duo')
+      + tile('#tone', 'Ngữ điệu &amp; Nối âm', 'Lên xuống giọng, chỗ nối từ', st('tone', 'câu'), 'tone')
+      + tile('#ipa', 'Bảng khẩu hình IPA', '41 âm, xem môi và lưỡi', '', 'mouth')
+      + tile('#go=shadow', 'Shadowing', 'Nghe mẫu rồi nói theo, 5 câu', st('shadow', 'câu'), 'mic');
   }
 
+  /** Mở Bài học ở đúng chương (bản đồ chương ở Hôm nay). */
+  function openUnit(id) {
+    const u = courseData && courseData.units.find(x => x.id === id); if (!u) return;
+    curTrack = trackOf(u); curUnit = u.id; showScreen('scr-lessons');
+    const b = !WIDE.matches && document.querySelector(`#lessons-root [data-unit="${id}"]`); if (b) b.scrollIntoView({ block: 'start' });
+  }
   function startLesson(lessonId, step) {
     if (window.LessonPlayer) return window.LessonPlayer.startLesson(lessonId, step || 0);
   }
@@ -450,12 +454,14 @@
           : total ? `<button type="button" class="btn-main w-full" onclick="App.startLesson('STUDY')">Ôn ${total} thẻ</button>`
           : '<p class="text-sm font-semibold text-emerald-700 dark:text-emerald-300 text-center">Hôm nay hết thẻ cần ôn</p>'}
       </section>
-      <section class="card-x p-4 sm:p-5 space-y-3">
+      <div class="grid gap-3 sm:grid-cols-2"><section class="card-x p-4 sm:p-5 space-y-3">${window.Look ? window.Look.BOOK : ''}
         <div class="flex items-baseline justify-between gap-3"><h3 class="font-extrabold text-slate-900 dark:text-white">Sổ lỗi</h3><span class="text-sm text-slate-500 dark:text-slate-400 tabular-nums">${nErr} lỗi</span></div>
         <div class="grid grid-cols-2 gap-2"><button type="button" class="btn-main !px-2" ${can ? '' : 'disabled'} onclick="App.showScreen('scr-mistakes');MistakeDrill.start()">Ôn lỗi</button>
           <button type="button" class="btn-sub !min-h-12" onclick="App.showScreen('scr-mistakes')">Xem sổ</button></div>
       </section>
-      <button type="button" onclick="App.showScreen('scr-album')" class="card-x set-link">Album sticker<span class="text-slate-400" aria-hidden="true">›</span></button>`;
+      <section class="card-x p-4 sm:p-5 space-y-3 flex flex-col">${window.Look ? window.Look.STICK : ''}
+        <h3 class="font-extrabold text-slate-900 dark:text-white">Album sticker</h3>
+        <button type="button" onclick="App.showScreen('scr-album')" class="btn-sub !min-h-12 w-full !mt-auto">Mở album</button></section></div>`;
     };
     draw(null);
     const c = await window.LessonPlayer.collectStudyCards();
@@ -498,6 +504,7 @@
     showScreen,
     go,
     openLesson,
+    openUnit,
     leaveLesson,
     nextLesson,
     courseProgress,

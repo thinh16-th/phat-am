@@ -560,7 +560,7 @@
   function ringHtml(st, showFc) {
     const pPct = Math.min(1, st.pa / Math.max(1, st.goal.pa));
     const fPct = Math.min(1, st.fc / Math.max(1, st.goal.fc));
-    const start = prevPaPct == null || reduce() ? pPct : prevPaPct;
+    const start = reduce() ? pPct : prevPaPct || 0; // lần đầu: vẽ dần từ 0
     const done = st.paDone;
     return `
       <div class="relative w-[72px] h-[72px] sm:w-[84px] sm:h-[84px] shrink-0" title="Phát âm: ${st.pa}/${st.goal.pa} lượt${showFc ? ` · Từ vựng: ${st.fc}/${st.goal.fc}` : ''}">
@@ -582,12 +582,12 @@
   function animateRing(rootEl, st) {
     const pct = Math.min(1, st.pa / Math.max(1, st.goal.pa));
     const c = rootEl.querySelector('[data-dl-ring]');
-    const was = prevPaPct;
+    const first = prevPaPct == null, was = prevPaPct || 0;
     prevPaPct = pct;
-    if (!c || was == null || reduce() || was === pct) return;
+    if (!c || reduce() || was === pct) return;
     const to = c.getAttribute('data-to');
     requestAnimationFrame(() => requestAnimationFrame(() => c.setAttribute('stroke-dashoffset', to)));
-    if (pct >= 1 && was < 1) {
+    if (pct >= 1 && was < 1 && !first) {
       const box = c.closest('.relative');
       setTimeout(() => {
         if (box && box.animate) box.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.06)' }, { transform: 'scale(1)' }], { duration: 250, easing: 'ease-out' });
@@ -670,6 +670,14 @@
     return `<span class="relative inline-flex items-center justify-center shrink-0 ${size}" role="img" aria-label="Cấp ${lv.level}" title="Cấp ${lv.level}, tổng điểm nhớ ${lv.total}${lv.current === lv.level ? `, cấp sau ở ${lv.next}` : ''}">
       ${art('level_ring', 'absolute inset-0 w-full h-full', '')}<span class="relative font-black tabular-nums text-violet-900" data-level>${lv.level}</span></span>`;
   }
+  /** 7 ngày gần nhất dạng vạch sóng: cao theo số lượt, vàng = ngày đạt mục tiêu. */
+  function weekHtml() {
+    const today = dayKey(), D = days(), g = baseGoal(), af = activeFnFor(today), N = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+    return `<div class="lk-week">${Array.from({ length: 7 }, (_, i) => {
+      const d = addDays(today, i - 6), r = D[d] || {}, k = Math.min(1, Math.max((r.pa || 0) / g.pa, (r.fc || 0) / g.fc));
+      return `<span class="${af(d) ? 'on' : ''}${d === today ? ' now' : ''}" title="${fmtDM(d)}: ${r.pa || 0} lượt"><i style="--k:${(0.12 + 0.88 * k).toFixed(2)}"></i>${N[new Date(d + 'T00:00:00Z').getUTCDay()]}</span>`;
+    }).join('')}</div>`;
+  }
   function homeHtml() {
     const today = dayKey();
     const st = dayState(today);
@@ -679,20 +687,21 @@
     const rest = s.rest && today >= s.rest.from && today <= s.rest.to;
     const cp = W.App && W.App.courseProgress ? W.App.courseProgress() : { done: 0, total: 0 };
     return `${greetingHtml(st)}
-      <section class="card-x p-3 sm:p-4 grid grid-cols-[auto_1fr_auto] lg:grid-cols-[auto_1fr] items-center gap-x-4 gap-y-3" aria-label="Tiến độ của tôi">
+      <section class="lk-score" aria-label="Tiến độ của tôi">
         ${ringHtml(st, showFc)}
-        <div class="min-w-0">
-          <div class="text-sm text-slate-600 dark:text-slate-300">${st.paDone ? 'Đạt mục tiêu ngày' : `Còn ${st.goal.pa - st.pa} lượt`}${rest ? `, đang nghỉ đến ${fmtDM(s.rest.to)}` : ''}</div>
-          <div class="flex items-center gap-1.5 mt-1" title="${esc(streakTitle(s))}">
+        <div class="lk-score-m">
+          <div class="lk-score-g">${st.paDone ? 'Đạt mục tiêu ngày' : `Còn ${st.goal.pa - st.pa} lượt`}${rest ? `, nghỉ đến ${fmtDM(s.rest.to)}` : ''}</div>
+          <div class="flex items-center gap-1" title="${esc(streakTitle(s))}">
             ${flameArt(s, 'w-10 h-10 ' + (s.todayActive ? 'dl-flicker' : ''))}
-            <span class="text-2xl font-black tabular-nums text-slate-900 dark:text-white">${s.days}</span><span class="text-sm text-slate-500 dark:text-slate-400 mr-1.5">ngày</span>
-            ${levelChip(lv, 'w-10 h-10 text-sm')}
+            <span class="lk-digit tabular-nums">${s.days}</span><span class="lk-score-g mr-1">ngày</span>
           </div>
         </div>
-        <div class="${chestState().available ? 'col-span-full order-1' : ''} lg:col-span-2 lg:flex lg:justify-center lg:border-t lg:border-slate-100 lg:dark:border-slate-800 lg:pt-3">${chestHtml()}</div>
-        <button type="button" onclick="App.showScreen('scr-lessons')" class="col-span-full order-2 min-h-11 text-left" aria-label="Tiến độ khoá học ${cp.done} trên ${cp.total} bài">
-          <span class="flex justify-between text-sm"><span class="text-slate-600 dark:text-slate-300">Khoá học</span><span class="font-bold tabular-nums text-slate-900 dark:text-white">${cp.done}/${cp.total} bài</span></span>
-          <span class="block mt-1.5 h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden"><span class="block h-full bg-emerald-500" style="width:${cp.total ? cp.done / cp.total * 100 : 0}%"></span></span>
+        <div class="lk-score-l">${levelChip(lv, 'w-11 h-11 text-base')}</div>
+        ${weekHtml()}
+        <div class="lk-score-c ${chestState().available ? 'open' : ''}">${chestHtml()}</div>
+        <button type="button" onclick="App.showScreen('scr-lessons')" class="lk-score-b" aria-label="Tiến độ khoá học ${cp.done} trên ${cp.total} bài">
+          <span class="flex justify-between"><span>Khoá học</span><b class="tabular-nums">${cp.done}/${cp.total} bài</b></span>
+          <span class="lk-bar"><span style="width:${cp.total ? cp.done / cp.total * 100 : 0}%"></span></span>
         </button>
       </section>`;
   }

@@ -83,16 +83,16 @@
     if (!l) return `<section class="next-card p-5 flex items-center gap-4">${window.Mascot.html('happy', 'w-20 h-20')}
         <div class="flex-1 space-y-3"><h2 class="text-xl font-extrabold">Đã học hết các bài</h2><button type="button" class="btn-main" data-go="#go=study">Ôn tập</button></div></section>`;
     const mid = R && R.id === l.id && R.step > 0;
-    return `<section class="next-card p-4 sm:p-6">
-      <div class="relative flex items-center gap-3 sm:gap-6">
-        <div class="flex-1 min-w-0 space-y-1">
-          <p class="text-sm font-semibold text-emerald-100">${allDone ? 'Xong việc hôm nay' : mid ? `Đang học dở, bước ${R.step + 1}/${R.total}` : 'Bài kế tiếp'}</p>
-          <h2 class="text-xl sm:text-2xl font-extrabold leading-tight text-balance">${esc(l.title)}</h2>
-          <p class="text-sm text-emerald-100">${l.code ? 'Bài ' + esc(l.code) : ''}<span data-steps="${esc(l.id)}"></span>${l.minutes ? `, khoảng ${esc(l.minutes)} phút` : ''}</p>
+    // Sân khấu: sóng + khẩu hình do js/look.js gắn vào (data-lk="stage")
+    return `<section class="lk-stage" data-lk="stage" data-lesson="${esc(l.id)}">
+        <div class="lk-stage-t">
+          <p class="lk-k">${allDone ? 'Xong việc hôm nay' : mid ? `Đang học dở, bước ${R.step + 1}/${R.total}` : 'Bài kế tiếp'}</p>
+          <h2>${esc(l.title).replace(/\/[^\s\/]{1,5}\//g, '<span class="whitespace-nowrap">$&</span>')}</h2>
+          <p class="lk-k">${l.code ? 'Bài ' + esc(l.code) : ''}<span data-steps="${esc(l.id)}"></span>${l.minutes ? `, khoảng ${esc(l.minutes)} phút` : ''}</p>
         </div>
-        ${window.Mascot.html(allDone ? 'mai' : 'happy', 'w-20 h-20 sm:w-32 sm:h-32 shrink-0')}
-      </div>
-      <button type="button" id="btn-next-lesson" class="btn-main relative w-full sm:w-auto sm:px-10 mt-4" data-go="#lesson=${esc(l.id)}">${allDone && !mid ? 'Học thêm' : 'Học tiếp'}</button>
+        <div class="lk-face" ${allDone ? 'data-keep="1"' : ''}>${window.Mascot.html(allDone ? 'mai' : 'happy', 'lk-char')}</div>
+        <button type="button" class="lk-track" disabled aria-label="Nghe từ mẫu"><span class="lk-play">${window.Look ? window.Look.MIC : ''}</span><span class="lk-word"></span><span class="lk-wave"><canvas aria-hidden="true"></canvas><span class="lk-sounds" aria-hidden="true"></span></span></button>
+      <button type="button" id="btn-next-lesson" class="btn-main lk-go" data-go="#lesson=${esc(l.id)}">${allDone && !mid ? 'Học thêm' : 'Học tiếp'}</button>
     </section>`;
   }
 
@@ -114,13 +114,13 @@
     const list = states(), plan = P.plan(), done = list.filter(x => x.st.done).length;
     const left = window.Shared ? window.Shared._.diffDays(P.today(), P.exam()) : 0;
     root.innerHTML = hero(list) + `
-      <section class="card-x overflow-hidden" aria-labelledby="today-h">
+      <section class="card-x lk-tasks" aria-labelledby="today-h">
         <div class="flex items-center justify-between gap-3 px-3 sm:px-4 pt-3 pb-1">
           <h2 id="today-h" class="text-base font-extrabold text-slate-900 dark:text-white">${plan.has ? 'Việc hôm nay' : 'Gợi ý hôm nay'}${list.length ? ` <span class="font-semibold text-slate-500 dark:text-slate-400 tabular-nums">${done}/${list.length}</span>` : ''}</h2>
           <a href="${P.PLAN_URL}" class="inline-flex items-center min-h-11 px-2 -mr-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300 hover:underline">${left > 0 ? `Lộ trình, còn ${left} ngày` : left === 0 ? 'Hôm nay thi' : 'Mở lộ trình'}</a>
         </div>
         ${list.length ? `<ul>${list.map(row).join('')}</ul>` : '<p class="px-4 pb-4 pt-1 text-sm text-slate-600 dark:text-slate-300">Hôm nay lộ trình không có việc phát âm.</p>'}
-      </section>`;
+      </section>${window.Look ? window.Look.homeHtml() : ''}`;
     fillSteps(root);
   }
 

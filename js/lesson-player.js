@@ -878,6 +878,7 @@
           <div class="text-center space-y-2">
             <div id="result-badge">${M(passed ? 'happy' : 'sad', 'w-24 h-24 sm:w-28 sm:h-28 mx-auto')}</div>
             <h2 class="text-2xl font-black text-slate-900 dark:text-white">${passed ? 'Đạt rồi!' : 'Chưa đạt, cần từ 80%'}</h2>
+            ${window.Look ? window.Look.scoreHtml(pct) : ''}
             <div class="flex items-center justify-center gap-8 tabular-nums">
               <div><div class="text-3xl font-black ${passed ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'}"><span id="result-pct">${pct}%</span></div><div class="text-sm text-slate-500 dark:text-slate-400">kiểm tra</div></div>
               <div><div class="text-3xl font-black text-slate-800 dark:text-slate-100">${score}/${total}</div><div class="text-sm text-slate-500 dark:text-slate-400">câu đúng</div></div>

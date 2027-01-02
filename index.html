@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <!-- PWA (build_web.py) -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <meta name="theme-color" content="#059669">
+  <meta name="theme-color" content="#0B6B4F">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,6 +15,8 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Phát âm &amp; TOEIC</title>
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/pa_nho.svg">
+  <link rel="alternate icon" type="image/png" sizes="32x32" href="./assets/brand/pa_32.png">
 
   <!-- 0. Theme-init TRƯỚC khi vẽ: đọc settings.theme trong pa:thinh, tránh nháy trắng ở dark mode.
        app.js applyTheme() vẫn chạy lại sau, cùng quy tắc (dark | light | system). -->
@@ -72,14 +74,13 @@
 
   <!-- 3. Typography & Custom Root Tokens -->
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     :root {
       --primary: #059669;
       --primary-foreground: #ffffff;
       --ring: #10b981;
     }
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
-    .font-mono { font-family: 'JetBrains Mono', monospace; }
 
     /* Tô đáp án sau khi trả lời (2026-11-15 [claude]). CSS ngoài @layer nên luôn thắng utility
        border-slate-xxx, bg-white có sẵn trên nút — thêm class border-emerald-500 sau thì bị thua thứ tự. */
@@ -102,6 +103,7 @@
   </style>
   <link rel="stylesheet" href="./assets/daily/lesson-fx.css">
   <link rel="stylesheet" href="./assets/daily/layout.css">
+  <link rel="stylesheet" href="./assets/look/look.css">
 </head>
 <body class="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200">
 
@@ -109,7 +111,7 @@
   <header id="app-header" class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800">
     <div class="max-w-6xl mx-auto flex items-center justify-between gap-2 px-3 sm:px-6 h-14 sm:h-16">
       <button type="button" class="flex items-center gap-2.5 min-h-11 min-w-0" onclick="App.showScreen('scr-home')" aria-label="Về Hôm nay">
-        <img src="./vendor/flashcard/assets/p04/be_cau.svg" alt="" class="w-9 h-9 shrink-0">
+        <img src="./assets/brand/pa.svg" alt="" class="w-9 h-9 shrink-0">
         <span class="text-base font-extrabold tracking-tight text-slate-900 dark:text-white whitespace-nowrap">Phát âm</span>
         <span id="app-badge" class="hidden lg:inline text-[11px] px-2 py-0.5 rounded-full font-semibold text-slate-500 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Web v3.0</span>
       </button>
@@ -138,22 +140,22 @@
   <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- 1. Hôm nay (js/today.js) -->
-  <main id="scr-home" class="app-screen max-w-5xl w-full mx-auto p-3 sm:p-6">
-    <div class="grid gap-3 sm:gap-4 lg:grid-cols-[minmax(0,1fr)_19rem] items-start">
-      <div id="today-root" class="space-y-3 sm:space-y-4 min-w-0"></div>
-      <aside id="daily-home" class="space-y-3"></aside>
+  <main id="scr-home" class="app-screen w-full mx-auto p-3 sm:p-6">
+    <div class="lk-home">
+      <div id="today-root"></div>
+      <aside id="daily-home"></aside>
     </div>
   </main>
 
   <!-- 2. Bài học: nhóm -> chương -> bài (js/app.js) -->
-  <section id="scr-lessons" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-5xl">
+  <section id="scr-lessons" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-6xl">
     <div id="lessons-root" class="space-y-3"></div>
   </section>
 
   <!-- 3. Luyện âm: cửa vào 4 kiểu luyện -->
-  <section id="scr-practice" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+  <section id="scr-practice" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-6xl space-y-3">
     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Luyện âm</h2>
-    <div id="practice-root" class="grid gap-3 sm:grid-cols-2"></div>
+    <div id="practice-root" class="lk-tiles"></div>
   </section>
   <section id="scr-confuse" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl">
     <div id="confuse-root"></div>
@@ -174,7 +176,7 @@
   </section>
 
   <!-- 4. Ôn tập: hũ nhớ + Sổ lỗi -->
-  <section id="scr-study" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-3xl space-y-3">
+  <section id="scr-study" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-5xl space-y-3">
     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Ôn tập</h2>
     <div id="study-panel" class="space-y-3"></div>
   </section>
@@ -214,12 +216,12 @@
   <section id="scr-settings" class="app-screen hidden w-full mx-auto p-3 sm:p-6 max-w-2xl space-y-3">
     <h2 class="text-lg font-extrabold text-slate-900 dark:text-white">Cài đặt</h2>
     <div class="set-card">
-      <button type="button" data-target="scr-badges" class="set-link"><span>Thành tích</span><span class="text-slate-400" aria-hidden="true">›</span></button>
-      <button type="button" onclick="Shop.open()" class="set-link"><span>Cửa hàng</span><span class="text-slate-400" aria-hidden="true">›</span></button>
-      <button type="button" data-target="scr-plan" class="set-link"><span>Điểm thi thử</span><span class="text-slate-400" aria-hidden="true">›</span></button>
+      <button type="button" data-target="scr-badges" class="set-link"><span class="set-ico"><span class="lk-i i-trophy" aria-hidden="true"></span></span><span class="flex-1">Thành tích</span><span class="text-slate-400" aria-hidden="true">›</span></button>
+      <button type="button" onclick="Shop.open()" class="set-link"><span class="set-ico"><span class="lk-i i-store" aria-hidden="true"></span></span><span class="flex-1">Cửa hàng</span><span class="text-slate-400" aria-hidden="true">›</span></button>
+      <button type="button" data-target="scr-plan" class="set-link"><span class="set-ico"><span class="lk-i i-chart" aria-hidden="true"></span></span><span class="flex-1">Điểm thi thử</span><span class="text-slate-400" aria-hidden="true">›</span></button>
     </div>
     <div class="set-card">
-      <details name="settings" class="set-group"><summary>Giọng đọc</summary><div class="p-4 pt-1 space-y-4">
+      <details name="settings" class="set-group"><summary><span class="set-ico"><span class="lk-i i-volume" aria-hidden="true"></span></span><span class="flex-1">Giọng đọc</span></summary><div class="p-4 pt-1 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/50 space-y-2">
             <label for="setting-rate" class="text-xs font-semibold block text-slate-700 dark:text-slate-300">Tốc độ phát âm:</label>
@@ -262,7 +264,7 @@
         </div>
       
       </div></details>
-      <details name="settings" class="set-group"><summary>Mục tiêu và nhắc học</summary><div class="p-4 pt-1 space-y-4">
+      <details name="settings" class="set-group"><summary><span class="set-ico"><span class="lk-i i-bell" aria-hidden="true"></span></span><span class="flex-1">Mục tiêu và nhắc học</span></summary><div class="p-4 pt-1 space-y-4">
       <div id="daily-settings"></div>
       <div class="space-y-2">
         <label for="setting-cards-day" class="text-xs font-semibold block text-slate-700 dark:text-slate-300">Số thẻ từ mới tối đa mỗi ngày:</label>
@@ -285,7 +287,7 @@
 
 
       </div></details>
-      <details name="settings" class="set-group"><summary>Sao lưu</summary><div class="p-4 pt-1 space-y-4">
+      <details name="settings" class="set-group"><summary><span class="set-ico"><span class="lk-i i-download" aria-hidden="true"></span></span><span class="flex-1">Sao lưu</span></summary><div class="p-4 pt-1 space-y-4">
         <div class="flex flex-wrap gap-3">
           <button id="btn-export-json" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold transition border border-slate-200 dark:border-slate-700 flex items-center gap-2">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -304,11 +306,12 @@
         </div>
       
       </div></details>
-      <details name="settings" class="set-group"><summary>Nguồn hình và âm</summary><div class="p-4 pt-1 space-y-4">
+      <details name="settings" class="set-group"><summary><span class="set-ico"><span class="lk-i i-info" aria-hidden="true"></span></span><span class="flex-1">Nguồn hình và âm</span></summary><div class="p-4 pt-1 space-y-4">
       <p class="text-xs text-slate-500 dark:text-slate-400">
         Hình minh hoạ: bộ G03 tự vẽ · <a class="underline" href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> (Microsoft, MIT) ·
         <a class="underline" href="https://github.com/googlefonts/noto-emoji" target="_blank" rel="noopener">Noto Emoji</a> (Google, Apache-2.0) ·
-        <a class="underline" href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (Google, CC BY 4.0).
+        <a class="underline" href="https://googlefonts.github.io/noto-emoji-animation/" target="_blank" rel="noopener">Noto Animated Emoji</a> (Google, CC BY 4.0) ·
+        Icon: <a class="underline" href="https://lucide.dev" target="_blank" rel="noopener">Lucide</a> (ISC).
       </p>
 
       <p class="text-xs text-slate-500 dark:text-slate-400">Âm mẫu trong bảng IPA: <a class="underline" href="https://commons.wikimedia.org/wiki/Category:General_phonetics" target="_blank" rel="noopener">Wikimedia Commons</a> (CC BY-SA 3.0; Peter Isotalo, Erutuon, Denelson83 và cộng sự).</p>
@@ -327,8 +330,9 @@
           <h2 id="player-lesson-title" class="text-sm font-bold text-slate-700 dark:text-slate-200 truncate"></h2>
           <span id="player-step-progress" class="text-xs font-semibold text-slate-500 dark:text-slate-400 whitespace-nowrap tabular-nums"></span>
         </div>
-        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2 mt-1 rounded-full overflow-hidden"><div id="player-step-bar" class="bg-emerald-500 h-full w-0 transition-[width] duration-300"></div></div>
+        <div class="w-full bg-slate-200 dark:bg-slate-800 h-2.5 mt-1 rounded-full overflow-hidden"><div id="player-step-bar" class="bg-emerald-500 h-full w-0 transition-[width] duration-300"></div></div>
       </div>
+      <div class="lk-meter" data-lk="meter" title="Số câu đúng trong lượt này"><canvas aria-hidden="true"></canvas><b class="tabular-nums">0</b></div>
     </div>
     <div id="player-step-content" class="bg-white dark:bg-slate-900 sm:rounded-2xl sm:border border-slate-200 dark:border-slate-800"></div>
   </section>
@@ -382,5 +386,6 @@
   <script src="./js/ipa-view.js"></script>
   <script src="./js/app.js"></script>
   <script src="./js/bridge.js"></script>
+  <script src="./js/look.js"></script>
 </body>
 </html>

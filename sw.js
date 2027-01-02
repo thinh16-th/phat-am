@@ -1,8 +1,14 @@
 // sw.js — sinh bởi tools/build_web.py. Phiên bản đổi mỗi lần nội dung đổi → máy tự tải bản mới.
-const VERSION = '56a24b5931ed';
+const VERSION = '8488535b661b';
 const CACHE = 'pa-web-' + VERSION;
 const PRECACHE = [
   "./",
+  "./assets/brand/pa.svg",
+  "./assets/brand/pa_180.png",
+  "./assets/brand/pa_192.png",
+  "./assets/brand/pa_32.png",
+  "./assets/brand/pa_512.png",
+  "./assets/brand/pa_nho.svg",
   "./assets/daily/album_page.svg",
   "./assets/daily/album_slot.svg",
   "./assets/daily/badge_album_100.svg",
@@ -50,6 +56,15 @@ const PRECACHE = [
   "./assets/daily/theme_swatch.svg",
   "./assets/daily/timer_ring.svg",
   "./assets/daily/trophy_best.svg",
+  "./assets/look/icons/LICENSE.txt",
+  "./assets/look/icons/bell.svg",
+  "./assets/look/icons/chart-column.svg",
+  "./assets/look/icons/download.svg",
+  "./assets/look/icons/info.svg",
+  "./assets/look/icons/store.svg",
+  "./assets/look/icons/trophy.svg",
+  "./assets/look/icons/volume-2.svg",
+  "./assets/look/look.css",
   "./audio/cs/clips.json",
   "./content.bin",
   "./content/ipa-us.json",
@@ -78,6 +93,7 @@ const PRECACHE = [
   "./js/ipa-view.js",
   "./js/lesson-fx.js",
   "./js/lesson-player.js",
+  "./js/look.js",
   "./js/mistake-drill.js",
   "./js/motion-fx.js",
   "./js/mouth-rig.js",

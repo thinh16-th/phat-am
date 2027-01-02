@@ -124,7 +124,14 @@
       root.innerHTML = '<div class="p-8 text-center text-xs text-slate-400">Đang gom các cặp âm dễ nhầm…</div>';
       await this.loadGroups();
       this.renderPicker(root);
+      // Vào từ "Âm hôm nay": chơi ngay một nhóm, không đổi các nhóm đang chọn
+      const only = this.only; this.only = null;
+      if (only && window.App.screen() === 'scr-confuse' && this.groups.some(g => g.id === only)) {
+        const keep = this.selected;
+        this.selected = new Set([only]); this.start(); this.selected = keep;
+      }
     }
+    openGroup(id) { this.only = id; window.App.showScreen('scr-confuse'); }
 
     renderPicker(root) {
       const total = this.countSelectedPairs();

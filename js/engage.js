@@ -98,6 +98,7 @@
 
   /** Kệ 6 hũ ở màn Ôn tập (chỉ xem). */
   function jarsHtml(jars) {
+    if (window.Look) return window.Look.shelf(jars); // kệ vẽ theo số thẻ (look.js)
     return `<div class="grid grid-cols-6 gap-1 items-end p-2" data-engage-shelf>` + JAR_IMG.map((_, i) => `
       <div class="flex flex-col items-center" title="${JAR_NAME[i]}: ${jars[i + 1] || 0} thẻ"><img src="${jarSrc(i)}" alt="${JAR_NAME[i]}" class="w-9 h-12 object-contain"><span class="text-sm font-bold tabular-nums text-slate-800 dark:text-slate-100">${jars[i + 1] || 0}</span></div>`).join('') + '</div>';
   }
